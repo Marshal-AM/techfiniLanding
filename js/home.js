@@ -470,7 +470,7 @@
     // the departure board
     const tiles = [];
     const flipTo = (word, instant) => {
-      while (tiles.length < word.length) { const t = document.createElement("span"); t.className = "ft"; t.innerHTML = "<b></b>"; flap.append(t); tiles.push(t); }
+      while (tiles.length < word.length) { const t = document.createElement("span"); t.className = "flap-t"; t.innerHTML = "<b></b>"; flap.append(t); tiles.push(t); }
       tiles.forEach((t, i) => {
         const ch = word[i] || "", b = t.firstChild;
         if (instant) { b.textContent = ch; t.classList.toggle("gone", !ch); return; }
@@ -514,47 +514,51 @@
   }
 
   /* ------------------------------------------------------------------
-     UPI tools · the SDK console types a config and the checkout rebuilds itself
+     UPI tools · the SDK as an exploded view: layers float apart with their config,
+     collapse into the checkout as you scroll, then the payment goes through
      ------------------------------------------------------------------ */
-  const ed = $("[data-ed]"), sdk = $("[data-sdk]");
-  if (ed && sdk) {
-    const COLORS = ["#d5b354", "#6d7cff", "#19a974", "#ff6a3d"], sw = $$(".sdk-swatches i", sdk);
-    const dots = $$(".pin-dots i", sdk), keys = $$(".pin-keys span", sdk), pay = $("[data-sdk-pay]", sdk);
-    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const hl = (s) => esc(s)
-      .replace(/("[^"]*")(\s*:)/g, '<span class="k">$1</span>$2')
-      .replace(/:\s*("[^"]*")/g, (m, v) => m.replace(v, '<span class="s">' + v + "</span>"))
-      .replace(/(\[|, )("[^"]*")/g, (m, a, v) => a + '<span class="s">' + v + "</span>")
-      .replace(/\b(\d+)\b/g, '<span class="n">$1</span>')
-      .replace(/\b(true|false)\b/g, '<span class="b">$1</span>');
-    const LINES = (c) => [["{", ""], ['  "merchant": "Mani Gift Shop",', "mer"], ['  "amount": 200,', "amt"], ['  "theme": "' + c + '",', "theme"], ['  "preferred": "1-click UPI",', "pref"], ['  "methods": ["UPI", "Cards", "COD", "Net banking"],', "methods"], ['  "autoRetry": true,', ""], ['  "halfPage": true', ""], ["}", ""]];
-    let ci = 0;
-    const tl = gsap.timeline({ repeat: -1, paused: true });
-    const build = () => {
-      tl.clear();
-      const c = COLORS[ci];
-      tl.call(() => {
-        ed.innerHTML = ""; sdk.dataset.state = "0"; sdk.className = "sdk"; dots.forEach((d) => d.classList.remove("on"));
-        sw.forEach((s, i) => s.classList.toggle("on", i === ci));
-      });
-      let t = .3;
-      LINES(c).forEach(([txt, act], li) => {
-        const o = { n: 0 };
-        tl.call(() => { const row = document.createElement("div"); row.className = "ed-ln"; row.innerHTML = '<i class="mono">' + (li + 1) + "</i><code></code>"; ed.append(row); }, null, t);
-        const dur = Math.max(.12, txt.length / 55);
-        tl.to(o, { n: txt.length, duration: dur, ease: "none", onUpdate: () => { const code = ed.lastElementChild.lastElementChild; code.innerHTML = hl(txt.slice(0, Math.round(o.n))) + '<b class="caret"></b>'; } }, t);
-        t += dur + .05;
-        tl.call(() => { const code = ed.lastElementChild.lastElementChild; code.innerHTML = hl(txt); if (act) sdk.classList.add("b-" + act); if (act === "theme") sdk.style.setProperty("--acc", c); }, null, t);
-        t += act ? .35 : .08;
-      });
-      tl.call(() => pay.classList.add("press"), null, t + .5).call(() => pay.classList.remove("press"), null, t + .7).call(() => (sdk.dataset.state = "1"), null, t + .8);
-      [4, 1, 9, 6].forEach((k, i) => tl.call(() => { keys[k - 1].classList.add("hit"); dots[i].classList.add("on"); }, null, t + 1.3 + i * .3).call(() => keys[k - 1].classList.remove("hit"), null, t + 1.45 + i * .3));
-      tl.call(() => (sdk.dataset.state = "2"), null, t + 2.8)
-        .call(() => { ci = (ci + 1) % COLORS.length; }, null, t + 5)
-        .call(build, null, t + 5.05);
+  const xpPin = $("[data-xp-pin]");
+  if (xpPin) {
+    const xp = $("[data-xp]"), rig = $("[data-xp-rig]"), wEl = $("[data-xp-w]"), subEl = $("[data-xp-sub]"), nEl = $("[data-xp-n]"), hex = $("[data-xp-hex]");
+    const sw = $$(".xp-swatch i", xp), dots = $$("[data-xp-dots] i", xp), steps = $$("[data-xp-step]", xp), bar = $("[data-xp-bar]"), pay = $("[data-xp-pay]");
+    const COLORS = ["#d5b354", "#6d7cff", "#19a974", "#ff6a3d"];
+    const WORDS = [["Shape it.", "Layout · themes · methods · offers"], ["Snap it in.", "Half-page checkout, inside your app"], ["Get paid.", "1-click UPI · auto-retry · live alerts"]];
+    const st = { p: 0 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
+    let phase = -1, col = -1, state = "", on = false;
+    const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
+    const setPhase = (k) => {
+      if (k === phase) return; phase = k;
+      steps.forEach((s, i) => s.classList.toggle("on", i <= k));
+      const [w, s] = WORDS[k];
+      gsap.timeline().to([wEl, subEl], { yPercent: -70, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
+        .add(() => { wEl.textContent = w; subEl.textContent = s; nEl.textContent = "0" + (k + 1); })
+        .fromTo([wEl, subEl], { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
     };
-    build();
-    ScrollTrigger.create({ trigger: sdk, start: "top 85%", end: "bottom 10%", onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
+    const setCol = (k) => { if (k === col) return; col = k; xp.style.setProperty("--acc", COLORS[k]); hex.textContent = COLORS[k]; sw.forEach((s, i) => s.classList.toggle("on", i === k)); };
+    const setState = (s) => { if (s === state) return; state = s; xp.dataset.state = s; };
+    const render = () => {
+      m.x += (m.tx - m.x) * .07; m.y += (m.ty - m.y) * .07;
+      const p = st.p;
+      const join = ease(clamp((p - .34) / .26));               // 0 exploded → 1 assembled
+      const spread = 1 - join;
+      const ry = -34 + 16 * clamp(p / .34) + 18 * join, rx = 16 - 4 * clamp(p / .34) - 12 * join;
+      rig.style.setProperty("--spread", spread.toFixed(3));
+      rig.style.transform = "rotateX(" + (rx + m.y).toFixed(2) + "deg) rotateY(" + (ry + m.x).toFixed(2) + "deg)";
+      setCol(p < .34 ? Math.min(3, Math.floor(p / .085)) : 0);
+      setPhase(p < .36 ? 0 : p < .66 ? 1 : 2);
+      const filled = p < .64 ? 0 : Math.min(4, Math.floor((p - .64) / .035) + 1);
+      dots.forEach((d, i) => d.classList.toggle("on", i < filled));
+      pay.classList.toggle("press", p > .6 && p < .64);
+      setState(p < .62 ? "" : p < .8 ? "pin" : "ok");
+      bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    };
+    const xst = ScrollTrigger.create({ trigger: xpPin, start: "top top", end: "+=230%", pin: true, anticipatePin: 1, refreshPriority: 1 });
+    gsap.to(st, { p: 1, ease: "none", scrollTrigger: { trigger: xpPin, start: () => xst.start, end: () => xst.end, scrub: reduce ? true : 1 } });
+    new IntersectionObserver(([e]) => (on = e.isIntersecting)).observe(xpPin);
+    gsap.ticker.add(() => { if (on) render(); });
+    if (fine) xpPin.addEventListener("pointermove", (e) => { m.tx = (e.clientX / innerWidth - .5) * 12; m.ty = -(e.clientY / innerHeight - .5) * 8; });
+    xpPin.addEventListener("pointerleave", () => { m.tx = m.ty = 0; });
+    setPhase(0); setCol(0); render();
   }
 
   /* ------------------------------------------------------------------
@@ -688,7 +692,11 @@
   /* ------------------------------------------------------------------
      theme triggers (last, so they measure after every pin is in place)
      ------------------------------------------------------------------ */
-  $$("[data-theme]").forEach((s) => ScrollTrigger.create({ trigger: s, start: "top 55%", end: "bottom 55%", onToggle: (self) => self.isActive && setTheme(s.dataset.theme) }));
+  // the deepest section in view decides (a dark scene can sit inside a light section)
+  const themeSTs = $$("[data-theme]").map((s) => ScrollTrigger.create({ trigger: s, start: "top 55%", end: "bottom 55%", onToggle: () => {
+    const act = themeSTs.filter((t) => t.isActive);
+    if (act.length) setTheme(act[act.length - 1].trigger.dataset.theme);
+  } }));
 
   /* ------------------------------------------------------------------
      analytics stub, as before: every [data-track] click goes to the dataLayer
