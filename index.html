@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en-IN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TechFini · Powering Payments. Enabling Intelligent Lending.</title>
+<meta name="description" content="Technology for banks, NBFCs and fintechs to build UPI experiences, manage merchants, understand borrower finances and streamline collections.">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css">
+<script>document.documentElement.classList.replace("no-js", "js");</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tf-logo" viewBox="0 0 126 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/><path d="M41.233 7.11417H44.2699V9.90188H41.233V17.414C41.233 18.1183 41.3498 18.5878 41.5834 18.8226C41.8171 19.0573 42.2843 19.1747 42.9851 19.1747C43.2187 19.1747 43.4426 19.1649 43.6567 19.1453C43.8709 19.1258 44.0753 19.0964 44.2699 19.0573V22.2852C43.9195 22.3439 43.5302 22.383 43.1019 22.4026C42.6736 22.4221 42.2551 22.4319 41.8463 22.4319C41.2038 22.4319 40.5906 22.383 40.0066 22.2852C39.442 22.2069 38.9359 22.0407 38.4881 21.7863C38.0599 21.532 37.7192 21.1701 37.4661 20.7006C37.213 20.2311 37.0865 19.6149 37.0865 18.8519V9.90188H34.5752V7.11417H37.0865V2.5658H41.233V7.11417Z"/><path d="M54.6527 13.0711C54.4581 12.0147 54.1077 11.2126 53.6015 10.6648C53.1148 10.1171 52.3653 9.84319 51.353 9.84319C50.6911 9.84319 50.1363 9.96057 49.6886 10.1953C49.2603 10.4105 48.9099 10.6844 48.6373 11.017C48.3843 11.3495 48.1993 11.7017 48.0825 12.0734C47.9852 12.4451 47.9268 12.7776 47.9073 13.0711H54.6527ZM47.9073 15.7121C47.9657 17.0619 48.3064 18.04 48.9293 18.6465C49.5523 19.2529 50.4478 19.5562 51.6158 19.5562C52.4529 19.5562 53.1732 19.3508 53.7767 18.9399C54.3802 18.5096 54.7501 18.0596 54.8863 17.5901H58.5365C57.9525 19.4094 57.057 20.7104 55.85 21.4929C54.643 22.2754 53.1829 22.6667 51.4698 22.6667C50.2823 22.6667 49.2116 22.4808 48.2577 22.1091C47.3038 21.7179 46.4959 21.1701 45.834 20.4658C45.1721 19.7616 44.6562 18.9204 44.2864 17.9422C43.936 16.9641 43.7607 15.8881 43.7607 14.7144C43.7607 13.5797 43.9457 12.5233 44.3156 11.5452C44.6854 10.567 45.2111 9.72581 45.8924 9.02155C46.5738 8.29772 47.3817 7.7304 48.3161 7.31958C49.27 6.90876 50.3212 6.70335 51.4698 6.70335C52.7547 6.70335 53.874 6.95767 54.8279 7.4663C55.7818 7.95537 56.5605 8.62051 57.164 9.46172C57.787 10.3029 58.2347 11.2615 58.5073 12.3375C58.7798 13.4134 58.8772 14.5383 58.7993 15.7121H47.9073Z"/><path d="M69.7853 12.4548C69.5127 10.7137 68.4907 9.84319 66.7192 9.84319C66.0573 9.84319 65.5024 9.99969 65.0547 10.3127C64.6069 10.6061 64.2371 10.9974 63.9451 11.4865C63.6725 11.956 63.4778 12.4842 63.361 13.0711C63.2442 13.6384 63.1858 14.2057 63.1858 14.773C63.1858 15.3208 63.2442 15.8783 63.361 16.4457C63.4778 17.013 63.6628 17.5314 63.9159 18.0009C64.1884 18.4509 64.5485 18.8226 64.9963 19.116C65.444 19.4094 65.9891 19.5562 66.6316 19.5562C67.6244 19.5562 68.3836 19.2823 68.9092 18.7345C69.252 18.3778 69.5139 17.9475 69.6951 17.4438H73.7531C73.3853 18.9892 72.6661 20.202 71.5957 21.0821C70.3109 22.1385 68.6659 22.6667 66.6608 22.6667C65.5316 22.6667 64.4901 22.4808 63.5362 22.1091C62.6018 21.7179 61.8036 21.1799 61.1418 20.4952C60.4799 19.8105 59.964 18.9986 59.5941 18.0596C59.2242 17.101 59.0393 16.0544 59.0393 14.9198C59.0393 13.746 59.2048 12.6602 59.5357 11.6625C59.8861 10.6453 60.3923 9.77472 61.0542 9.05089C61.716 8.3075 62.5239 7.7304 63.4778 7.31958C64.4317 6.90876 65.5219 6.70335 66.7484 6.70335C67.6439 6.70335 68.5004 6.82073 69.318 7.05548C70.1551 7.29023 70.8949 7.65215 71.5373 8.14122C72.1992 8.61073 72.7346 9.2074 73.1434 9.93122C73.5522 10.6355 73.7858 11.4767 73.8442 12.4548H69.7853Z"/><path d="M74.5222 1.33333H78.6688V9.22696H78.7564C79.282 8.34663 79.9536 7.71084 80.7712 7.31958C81.5889 6.90876 82.387 6.70335 83.1657 6.70335C84.2754 6.70335 85.1806 6.85985 85.8814 7.17286C86.6017 7.4663 87.1663 7.8869 87.5751 8.43466C87.9839 8.96286 88.2662 9.61822 88.4219 10.4007C88.5971 11.1637 88.6847 12.0147 88.6847 12.9537V22.2852H84.5382V13.7166C84.5382 12.4646 84.3435 11.5354 83.9542 10.9289C83.5648 10.3029 82.8737 9.98991 81.8809 9.98991C80.7518 9.98991 79.9341 10.3323 79.428 11.017C78.9218 11.6821 78.6688 12.7874 78.6688 14.3329V22.2852H74.5222V1.33333Z"/><path d="M90.985 9.90188H88.5029V7.11417H90.985V5.94039C90.985 4.59055 91.4035 3.48525 92.2406 2.62449C93.0777 1.76372 94.3431 1.33333 96.0368 1.33333C96.4067 1.33333 96.7765 1.3529 97.1464 1.39202C97.5163 1.41159 97.8764 1.43115 98.2269 1.45071V4.56121C97.7402 4.50252 97.234 4.47318 96.7084 4.47318C96.1438 4.47318 95.735 4.61012 95.4819 4.884C95.2483 5.13832 95.1315 5.57848 95.1315 6.20449V7.11417H97.9932V9.90188H95.1315V22.2852H90.985V9.90188ZM100.505 7.11417H104.651V22.2852H100.505V7.11417ZM104.651 4.76662H100.505V1.33333H104.651V4.76662Z"/><path d="M106.179 7.11417H110.121V9.22696H110.209C110.734 8.34663 111.416 7.71084 112.253 7.31958C113.09 6.90876 113.947 6.70335 114.823 6.70335C115.932 6.70335 116.837 6.85985 117.538 7.17286C118.259 7.4663 118.823 7.8869 119.232 8.43466C119.641 8.96286 119.923 9.61822 120.079 10.4007C120.254 11.1637 120.342 12.0147 120.342 12.9537V22.2852H116.195V13.7166C116.195 12.4646 116 11.5354 115.611 10.9289C115.222 10.3029 114.531 9.98991 113.538 9.98991C112.409 9.98991 111.591 10.3323 111.085 11.017C110.579 11.6821 110.326 12.7874 110.326 14.3329V22.2852H106.179V7.11417Z"/><path d="M126 4.76662H121.853V1.33333H126V4.76662ZM121.853 7.11417H126V22.2852H121.853V7.11417Z"/></symbol><symbol id="tf-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tf-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e48d"/><stop offset=".45" stop-color="#d5b354"/><stop offset="1" stop-color="#a8781c"/></linearGradient>
+    <linearGradient id="tf-gold-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d5b354" stop-opacity="0"/><stop offset=".5" stop-color="#f7e48d"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></linearGradient>
+    <radialGradient id="tf-glow"><stop offset="0" stop-color="#f7e48d" stop-opacity=".9"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="ink-layer" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ loader ============ -->
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader-in">
+    <svg class="loader-mark" viewBox="-2 -2 28 28"><use href="#tf-mark"/></svg>
+    <div class="loader-row"><span class="mono">TechFini / Payments ⇄ Lending</span><span class="mono loader-n" data-loader-n>000</span></div>
+    <div class="loader-bar"><i data-loader-bar></i></div>
+  </div>
+  <!-- shader warm-up: one tiny, near-invisible sample of every effect the page draws, so the GPU compiles them behind the loader -->
+  <div class="warm" data-warm>
+    <span class="gold-text w-a">Pg</span><em class="serif gold-text w-b">Lg</em><span class="w-c">MA</span><span class="w-d">Pa</span><span class="w-e serif">01</span>
+    <div class="w-f"><img src="assets/clients/tmb.svg" alt=""><img src="assets/clients/cub.jpg" alt=""></div>
+    <div class="w-g"></div><div class="w-h"></div><div class="w-i"></div>
+    <svg class="w-j" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#tf-gold)" stroke-width="12" stroke-dasharray="40 100"/><rect x="10" y="10" width="40" height="20" rx="6" fill="url(#tf-gold)"/><circle cx="70" cy="70" r="20" fill="url(#tf-glow)"/><text x="10" y="90" font-family="JetBrains Mono" font-size="10" fill="#fff">₹1,240</text></svg>
+  </div>
+</div>
+
+<!-- ============ cursor ============ -->
+<div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><b data-cursor-label></b></span></div>
+
+<!-- ============ header ============ -->
+<header class="hdr" data-hdr>
+  <a class="hdr-logo" href="#top" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="#top" aria-current="page"><span>Home</span></a>
+    <button type="button" aria-expanded="false" aria-controls="mega" data-mega-btn><span>Products</span><svg class="chev" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+    <a href="fde.html" title="Forward Deployed Engineer"><span>FDE</span></a>
+    <a href="use-cases.html"><span>Use Cases</span></a>
+    <a href="about.html"><span>About</span></a>
+  </nav>
+  <div class="hdr-end">
+    <a class="btn btn-gold btn-sm hdr-call" href="tel:+916385553706" data-track="cta_call_header" data-magnetic aria-label="Call TechFini on +91 63855 53706"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>+91 63855 53706</span></a>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" data-burger><i></i><i></i></button>
+  </div>
+  <div class="mega" id="mega" data-mega></div>
+</header>
+
+<div class="sheet" data-sheet role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-top"><a class="hdr-logo" href="#top"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a><button class="burger is-x" type="button" aria-label="Close menu" data-close><i></i><i></i></button></div>
+  <nav class="sheet-nav" aria-label="Mobile">
+    <a href="#top"><span>Home</span></a>
+    <details><summary><span>Products</span><b>+</b></summary><div data-sheet-products></div></details>
+    <a href="fde.html"><span>FDE</span></a><a href="use-cases.html"><span>Use Cases</span></a><a href="about.html"><span>About</span></a>
+  </nav>
+  <a class="btn btn-gold" href="tel:+916385553706" data-track="cta_call_menu" aria-label="Call TechFini on +91 63855 53706"><span>+91 63855 53706</span></a>
+</div>
+
+<main id="main">
+
+<!-- ============ 1 · hero ============ -->
+<section class="hero" id="top" data-theme="dark" data-hero aria-labelledby="h">
+  <div class="hero-pin" data-hero-pin>
+    <canvas class="hero-gl" data-hero-gl aria-hidden="true"></canvas>
+    <div class="hero-fallback" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-frame" aria-hidden="true"><i class="x tl"></i><i class="x tr"></i><i class="x bl"></i><i class="x br"></i></div>
+
+    <div class="hero-hud hud-tl mono" data-hud>
+      <span class="hud-k">[ TF · 001 ]</span>
+      <span>UPI 2.0 · NPCI certified partner</span>
+    </div>
+    <div class="hero-hud hud-tr mono" data-hud aria-hidden="true">
+      <span class="hud-live"><i></i>Live loop</span>
+      <span class="ticker" data-ticker><span data-ticker-line>Get paid · UPI Acquiring · +₹240</span></span>
+    </div>
+    <div class="lobe lobe-l mono" data-lobe aria-hidden="true"><i></i>Payments</div>
+    <div class="lobe lobe-r mono" data-lobe aria-hidden="true">Lending<i></i></div>
+
+    <div class="hero-copy" data-hero-copy>
+      <h1 id="h" class="hero-h">
+        <span class="ln"><span class="ln-in" data-split>Powering Payments.</span></span>
+        <span class="ln ln-2"><span class="ln-in"><span data-split>Enabling</span> <em class="serif gold-text" data-split>Intelligent Lending.</em></span></span>
+      </h1>
+      <div class="hero-side" data-hero-side>
+        <p>Technology for banks, NBFCs and fintechs to build UPI experiences, manage merchants, understand borrower finances and streamline collections.</p>
+        <div class="acts">
+          <a class="btn btn-gold" href="contact.html" data-track="cta_get_started_hero" data-magnetic><span>Get Started</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#products" data-magnetic><span>Explore Products</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-beat" data-hero-beat aria-hidden="true">
+      <span class="mono beat-k">Research-backed AI</span>
+      <p class="beat-line">Every payment, <em class="serif gold-text">a smarter loan.</em></p>
+    </div>
+
+    <div class="scroll-cue mono" data-cue aria-hidden="true"><span>Scroll</span><i></i></div>
+  </div>
+</section>
+
+<!-- ============ 2 · one payment, end to end ============ -->
+<section class="journey" id="journey" data-theme="dark" aria-label="One UPI payment, from payer to merchant, in 2.1 seconds">
+  <div class="jr-pin" data-jr-pin>
+    <div class="jr-grid" aria-hidden="true"></div>
+    <div class="jr-top wrap">
+      <p class="mono kicker"><i></i>One payment</p>
+      <p class="mono jr-amt">₹1,240 <i>→</i> Meena Stores</p>
+    </div>
+    <div class="jr-clock" aria-hidden="true"><b data-jr-time>0.00</b><span>s</span></div>
+    <div class="jr-stage wrap">
+      <div class="jr-track" data-jr-track>
+        <svg class="jr-svg" viewBox="0 0 1200 260" aria-hidden="true"><path class="jr-bg" d="M20 180 C 170 180 200 80 320 80 S 480 180 600 180 S 760 80 880 80 S 1040 180 1180 180"/><path class="jr-fg" data-jr-line d="M20 180 C 170 180 200 80 320 80 S 480 180 600 180 S 760 80 880 80 S 1040 180 1180 180"/></svg>
+        <div class="jr-node" data-jr-node data-x="20" style="left:1.667%;top:69.231%"><span class="jr-dot"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><b>Payer</b><em class="mono">Pays ₹1,240</em></div>
+        <div class="jr-node up" data-jr-node data-x="320" style="left:26.667%;top:30.769%"><span class="jr-dot"><svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/></svg></span><b>Payer bank</b><em class="mono">Debited</em></div>
+        <div class="jr-node" data-jr-node data-x="600" style="left:50.000%;top:69.231%"><span class="jr-dot"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><b>UPI switch</b><em class="mono">Routed</em></div>
+        <div class="jr-node up" data-jr-node data-x="880" style="left:73.333%;top:30.769%"><span class="jr-dot"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Acquirer</b><em class="mono">Credited</em></div>
+        <div class="jr-node" data-jr-node data-x="1180" style="left:98.333%;top:69.231%"><span class="jr-dot"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-5h4v5"/></svg></span><b>Merchant</b><em class="mono">Settled</em></div>
+        <div class="jr-comet" data-jr-comet aria-hidden="true"><i></i><span class="mono">₹1,240</span></div>
+      </div>
+    </div>
+    <div class="jr-done" data-jr-done aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Settled</b><span class="mono">Payer to merchant, 2.1 s</span></div>
+  </div>
+</section>
+
+<!-- ============ 3 · trust ============ -->
+<section class="trust" id="trust" data-theme="light" aria-label="Trust and credibility">
+  <div class="wrap trust-head">
+    <p class="mono kicker"><i></i>Trusted by banks and NBFCs across India</p>
+  </div>
+  <div class="logo-mq" data-mq data-mq-speed="0.6" aria-label="Customers and partners">
+    <div class="mq-track" data-mq-track>
+      <div class="mq-set">
+        <span class="lg"><img src="assets/clients/cub.jpg" alt="City Union Bank" style="--h:34px"></span>
+        <span class="lg"><img src="assets/clients/tmb.svg" alt="Tamilnad Mercantile Bank" style="--h:40px"></span>
+        <span class="lg"><img src="assets/clients/samunnati.svg" alt="Samunnati" style="--h:34px"></span>
+        <span class="lg"><img src="assets/clients/kaleidofin-dark.svg" alt="Kaleidofin" style="--h:24px"></span>
+        <span class="lg"><img src="assets/clients/tbx.webp" alt="TransBnk, now TBX" style="--h:36px"></span>
+        <span class="lg"><img src="assets/clients/light.svg" alt="Light Finance" style="--h:44px"></span>
+        <span class="lg"><img src="assets/clients/billionloans.svg" alt="Billion Loans" style="--h:58px"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="metrics" data-metrics>
+      <div class="metric"><b class="odo" data-odo="5" data-suffix="M+">5M+</b><span>daily transactions</span><svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 20 28 30 22 45 24 S 70 10 90 12 S 110 4 120 2"/></svg></div>
+      <div class="metric"><b class="odo" data-odo="12" data-prefix="$" data-suffix="B+">$12B+</b><span>annual TPV</span><svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 C 25 30 35 26 50 20 S 80 14 95 8 S 112 4 120 2"/></svg></div>
+      <div class="metric"><b class="odo" data-odo="200" data-suffix="+">200+</b><span>apps on our SDK</span><svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L 20 26 L 38 28 L 58 16 L 78 18 L 98 8 L 120 4"/></svg></div>
+      <div class="metric"><b class="odo" data-odo="1" data-suffix="M+">1M+</b><span>uptime</span><svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 H 120"/></svg></div>
+      <div class="metric"><b class="scramble" data-scramble>UPI 2.0</b><span>NPCI certified partner</span><svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 C 30 28 40 6 60 6 S 90 28 120 4"/></svg></div>
+    </div>
+
+    <div class="press-mq" data-mq data-mq-speed="-0.45" aria-label="Certifications and press">
+      <div class="mq-track" data-mq-track><div class="mq-set">
+        <img class="cert" src="assets/iso-gray.svg" alt="ISO 27001 certified"><img class="cert" src="assets/pci-gray.svg" alt="PCI DSS compliant"><img class="cert" src="assets/Alpa-gray.svg" alt="AICPA SOC 2"><i>✦</i>
+        <a href="https://m.economictimes.com/tech/technology/fintech-startup-techfini-gets-npci-nod-to-operate-as-upi-provider/articleshow/111783606.cms" target="_blank" rel="noopener"><img src="assets/The-Economics-Times.webp" alt="The Economic Times"></a>
+        <a href="https://inc42.com/buzz/techfini-secures-npci-certification-to-provide-upi-based-payment-infrastructure/" target="_blank" rel="noopener"><img src="assets/press-Ink42.webp" alt="Inc42"></a>
+        <a href="https://bankingfrontiers.com/techfini-secures-npci-approval-for-upi-based-payment-solutions/" target="_blank" rel="noopener"><img src="assets/press-BankingFront.svg" alt="Banking Frontiers" style="height:30px"></a>
+        <a href="https://ibsintelligence.com/ibsi-news/techfini-secures-npci-approval-to-facilitate-upi-based-payment-solutions/" target="_blank" rel="noopener"><img src="assets/press-IBS.svg" alt="IBS Intelligence" style="height:26px"></a>
+        <a href="https://www.marcamoney.com/ippopay-partners-with-tamilnad-mercantile-bank-to-offer-upi-led-digital-payments/" target="_blank" rel="noopener"><img src="assets/MarcoMoney.webp" alt="MarcaMoney"></a><i>✦</i>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- the loop's verbs, as a giant two-way marquee -->
+  <div class="verbs" aria-hidden="true">
+    <div class="verbs-row" data-mq data-mq-speed="0.9" data-mq-skew><div class="mq-track" data-mq-track><div class="mq-set"><span>Get paid</span><i>✦</i><span class="o">Manage</span><i>✦</i><span>Pay</span><i>✦</i><span class="o">Plan</span><i>✦</i><span>Read</span><i>✦</i><span class="o">Know</span><i>✦</i></div></div></div>
+    <div class="verbs-row" data-mq data-mq-speed="-0.9" data-mq-skew><div class="mq-track" data-mq-track><div class="mq-set"><span class="o">Decide</span><i>✦</i><span>Lend</span><i>✦</i><span class="o">Repay</span><i>✦</i><span>Recover</span><i>✦</i><span class="o">Grow</span><i>✦</i></div></div></div>
+  </div>
+</section>
+
+<!-- ============ 4 · products ============ -->
+<section class="products" id="products" data-theme="light" aria-labelledby="p-h">
+  <div class="pr-pin" data-pr-pin>
+    <div class="pr-track" data-pr-track>
+
+      <div class="pr-intro">
+        <p class="mono kicker"><i></i>Products</p>
+        <h2 class="h2" id="p-h"><span class="ln"><span class="ln-in">Nine products.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">One platform.</em></span></span></h2>
+        <p class="lede">Use one, or connect them: each product works with the others, for banks, NBFCs and fintechs alike.</p>
+        <div class="pr-legend mono"><span><b>03</b>Payments</span><span><b>02</b>Merchants</span><span><b>04</b>Intelligence &amp; Lending</span></div>
+        <p class="pr-hint mono"><i></i>Scroll to explore</p>
+      </div>
+
+      <!-- 01 · UPI Acquiring -->
+      <a class="pc" href="products/upi-acquiring.html" data-track="product_card_acq" data-cursor="Explore" data-cat="pay">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">01</span><span class="pc-cat mono">Payments</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <rect class="ln" x="34" y="70" width="88" height="160" rx="16"/><rect class="ln dim" x="62" y="80" width="32" height="5" rx="2.5"/>
+            <g class="qr" transform="translate(52 108)"><rect x="0" y="0" width="20" height="20" rx="3"/><rect x="32" y="0" width="20" height="20" rx="3"/><rect x="0" y="32" width="20" height="20" rx="3"/><path d="M32 32h8v8M52 32v20H44M32 46v6"/></g>
+            <rect class="scanbar" x="48" y="104" width="60" height="2" rx="1"/>
+            <text class="t-mono" x="78" y="190" text-anchor="middle">₹1,240</text><text class="t-mono dim" x="78" y="206" text-anchor="middle">PAYER</text>
+            <path class="wire" id="acq-w" d="M122 150 C150 150 150 150 166 150 M234 150 C260 150 270 150 290 150"/>
+            <circle class="ln gold" cx="200" cy="150" r="34"/><circle class="ring-dash" cx="200" cy="150" r="46"/>
+            <text class="t-serif" x="200" y="157" text-anchor="middle">UPI</text><text class="t-mono dim" x="200" y="214" text-anchor="middle">SWITCH</text>
+            <path class="ln" d="M290 110h76v82h-76zM286 110l8-22h68l8 22M286 110q10 14 20 0q10 14 20 0q10 14 20 0q10 14 20 0q10 14 20 0"/><path class="ln dim" d="M318 192v-30h20v30"/>
+            <text class="t-mono dim" x="328" y="214" text-anchor="middle">MERCHANT</text>
+            <circle class="pulse" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 150 L290 150" keyPoints="0;0.27;0.27;1" keyTimes="0;0.3;0.5;1" calcMode="linear"/></circle>
+            <g class="okbadge" transform="translate(328 72)"><g><circle r="15"/><path d="M-6 0l4 4 8-8"/><animateTransform attributeName="transform" type="scale" values="0;0;1.15;1;1;0" keyTimes="0;.62;.7;.75;.95;1" dur="2.6s" repeatCount="indefinite"/></g></g>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · Fintechs</span><ul class="pc-caps"><li>Live payments, a live map of India and a trace of every payment’s journey</li><li>Merchant and aggregator onboarding, with each payment mode under your control</li><li>Disputes, refunds and NPCI failure codes explained in plain words</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>UPI Acquiring</h3><p class="pc-short mono">Merchant UPI acceptance</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 02 · UPI TPAP -->
+      <a class="pc" href="products/upi-tpap.html" data-track="product_card_tpap" data-cursor="Explore" data-cat="pay">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">02</span><span class="pc-cat mono">Payments</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <rect class="ln" x="120" y="28" width="120" height="244" rx="22"/><rect class="fill-ink" x="158" y="38" width="44" height="10" rx="5"/>
+            <circle class="ln gold" cx="146" cy="74" r="9"/><text class="t-sans" x="162" y="72">Hi, Mohan</text><text class="t-mono dim" x="162" y="84">mohan@yourbank</text>
+            <g class="tiles">
+              <rect x="136" y="100" width="20" height="20" rx="6" style="--i:0"/><rect x="162" y="100" width="20" height="20" rx="6" style="--i:1"/><rect x="188" y="100" width="20" height="20" rx="6" style="--i:2"/><rect x="214" y="100" width="20" height="20" rx="6" style="--i:3"/>
+              <rect x="136" y="132" width="20" height="20" rx="6" style="--i:4"/><rect x="162" y="132" width="20" height="20" rx="6" style="--i:5"/><rect x="188" y="132" width="20" height="20" rx="6" style="--i:6"/><rect x="214" y="132" width="20" height="20" rx="6" style="--i:7"/>
+            </g>
+            <rect class="lite" x="134" y="166" width="102" height="30" rx="8"/><text class="t-sans ink" x="142" y="185">Activate UPI Lite</text>
+            <rect class="ln dim" x="134" y="206" width="102" height="16" rx="5"/><rect class="ln dim" x="134" y="228" width="70" height="16" rx="5"/>
+            <path class="wire" d="M240 120 C290 110 300 80 340 78"/>
+            <g class="coin"><circle r="11"/><text y="4" text-anchor="middle">₹</text><animateMotion dur="3s" repeatCount="indefinite" path="M240 120 C290 110 300 80 340 78" keyPoints="0;0;1;1" keyTimes="0;.35;.75;1"/></g>
+            <circle class="ln gold" cx="352" cy="78" r="16"/><text class="t-mono" x="352" y="82" text-anchor="middle">MS</text>
+            <text class="t-mono dim" x="352" y="112" text-anchor="middle">₹1,240</text><text class="t-mono dim" x="352" y="124" text-anchor="middle">MEENA STORES</text>
+            <text class="t-mono dim" x="60" y="150" text-anchor="middle">PAY · COLLECT</text><text class="t-mono dim" x="60" y="164" text-anchor="middle">AUTOPAY</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>Pay, collect and UPI mandate journeys</li><li>Customer onboarding and bank account linking</li><li>Operations console and reporting for your team</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>UPI TPAP</h3><p class="pc-short mono">Your own UPI app</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 03 · UPI AutoPay -->
+      <a class="pc" href="products/upi-autopay.html" data-track="product_card_ap" data-cursor="Explore" data-cat="pay">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">03</span><span class="pc-cat mono">Payments</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <circle class="ln dim" cx="200" cy="150" r="104"/>
+            <g class="ticks" transform="translate(200 150)">
+              <g style="--i:0" transform="rotate(0)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:1" transform="rotate(30)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:2" transform="rotate(60)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:3" transform="rotate(90)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:4" transform="rotate(120)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:5" transform="rotate(150)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:6" transform="rotate(180)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:7" transform="rotate(210)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:8" transform="rotate(240)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:9" transform="rotate(270)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:10" transform="rotate(300)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g><g style="--i:11" transform="rotate(330)"><rect x="-3" y="-112" width="6" height="16" rx="3"/></g>
+            </g>
+            <g transform="translate(200 150)"><g class="spin">
+              <path class="arc gold" d="M0 -70 A70 70 0 0 1 60.6 35"/><path class="arrowhead" d="M52 42 L64 30 L66 46 Z"/>
+              <path class="arc gold" d="M0 70 A70 70 0 0 1 -60.6 -35"/><path class="arrowhead" d="M-52 -42 L-64 -30 L-66 -46 Z"/>
+            </g></g>
+            <circle class="ln" cx="200" cy="150" r="44"/><text class="t-serif big" x="200" y="166" text-anchor="middle">₹</text>
+            <text class="t-mono dim" x="200" y="282" text-anchor="middle">PRE-DEBIT NOTICE → DEBIT ON THE DUE DAY</text>
+            <text class="t-mono" x="40" y="36">MANDATE</text><text class="t-mono dim" x="40" y="50">₹499 · MONTHLY</text>
+            <text class="t-mono gold-t" x="360" y="36" text-anchor="end">95.2%</text><text class="t-mono dim" x="360" y="50" text-anchor="end">SUCCESS</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>Mandates, debits and pre-debit notices in one console</li><li>An AutoPay calendar of every debit that is due</li><li>A timeline for each mandate, with failure reasons you can act on</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>UPI AutoPay</h3><p class="pc-short mono">Recurring repayments</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 04 · Unified Merchant Management -->
+      <a class="pc" href="products/unified-merchant-management.html" data-track="product_card_umm" data-cursor="Explore" data-cat="mer">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">04</span><span class="pc-cat mono">Merchants</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <path class="ln" d="M44 120h108v104H44zM38 120l12-34h96l12 34"/><path class="awning" d="M38 120q10 16 20 0q10 16 20 0q10 16 20 0q10 16 20 0q10 16 20 0q10 16 20 0"/>
+            <path class="ln dim" d="M86 224v-40h24v40"/><rect class="ln dim" x="56" y="140" width="26" height="22" rx="3"/><rect class="ln dim" x="116" y="140" width="26" height="22" rx="3"/>
+            <g class="chips"><rect x="40" y="240" width="26" height="16" rx="8"/><rect x="70" y="240" width="28" height="16" rx="8"/><rect x="102" y="240" width="22" height="16" rx="8"/><rect x="128" y="240" width="28" height="16" rx="8"/></g>
+            <text class="t-mono" x="53" y="251.5" text-anchor="middle">QR</text><text class="t-mono" x="84" y="251.5" text-anchor="middle">POS</text><text class="t-mono" x="113" y="251.5" text-anchor="middle">PG</text><text class="t-mono" x="142" y="251.5" text-anchor="middle">VAN</text>
+            <g class="steps">
+              <g style="--i:0" transform="translate(196 62)"><circle r="11"/><path class="ck" d="M-5 0l3.5 3.5L5-4"/><text x="22" y="4">Account</text></g>
+              <g style="--i:1" transform="translate(196 102)"><circle r="11"/><path class="ck" d="M-5 0l3.5 3.5L5-4"/><text x="22" y="4">Products</text></g>
+              <g style="--i:2" transform="translate(196 142)"><circle r="11"/><path class="ck" d="M-5 0l3.5 3.5L5-4"/><text x="22" y="4">Business</text></g>
+              <g style="--i:3" transform="translate(196 182)"><circle r="11"/><path class="ck" d="M-5 0l3.5 3.5L5-4"/><text x="22" y="4">Owner KYC</text></g>
+              <g style="--i:4" transform="translate(196 222)"><circle r="11"/><path class="ck" d="M-5 0l3.5 3.5L5-4"/><text x="22" y="4">Maker · checker</text></g>
+            </g>
+            <path class="ln dim" d="M196 73v18M196 113v18M196 153v18M196 193v18"/>
+            <g class="stamp" transform="translate(330 252) rotate(-8)"><rect x="-50" y="-15" width="100" height="30" rx="6"/><text y="4.5" text-anchor="middle">MID ISSUED</text></g>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · Fintechs</span><ul class="pc-caps"><li>Five-step onboarding with KYC filled from core banking</li><li>Maker-checker approval before any merchant ID is issued</li><li>QR, POS, gateway and VAN under one merchant ID</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Unified Merchant Management</h3><p class="pc-short mono">Onboarding to operations</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 05 · Merchant Risk Report -->
+      <a class="pc" href="products/merchant-risk-report.html" data-track="product_card_mrr" data-cursor="Explore" data-cat="mer">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">05</span><span class="pc-cat mono">Merchants</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <g transform="translate(170 154)">
+              <polygon class="ln dim" points="0,-100 78.2,-62.3 97.5,22.3 43.4,90.1 -43.4,90.1 -97.5,22.3 -78.2,-62.3"/>
+              <polygon class="ln dim" points="0,-66 51.6,-41.1 64.3,14.7 28.6,59.5 -28.6,59.5 -64.3,14.7 -51.6,-41.1"/>
+              <polygon class="ln dim" points="0,-33 25.8,-20.6 32.2,7.3 14.3,29.7 -14.3,29.7 -32.2,7.3 -25.8,-20.6"/>
+              <path class="ln dim" d="M0 0V-100M0 0L78.2-62.3M0 0L97.5 22.3M0 0L43.4 90.1M0 0L-43.4 90.1M0 0L-97.5 22.3M0 0L-78.2-62.3"/>
+              <polygon class="radar" points="0,-70 50,-40 60,14 22,46 -36,74 -58,13 -50,-40">
+                <animate attributeName="points" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines=".6 0 .2 1;.6 0 .2 1" keyTimes="0;.5;1" values="0,-70 50,-40 60,14 22,46 -36,74 -58,13 -50,-40;0,-44 66,-52 38,9 34,70 -22,46 -80,18 -30,-24;0,-70 50,-40 60,14 22,46 -36,74 -58,13 -50,-40"/>
+              </polygon>
+              <circle class="core" r="4"/>
+            </g>
+            <path class="ln gold" d="M330 46 304 56v22c0 18 12 30 26 38 14-8 26-20 26-38V56z"/><path class="ln gold" d="M320 80l7 7 13-13"/>
+            <text class="t-serif big" x="330" y="176" text-anchor="middle">35</text><text class="t-mono dim" x="330" y="194" text-anchor="middle">RISK SCORE</text>
+            <rect class="pill" x="296" y="210" width="68" height="20" rx="10"/><text class="t-mono ink" x="330" y="223.5" text-anchor="middle">GRADE B</text>
+            <text class="t-mono gold-t" x="330" y="250" text-anchor="middle">REVIEW</text>
+            <text class="t-mono dim" x="24" y="282">7 RISK AREAS · 33 CHECKS</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · Fintechs</span><ul class="pc-caps"><li>A 0–100 score, grade and reason codes across 7 areas</li><li>Approve, review or reject, and missing data is never a pass</li><li>8 live monitoring rules and re-KYC timed by risk</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Merchant Risk Report</h3><p class="pc-short mono">Structured merchant risk</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 06 · Financial Intelligence Model -->
+      <a class="pc" href="products/financial-intelligence-model.html" data-track="product_card_fim" data-cursor="Explore" data-cat="int">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">06</span><span class="pc-cat mono">Intelligence &amp; Lending</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <g transform="translate(200 214)">
+              <path class="band b1" d="M-130 0A130 130 0 0 1 -105.2 -76.4"/><path class="band b2" d="M-99.4 -83.8A130 130 0 0 1 -40.2 -123.6"/><path class="band b3" d="M-32 -126A130 130 0 0 1 32 -126"/><path class="band b4" d="M40.2 -123.6A130 130 0 0 1 99.4 -83.8"/><path class="band b5" d="M105.2 -76.4A130 130 0 0 1 130 0"/>
+              <path class="ln dim" d="M-104 0A104 104 0 0 1 104 0"/>
+              <g class="needle"><path d="M0 0L0 -96"/><circle r="9"/><animateTransform attributeName="transform" type="rotate" dur="4.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.4;.85;1" keySplines=".2 .8 .2 1;0 0 1 1;.6 0 .4 1" values="-90;39;39;-90"/></g>
+              <text class="t-mono dim" x="-130" y="22" text-anchor="middle">300</text><text class="t-mono dim" x="130" y="22" text-anchor="middle">900</text>
+            </g>
+            <text class="t-serif big" x="200" y="272" text-anchor="middle">730 <tspan class="t-mono gold-t">GOOD</tspan></text>
+            <text class="t-serif it" x="28" y="52">Approve.</text><text class="t-mono dim" x="28" y="70">VERDICT · WITH ITS REASON</text>
+            <text class="t-mono" x="372" y="44" text-anchor="end">₹9.78 LAKH</text><text class="t-mono dim" x="372" y="58" text-anchor="end">LOAN YOU CAN GIVE</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>Score, verdict and default-risk grade in one view</li><li>A versioned rules engine with 140 variables</li><li>Hidden loans caught by matching bureau and statement</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Financial Intelligence Model</h3><p class="pc-short mono">Credit decision insights</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 07 · Bank Statement Analysis -->
+      <a class="pc" href="products/bank-statement-analysis.html" data-track="product_card_bsa" data-cursor="Explore" data-cat="int">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">07</span><span class="pc-cat mono">Intelligence &amp; Lending</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <path class="ln" d="M110 28h140l30 30v216H110z"/><path class="ln dim" d="M250 28v30h30"/>
+            <rect class="fill-gold" x="128" y="46" width="64" height="7" rx="3.5"/>
+            <g class="rows">
+              <rect x="128" y="76" width="120" height="5" rx="2.5"/><rect x="128" y="98" width="96" height="5" rx="2.5"/><rect x="128" y="120" width="132" height="5" rx="2.5"/><rect x="128" y="142" width="84" height="5" rx="2.5"/><rect x="128" y="164" width="112" height="5" rx="2.5"/><rect x="128" y="186" width="72" height="5" rx="2.5"/><rect x="128" y="208" width="124" height="5" rx="2.5"/><rect x="128" y="230" width="90" height="5" rx="2.5"/>
+            </g>
+            <g class="rticks"><path style="--i:0" d="M262 78.5l3 3 6-6"/><path style="--i:1" d="M262 100.5l3 3 6-6"/><path style="--i:2" d="M262 122.5l3 3 6-6"/><path style="--i:3" d="M262 144.5l3 3 6-6"/><path style="--i:4" d="M262 166.5l3 3 6-6"/><path style="--i:5" d="M262 188.5l3 3 6-6"/><path style="--i:6" d="M262 210.5l3 3 6-6"/><path style="--i:7" d="M262 232.5l3 3 6-6"/></g>
+            <g class="scan"><rect x="100" y="-2" width="190" height="4" rx="2" fill="url(#tf-gold-h)"/><rect x="100" y="-14" width="190" height="28" fill="url(#tf-gold-h)" opacity=".12"/></g>
+            <text class="t-mono" x="24" y="40">1,983</text><text class="t-mono dim" x="24" y="54">ROWS READ</text>
+            <text class="t-mono gold-t" x="376" y="40" text-anchor="end">57 s</text><text class="t-mono dim" x="376" y="54" text-anchor="end">500 PAGES</text>
+            <text class="t-mono dim" x="376" y="268" text-anchor="end">21 / 21</text><text class="t-mono dim" x="376" y="282" text-anchor="end">FRAUD CHECKS</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>30 bank formats, by PDF or Account Aggregator</li><li>Every row balance-checked, with about 25 tamper checks</li><li>About 100 monthly metrics and a lender-ready report</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Bank Statement Analysis</h3><p class="pc-short mono">Statements to cash flow</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 08 · Personal Finance Management -->
+      <a class="pc" href="products/personal-finance-management.html" data-track="product_card_pfm" data-cursor="Explore" data-cat="int">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">08</span><span class="pc-cat mono">Intelligence &amp; Lending</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <g transform="translate(136 150) rotate(-90)">
+              <circle class="donut-bg" r="78"/>
+              <circle class="seg s1" r="78" pathLength="100"/><circle class="seg s2" r="78" pathLength="100"/><circle class="seg s3" r="78" pathLength="100"/>
+            </g>
+            <text class="t-mono dim" x="136" y="136" text-anchor="middle">SPENT</text><text class="t-serif mid" x="136" y="162" text-anchor="middle">₹36,200</text><text class="t-mono dim" x="136" y="180" text-anchor="middle">OF ₹46,000</text>
+            <g class="bars">
+              <text class="t-mono" x="250" y="84">ENTERTAINMENT</text><text class="t-mono gold-t" x="372" y="84" text-anchor="end">36%</text><rect class="track" x="250" y="92" width="122" height="6" rx="3"/><rect class="bar" x="250" y="92" width="88" height="6" rx="3" style="--i:0"/>
+              <text class="t-mono" x="250" y="132">TRANSPORT</text><text class="t-mono gold-t" x="372" y="132" text-anchor="end">12%</text><rect class="track" x="250" y="140" width="122" height="6" rx="3"/><rect class="bar" x="250" y="140" width="40" height="6" rx="3" style="--i:1"/>
+              <text class="t-mono" x="250" y="180">SHOPPING</text><text class="t-mono gold-t" x="372" y="180" text-anchor="end">8%</text><rect class="track" x="250" y="188" width="122" height="6" rx="3"/><rect class="bar" x="250" y="188" width="26" height="6" rx="3" style="--i:2"/>
+            </g>
+            <rect class="pill" x="250" y="222" width="122" height="24" rx="12"/><text class="t-mono ink" x="311" y="238" text-anchor="middle">PAYDAY IN 9 DAYS</text>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>A spending report with budgets and payday pace</li><li>Watch-outs and offers drawn from the customer’s own statement</li><li>A voice and chat assistant in Tamil, Tanglish and English</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Personal Finance Management <small>(PFM)</small></h3><p class="pc-short mono">Spending, budgets, insights</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <!-- 09 · Collection Agent -->
+      <a class="pc" href="products/collection-agent.html" data-track="product_card_ca" data-cursor="Explore" data-cat="int">
+        <div class="pc-media" data-spot data-tilt>
+          <span class="pc-no mono">09</span><span class="pc-cat mono">Intelligence &amp; Lending</span>
+          <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+            <g class="grid-dots"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+            <g class="bub bb1"><rect class="ln" x="36" y="46" width="214" height="58" rx="18"/><text class="t-mono dim" x="56" y="70">R. PRIYA · 5 DAYS PAST DUE</text><text class="t-sans" x="56" y="90">EMI of ₹3,100 is due</text></g>
+            <g class="bub bb2"><rect class="ln" x="36" y="120" width="76" height="40" rx="18"/><circle class="dot d1" cx="60" cy="140" r="4"/><circle class="dot d2" cx="74" cy="140" r="4"/><circle class="dot d3" cx="88" cy="140" r="4"/></g>
+            <g class="bub bb3"><rect class="gfill" x="150" y="176" width="214" height="58" rx="18"/><text class="t-mono ink" x="170" y="200">PROMISE TO PAY</text><text class="t-sans ink" x="170" y="220">20 Nov · recorded</text><path class="ck-ink" d="M330 205l6 6 12-12"/></g>
+            <g class="flow mono-flow"><text class="t-mono gold-t" x="36" y="272">REMINDER SENT</text><text class="t-mono dim" x="150" y="272">→</text><text class="t-mono" x="170" y="272">PROMISE</text><text class="t-mono dim" x="236" y="272">→</text><text class="t-mono" x="256" y="272">STATUS TRACKED</text></g>
+          </svg>
+          <div class="pc-over"><span class="mono">For Banks · NBFCs · Fintechs</span><ul class="pc-caps"><li>Borrower follow-up workflows</li><li>Promise-to-pay and status tracking</li><li>Detailed capabilities to be confirmed</li></ul></div>
+        </div>
+        <div class="pc-foot"><div><h3>Collection Agent</h3><p class="pc-short mono">Borrower follow-up</p></div><span class="pc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
+      <div class="pr-end">
+        <p class="serif pr-end-h">Use one,<br><em class="gold-text">or connect them.</em></p>
+        <a class="btn btn-ink" href="contact.html" data-magnetic><span>Talk to us</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+
+    <div class="pr-rail wrap" aria-hidden="true">
+      <span class="mono pr-count"><b data-pr-count>01</b> / 09</span>
+      <div class="pr-bar"><i data-pr-bar></i><span style="--a:0;--b:.333">Payments</span><span style="--a:.333;--b:.555">Merchants</span><span style="--a:.555;--b:1">Intelligence &amp; Lending</span></div>
+    </div>
+  </div>
+  <p class="wrap pr-note mono">Illustrations are representative, with synthetic data.</p>
+</section>
+
+<!-- ============ 5 · who it's for ============ -->
+<section class="aud" id="for" data-theme="light" aria-labelledby="au-h">
+  <div class="wrap">
+    <div class="aud-head">
+      <div>
+        <p class="mono kicker"><i></i>Built for</p>
+        <h2 class="h2" id="au-h"><span class="ln"><span class="ln-in">One stack,</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">three kinds of builder.</em></span></span></h2>
+      </div>
+      <div class="aud-tabs" role="tablist" aria-label="Who TechFini is for" data-aud-tabs>
+        <button role="tab" aria-selected="true" data-aud="b"><span class="mono">01</span>Banks</button>
+        <button role="tab" aria-selected="false" data-aud="n"><span class="mono">02</span>NBFCs</button>
+        <button role="tab" aria-selected="false" data-aud="f"><span class="mono">03</span>Fintechs</button>
+        <i class="aud-ind" data-aud-ind></i>
+      </div>
+    </div>
+    <div class="orbit" data-orbit>
+      <i class="orbit-ring r1" aria-hidden="true"></i><i class="orbit-ring r2" aria-hidden="true"></i><i class="orbit-ring r3" aria-hidden="true"></i>
+      <svg class="orbit-svg" viewBox="0 0 1000 640" preserveAspectRatio="none" data-orbit-svg aria-hidden="true"></svg>
+      <div class="orbit-core" aria-live="polite"><span class="mono" data-orbit-k>9 of 9 products</span><b class="serif" data-orbit-name>Banks</b><small data-orbit-line>Hover a product</small></div>
+      <div class="orbit-nodes" data-orbit-nodes></div>
+    </div>
+    <div class="aud-foot"><a class="btn btn-ink" href="use-cases.html" data-aud-cta data-magnetic><span>Explore Banking Solutions</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<!-- ============ 6 · UPI tools ============ -->
+<section class="tools" id="upi" data-theme="light" aria-labelledby="up-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="mono kicker"><i></i>UPI tools</p>
+        <h2 class="h2" id="up-h"><span class="ln"><span class="ln-in">Handled with</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">simple APIs.</em></span></span></h2>
+      </div>
+      <p class="mono tools-tag">Plugin SDK <i>✦</i> Reconciliation</p>
+    </div>
+
+    <div class="tools-grid">
+      <!-- Plugin SDK -->
+      <article class="tool" data-tool="sdk">
+        <div class="tool-stage" data-spot>
+          <div class="sdk" data-sdk>
+            <div class="sdk-swatches" aria-hidden="true"><i style="--c:#d5b354"></i><i style="--c:#6d7cff"></i><i style="--c:#19a974"></i><i style="--c:#ff6a3d"></i><span class="mono">Theme</span></div>
+            <div class="phone" aria-hidden="true">
+              <div class="phone-scr">
+                <div class="ph-pane pane-co">
+                  <div class="co-mer"><i></i><span><b>IppoPay Corp</b><small>IppoPay trusted business</small></span></div>
+                  <small class="co-k mono">Preferred method</small>
+                  <div class="co-opt pref"><i class="o1"></i><span><b>Merchant 1-click UPI</b><small>Your Bank •••• 2025</small></span><em>✓</em></div>
+                  <small class="co-k mono">Other methods</small>
+                  <div class="co-opt"><i></i><span><b>UPI</b></span></div><div class="co-opt"><i></i><span><b>Cards</b></span></div><div class="co-opt"><i></i><span><b>Cash on delivery</b></span></div><div class="co-opt"><i></i><span><b>Net banking</b></span></div>
+                  <span class="co-pay" data-sdk-pay>Pay ₹200</span>
+                </div>
+                <div class="ph-pane pane-pin">
+                  <div class="pin-bank"><b>Your Bank</b><small>•••• •••• 2025</small></div>
+                  <div class="pin-to"><span>To:<br>Sending:</span><span>Mani Gift Shop<br><b>₹200</b></span></div>
+                  <p class="pin-l">Enter UPI PIN</p>
+                  <div class="pin-dots"><i></i><i></i><i></i><i></i></div>
+                  <div class="pin-keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>‹</span><span>0</span><span>✓</span></div>
+                </div>
+                <div class="ph-pane pane-ok">
+                  <svg class="ok-ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><path d="M26 41l9 9 19-19"/></svg>
+                  <b>Payment successful!</b><small>₹200 paid successfully to Mani Gift Shop</small>
+                </div>
+                <small class="ph-pw mono">Powered by techfini</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tool-body">
+          <div class="tool-hd"><h3>UPI Plugin SDK</h3><button type="button" class="more" aria-expanded="false" aria-controls="sdk-d" aria-label="More about UPI Plugin SDK" data-more><i></i><i></i></button></div>
+          <p>Customise your checkout entirely, from colours to payment methods.</p>
+          <div class="tool-detail" id="sdk-d" data-detail><ul>
+            <li>Customise layout, themes, text, payment methods and offers</li>
+            <li>1-click card checkout, CVV-less for tokenised cards</li>
+            <li>Auto-retry: failed payments retried with your own rules</li>
+            <li>Half-page checkout: get paid without leaving the app</li>
+            <li>Real-time alerts when a payment route goes down</li>
+          </ul></div>
+        </div>
+      </article>
+
+      <!-- Reconciliation -->
+      <article class="tool" data-tool="rec">
+        <div class="tool-stage" data-spot>
+          <div class="rec" data-rec aria-hidden="true">
+            <div class="rec-cols">
+              <div class="rec-col"><span class="mono">Your stack</span><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="rec-col"><span class="mono">PSP</span><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="rec-col"><span class="mono">Bank</span><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="rec-col"><span class="mono">Switch</span><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="rec-engine"><span class="rec-core"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M4 9h3M4 15h3M17 9h3M17 15h3M9 4v3M15 4v3M9 17v3M15 17v3"/></svg></span><span class="mono">4-way match</span></div>
+            <div class="rec-out">
+              <div class="rec-row" style="--i:0"><span class="mono">TXN ••8812</span><em>Matched</em></div>
+              <div class="rec-row" style="--i:1"><span class="mono">TXN ••0417</span><em>Matched</em></div>
+              <div class="rec-row bad" style="--i:2"><span class="mono">TXN ••5530</span><em>Mismatch flagged</em></div>
+              <div class="rec-row" style="--i:3"><span class="mono">TXN ••2093</span><em>Matched</em></div>
+            </div>
+            <div class="rec-disp"><b class="serif">99.9%</b><span class="mono">auto-reconciled</span></div>
+          </div>
+        </div>
+        <div class="tool-body">
+          <div class="tool-hd"><h3>Reconciliation</h3><button type="button" class="more" aria-expanded="false" aria-controls="rec-d" aria-label="More about Reconciliation" data-more><i></i><i></i></button></div>
+          <p>Your payments are synced automatically across every source, from your stack to PSPs and banks.</p>
+          <div class="tool-detail" id="rec-d" data-detail><ul>
+            <li>Real-time sync: issues tracked the moment they occur</li>
+            <li>Fully automated, with 4-way matching</li>
+            <li>One unified report for every payment, whatever the service</li>
+            <li>Reads CSV, API and Excel, by upload or straight from banks and PSPs</li>
+            <li>Mismatched and missing entries flagged automatically</li>
+          </ul></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 · NPCI ============ -->
+<section class="npci" id="npci" data-theme="dark" aria-labelledby="np-h">
+  <div class="wrap">
+    <div class="np-head">
+      <div>
+        <p class="mono kicker"><i></i>NPCI Partner Program</p>
+        <h2 class="h2" id="np-h"><span class="ln"><span class="ln-in">We’re</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">NPCI certified.</em></span></span></h2>
+        <p class="lede">Build your apps on TechFini without having to worry about meeting compliance.</p>
+      </div>
+      <a class="seal" href="https://partner.npci.org.in/x-change-company-detail/278" target="_blank" rel="noopener" data-cursor="Verify" aria-label="NPCI certified partner, UPI 2.0. View on npci.org.in">
+        <svg class="seal-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="seal-c" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text><textPath href="#seal-c">NPCI CERTIFIED PARTNER · UPI 2.0 · NPCI CERTIFIED PARTNER · UPI 2.0 · </textPath></text></svg>
+        <span class="seal-core"><small class="mono">UPI</small><b class="serif">2.0</b></span>
+        <span class="seal-cta mono">View on npci.org.in →</span>
+      </a>
+    </div>
+
+    <dl class="np-stats">
+      <div><dt class="mono">UPI roles</dt><dd class="odo" data-odo="4">4</dd></div>
+      <div><dt class="mono">UPI features</dt><dd class="odo" data-odo="20">20</dd></div>
+      <div><dt class="mono">Role certifications</dt><dd class="odo" data-odo="38">38</dd></div>
+    </dl>
+
+    <div class="np-board" data-np-board>
+      <div class="led-read" data-led-read aria-hidden="true"><span class="mono" data-led-g>Credit on UPI</span><b data-led-f>RuPay CC on UPI</b><span class="led-roles" data-led-r></span></div>
+      <div class="led" data-led aria-hidden="true"><i class="led-beam" data-led-beam></i></div>
+      <table class="sr" data-np-table><caption>Certified UPI features by role</caption></table>
+      <p class="np-key mono" aria-hidden="true"><span><i class="on"></i>Certified</span><span><i class="off"></i>Not listed for that role</span></p>
+    </div>
+
+    <div class="np-foot">
+      <blockquote class="np-quote"><p class="serif">“We provide UPI 2.0 and its subset products along with card acquiring and issuing switch. We also provide 4-way recon, FRM and chargeback app.”</p><cite class="mono">TechFini’s listing on NPCI’s partner portal</cite></blockquote>
+      <p class="np-fine">As listed on NPCI’s partner portal. NPCI lists partners for the technical certification readiness of the NPCI platform; the listing is not an endorsement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 · referral partners ============ -->
+<section class="partners" id="partners" data-theme="light" aria-labelledby="pa-h">
+  <div class="wrap">
+    <div class="pa-head">
+      <div>
+        <p class="mono kicker"><i></i>Referral partners</p>
+        <h2 class="h2" id="pa-h"><span class="ln"><span class="ln-in">Partner with TechFini.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Create opportunities together.</em></span></span></h2>
+        <p class="lede">Introduce banks and NBFCs. Earn a reward for each successful introduction, on agreed terms.</p>
+      </div>
+      <div class="pa-act">
+        <a class="btn btn-gold" href="contact.html?topic=partner#write" data-track="partner_cta_become" data-magnetic><span>Become a Referral Partner</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="contact.html?topic=partner#write" data-track="partner_cta_talk" data-magnetic><span>Talk to Our Partnerships Team</span></a>
+        <p class="pa-note mono">Commercial terms are shared during onboarding.</p>
+      </div>
+    </div>
+
+    <div class="pa-who">
+      <p class="mono pa-k">Who can partner</p>
+      <ul>
+        <li data-reveal><span class="pa-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><b>Consultants</b><span>Banking and financial services</span></li>
+        <li data-reveal><span class="pa-ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span><b>Technology providers</b><span>Including system integrators</span></li>
+        <li data-reveal><span class="pa-ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><b>Industry advisors</b><span>Professionals with bank or NBFC relationships</span></li>
+      </ul>
+    </div>
+
+    <div class="pa-how" data-pa-how>
+      <p class="mono pa-k">How it works</p>
+      <div class="pa-rail" aria-hidden="true"><i class="pa-fill" data-pa-fill></i><span class="pa-node" data-pa-node></span><span class="pa-node" data-pa-node></span><span class="pa-node" data-pa-node></span><b class="pa-dot" data-pa-dot></b></div>
+      <ol class="pa-steps">
+        <li data-pa-step><b class="pa-n serif">01</b><b>Register your interest</b><small>Tell us about your business and network.</small></li>
+        <li data-pa-step><b class="pa-n serif">02</b><b>Refer an opportunity</b><small>Introduce a bank or NBFC with a relevant requirement.</small></li>
+        <li data-pa-step><b class="pa-n serif">03</b><b>Grow together</b><small>TechFini manages product discussions and delivery; referral rewards follow agreed terms.</small></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ 9 · footer ============ -->
+<footer class="ft" id="about" data-theme="dark">
+  <section class="ft-cta" data-plug aria-labelledby="ft-h">
+    <div class="plug-stage" aria-hidden="true">
+      <svg class="plug" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid meet">
+        <path class="cable" d="M-40 120 H 470"/>
+        <g class="plug-l" data-plug-l>
+          <path class="cable" d="M-600 120 H 470"/>
+          <rect class="plug-body" x="470" y="86" width="96" height="68" rx="14"/>
+          <rect class="plug-pin" x="566" y="100" width="34" height="10" rx="3"/><rect class="plug-pin" x="566" y="130" width="34" height="10" rx="3"/>
+        </g>
+        <g class="plug-r" data-plug-r>
+          <path class="cable" d="M684 120 H 1800"/>
+          <rect class="sock-body" x="588" y="80" width="96" height="80" rx="16"/>
+          <rect class="sock-slot" x="604" y="96" width="4" height="48" rx="2"/>
+        </g>
+        <g class="spark" data-spark><circle cx="588" cy="120" r="70" fill="url(#tf-glow)"/><path d="M588 64v-30M588 176v30M532 120h-30M644 120h30M548 80l-20-20M628 160l20 20M628 80l20-20M548 160l-20 20"/></g>
+      </svg>
+    </div>
+    <div class="wrap ft-cta-in">
+      <h2 id="ft-h" class="ft-h"><span class="ln"><span class="ln-in">We’ll take care of the payments.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">You just plug in.</em></span></span></h2>
+      <a class="btn btn-gold btn-lg" href="contact.html#write" data-track="cta_start_building" data-magnetic><span>Start building</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <div class="wrap ft-cols">
+    <div class="ft-brand">
+      <a class="hdr-logo" href="#top" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+      <p>Technology for banks, NBFCs and fintechs: UPI experiences, merchant management, borrower intelligence and collections.</p>
+      <div class="social">
+        <a href="https://www.linkedin.com/company/techfini/" target="_blank" rel="noopener" aria-label="TechFini on LinkedIn" data-magnetic><svg viewBox="0 0 24 24"><path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-8M10.5 13a3 3 0 0 1 6 0v4.5"/></svg></a>
+        <a href="https://x.com/Techfini_" target="_blank" rel="noopener" aria-label="TechFini on X" data-magnetic><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></a>
+      </div>
+    </div>
+    <div><h4 class="mono">Payments</h4><ul><li><a href="products/upi-acquiring.html">UPI Acquiring</a></li><li><a href="products/upi-tpap.html">UPI TPAP</a></li><li><a href="products/upi-autopay.html">UPI AutoPay</a></li></ul>
+      <h4 class="mono">Merchants</h4><ul><li><a href="products/unified-merchant-management.html">Unified Merchant Management</a></li><li><a href="products/merchant-risk-report.html">Merchant Risk Report</a></li></ul></div>
+    <div><h4 class="mono">Intelligence &amp; Lending</h4><ul><li><a href="products/financial-intelligence-model.html">Financial Intelligence Model</a></li><li><a href="products/bank-statement-analysis.html">Bank Statement Analysis</a></li><li><a href="products/personal-finance-management.html">Personal Finance Management (PFM)</a></li><li><a href="products/collection-agent.html">Collection Agent</a></li></ul></div>
+    <div><h4 class="mono">Explore</h4><ul><li><a href="fde.html">FDE</a></li><li><a href="#upi">UPI tools</a></li><li><a href="resources.html">Resources</a></li><li><a href="resources.html#newsroom">Newsroom</a></li><li><a href="#partners">Referral Partners</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div class="ft-contact"><h4 class="mono">Contact</h4><ul><li><a href="mailto:info@techfini.com">info@techfini.com</a></li><li><a href="tel:+916385553706">+91 63855 53706</a></li></ul>
+      <address>B16 &amp; B17, 2nd floor, SKCL Excellence, SIDCO Industrial Estate, Guindy, Chennai 600032</address>
+      <address>F5-13, 5th floor, Pinnacle Business Park, Andheri East, Mumbai 400093</address>
+    </div>
+  </div>
+  <div class="wrap ft-bottom"><span>© 2026 IppoPay Technologies Private Limited. TechFini is a brand of IppoPay Technologies.</span><nav aria-label="Legal"><a href="#privacy" id="privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#cookies">Cookie settings</a></nav></div>
+  <div class="ft-word" data-ft-word aria-hidden="true"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></div>
+</footer>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/hero-gl.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
