@@ -396,126 +396,207 @@
     e.target.classList.toggle("is-on", e.isIntersecting);
     const s = $(".ill", e.target); try { e.isIntersecting ? s.unpauseAnimations() : s.pauseAnimations(); } catch (err) { /* no SMIL */ }
   }), { threshold: .25 });
-  ills.forEach((pc) => illIO.observe(pc));
+  ills.filter((pc) => !pc.closest("[data-ring]")).forEach((pc) => illIO.observe(pc));
 
   /* ------------------------------------------------------------------
-     products: a horizontal gallery on wide screens
+     products: nine cards stand round a cylinder; scroll turns it
      ------------------------------------------------------------------ */
-  const mm = gsap.matchMedia();
-  mm.add("(min-width: 901px)", () => {
-    const track = $("[data-pr-track]"), pin = $("[data-pr-pin]"), cards = $$(".pc", track), countEl = $("[data-pr-count]"), barEl = $("[data-pr-bar]");
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    let shown = 1;
-    const tween = gsap.to(track, { x: () => -dist(), ease: "none",
-      onUpdate: function () {
-        barEl.style.transform = `scaleX(${this.progress()})`;
-        const x = gsap.getProperty(track, "x"), mid = innerWidth * .5;
-        let best = 0, bd = Infinity;
-        cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 + x - mid); if (d < bd) { bd = d; best = i; } });
-        if (best + 1 !== shown) { shown = best + 1; countEl.textContent = String(shown).padStart(2, "0"); }
-      },
-      scrollTrigger: { trigger: pin, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: reduce ? true : 1, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 1 },
-    });
-    cards.forEach((c) => {
-      gsap.fromTo($(".ill", c), { xPercent: 7 }, { xPercent: -7, ease: "none", scrollTrigger: { trigger: c, containerAnimation: tween, start: "left right", end: "right left", scrub: true } });
-    });
-    return () => gsap.set(track, { clearProps: "transform" });
-  });
-
-  /* ------------------------------------------------------------------
-     built for: a constellation. The products that fit light up and pulse
-     ------------------------------------------------------------------ */
-  const orbit = $("[data-orbit]");
-  if (orbit) {
-    const tabs = $$("[data-aud]"), ind = $("[data-aud-ind]"), osvg = $("[data-orbit-svg]"), wrapN = $("[data-orbit-nodes]");
-    const kEl = $("[data-orbit-k]"), nameEl = $("[data-orbit-name]"), lineEl = $("[data-orbit-line]"), cta = $("[data-aud-cta] span");
-    const ORDER = CATS.flatMap((c) => c.ids);
-    const SHORT = { acq: "Acquiring", tpap: "TPAP", ap: "AutoPay", umm: "Merchants", mrr: "Risk", fim: "FIM", bsa: "Statements", pfm: "PFM", ca: "Collections" };
-    const NS = "http://www.w3.org/2000/svg";
-    wrapN.innerHTML = ORDER.map((id) => '<a class="orb" href="' + href(id) + '" data-orb="' + id + '"><i>' + svg(P[id].k) + '</i><span class="orb-l">' + full(P[id]) + '</span><span class="orb-s">' + SHORT[id] + "</span></a>").join("");
-    const orbs = $$(".orb", wrapN);
-    gsap.set(orbs, { xPercent: -50, yPercent: -50 });
-    let lines = [], pulses = [];
+  const ringStage = $("[data-ring-stage]");
+  if (ringStage) {
+    const ring = $("[data-ring]"), cards = $$(".pc", ring), N = cards.length, STEP = 360 / N;
+    const ORDER = CATS.flatMap((c) => c.ids), pad = (n) => String(n).padStart(2, "0");
+    const catOf = (id) => CATS.find((c) => c.ids.includes(id)).name;
+    const idxEl = $("[data-pi-idx]"), catEl = $("[data-pi-cat]"), nameEl = $("[data-pi-name]"), shortEl = $("[data-pi-short]"), goEl = $("[data-pi-go]"), list = $("[data-pr-list]"), dial = $("[data-pr-dial]");
+    const shorts = cards.map((c) => $(".pc-short", c).textContent);
+    list.innerHTML = CATS.map((c) => '<p class="mono">' + c.name + "</p>" + c.ids.map((id) => '<button type="button" data-go="' + ORDER.indexOf(id) + '"><span class="mono">' + pad(ORDER.indexOf(id) + 1) + "</span>" + full(P[id]) + "</button>").join("")).join("");
+    const btns = $$("[data-go]", list).sort((a, b) => a.dataset.go - b.dataset.go);
+    let R = 500, W = 400;
     const layout = () => {
-      const W = orbit.offsetWidth, H = orbit.offsetHeight, cx = W / 2, cy = H / 2, small = W < 640;
-      const rx = W * (small ? .36 : .41), ry = H * (small ? .42 : .4);
-      osvg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      osvg.innerHTML = "";
-      lines = []; pulses = [];
-      orbs.forEach((o, i) => {
-        const a = (-90 + i * 40) * Math.PI / 180, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
-        o.style.left = x + "px"; o.style.top = y + "px";
-        const d = "M" + cx + " " + cy + " L" + x.toFixed(1) + " " + y.toFixed(1);
-        const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("pathLength", "1"); p.setAttribute("class", "ol"); osvg.append(p); lines.push(p);
-        const c = document.createElementNS(NS, "circle"); c.setAttribute("r", small ? 2.5 : 3.5); c.setAttribute("class", "op");
-        const m = document.createElementNS(NS, "animateMotion"); m.setAttribute("dur", (2.2 + (i % 3) * .35) + "s"); m.setAttribute("repeatCount", "indefinite"); m.setAttribute("begin", (-i * .37) + "s"); m.setAttribute("path", d);
-        c.append(m); osvg.append(c); pulses.push(c);
-      });
-      paint(cur, true);
+      W = cards[0].offsetWidth;
+      R = (W / 2) / Math.tan(Math.PI / N) * 1.18;
+      cards.forEach((c, i) => { c.style.transform = "rotateY(" + (i * STEP) + "deg) translateZ(" + R.toFixed(1) + "px)"; });
     };
-    let cur = "b";
-    const moveInd = (b) => { ind.style.width = b.offsetWidth + "px"; ind.style.transform = "translateX(" + b.offsetLeft + "px)"; };
-    const paint = (a, instant) => {
-      const fit = ORDER.map((id) => !!USE[id][a]);
-      orbs.forEach((o, i) => { o.classList.toggle("fit", fit[i]); o.classList.toggle("off", !fit[i]); });
-      lines.forEach((l, i) => l.classList.toggle("fit", fit[i]));
-      pulses.forEach((c, i) => c.classList.toggle("fit", fit[i]));
-      const n = fit.filter(Boolean).length;
-      if (instant) { nameEl.textContent = AUD[a].name; kEl.textContent = n + " of 9 products"; cta.textContent = AUD[a].cta; gsap.set(lines.filter((l, i) => fit[i]), { strokeDashoffset: 0 }); return; }
+    layout(); addEventListener("resize", layout);
+    const st = { p: 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    let front = -1, on = false;
+    const showInfo = (i, instant) => {
+      const id = ORDER[i];
+      const set = () => { idxEl.textContent = pad(i + 1); catEl.textContent = catOf(id); nameEl.innerHTML = $("h3", cards[i]).innerHTML; shortEl.textContent = shorts[i]; goEl.href = cards[i].getAttribute("href"); };
+      btns.forEach((b, k) => b.classList.toggle("on", k === i));
+      if (instant) { set(); return; }
       gsap.timeline()
-        .to([nameEl, kEl], { yPercent: -60, opacity: 0, duration: .25, ease: "power2.in" })
-        .add(() => { nameEl.textContent = AUD[a].name; kEl.textContent = n + " of 9 products"; cta.textContent = AUD[a].cta; })
-        .fromTo([nameEl, kEl], { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: "expo.out", stagger: .05 });
-      gsap.fromTo(lines.filter((l, i) => fit[i]), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "expo.out", stagger: .05 });
-      gsap.fromTo(orbs.filter((o, i) => fit[i]), { scale: .7 }, { scale: 1, duration: .9, ease: "back.out(2.2)", stagger: .04 });
+        .to([nameEl, shortEl, catEl], { yPercent: -60, opacity: 0, duration: .22, ease: "power2.in", stagger: .03 })
+        .add(set)
+        .fromTo([nameEl, shortEl, catEl], { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: "expo.out", stagger: .05 });
     };
-    const select = (a) => {
-      if (a === cur) return; cur = a;
-      tabs.forEach((b) => b.setAttribute("aria-selected", b.dataset.aud === a));
-      moveInd(tabs.find((b) => b.dataset.aud === a)); paint(a);
+    const render = () => {
+      tilt.x += (tilt.tx - tilt.x) * .08; tilt.y += (tilt.ty - tilt.y) * .08;
+      const ang = -st.p * (N - 1) * STEP;
+      ring.style.transform = "translateZ(" + (-R).toFixed(1) + "px) rotateX(" + tilt.x.toFixed(2) + "deg) rotateY(" + (ang + tilt.y).toFixed(2) + "deg)";
+      cards.forEach((c, i) => {
+        const rel = ((((i * STEP + ang) % 360) + 540) % 360) - 180, a = Math.abs(rel);
+        c.style.opacity = Math.max(.06, Math.min(1, 1 - (a - 18) / 110)).toFixed(3);
+        const live = a < 30;
+        if (live !== c.classList.contains("is-on")) { c.classList.toggle("is-on", live); const s = $(".ill", c); try { live ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) { /* no SMIL */ } }
+      });
+      const f = Math.round(st.p * (N - 1));
+      if (f !== front) { const first = front < 0; front = f; showInfo(f, first); }
+      dial.style.transform = "scaleX(" + st.p.toFixed(4) + ")";
     };
-    tabs.forEach((b) => b.addEventListener("click", () => select(b.dataset.aud)));
-    $("[data-aud-tabs]").addEventListener("keydown", (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = tabs.findIndex((b) => b.dataset.aud === cur), nb = tabs[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3]; nb.focus(); select(nb.dataset.aud); });
-    orbs.forEach((o) => {
-      const id = o.dataset.orb;
-      o.addEventListener("pointerenter", () => { lineEl.textContent = USE[id][cur] || "Not a typical fit"; orbit.classList.add("hov"); o.classList.add("hot"); });
-      o.addEventListener("pointerleave", () => { lineEl.textContent = "Hover a product"; orbit.classList.remove("hov"); o.classList.remove("hot"); });
-    });
-    layout(); moveInd(tabs[0]);
-    let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { layout(); moveInd(tabs.find((b) => b.dataset.aud === cur)); }, 150); });
-    document.fonts?.ready.then(() => moveInd(tabs.find((b) => b.dataset.aud === cur)));
-    try { osvg.pauseAnimations(); } catch (e) { /* no SMIL */ }
-    new IntersectionObserver(([e]) => { try { e.isIntersecting ? osvg.unpauseAnimations() : osvg.pauseAnimations(); } catch (err) { /* no SMIL */ } }).observe(orbit);
-    ScrollTrigger.create({ trigger: orbit, start: "top 75%", once: true, onEnter: () => {
-      gsap.from(orbs, { scale: 0, opacity: 0, duration: 1, stagger: .06, ease: "back.out(1.8)" });
-      gsap.fromTo(lines.filter((l) => l.classList.contains("fit")), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, stagger: .06, ease: "expo.out", delay: .2 });
-      gsap.from(".orbit-core", { scale: .6, opacity: 0, duration: 1.2, ease: "expo.out" });
-    } });
+    const ringST = ScrollTrigger.create({ trigger: "[data-pr-pin]", start: "top top", end: "+=" + (N - 1) * 48 + "%", pin: true, anticipatePin: 1, refreshPriority: 1 });
+    gsap.to(st, { p: 1, ease: "none", scrollTrigger: { trigger: "[data-pr-pin]", start: () => ringST.start, end: () => ringST.end, scrub: reduce ? true : 1 } });
+    new IntersectionObserver(([e]) => (on = e.isIntersecting)).observe($("[data-pr-pin]"));
+    gsap.ticker.add(() => { if (on) render(); });
+    render();
+    if (fine) ringStage.addEventListener("pointermove", (e) => { const r = ringStage.getBoundingClientRect(); tilt.ty = ((e.clientX - r.left) / r.width - .5) * 10; tilt.tx = -((e.clientY - r.top) / r.height - .5) * 8; });
+    ringStage.addEventListener("pointerleave", () => { tilt.tx = tilt.ty = 0; });
+    const goTo = (i) => { const y = ringST.start + (i / (N - 1)) * (ringST.end - ringST.start); lenis ? lenis.scrollTo(y, { duration: 1.4 }) : window.scrollTo({ top: y, behavior: "smooth" }); };
+    btns.forEach((b) => b.addEventListener("click", () => goTo(+b.dataset.go)));
+    // a card that isn't in front turns the ring to itself instead of opening
+    cards.forEach((c, i) => c.addEventListener("click", (e) => { if (i !== front) { e.preventDefault(); goTo(i); } }));
   }
 
   /* ------------------------------------------------------------------
-     UPI tools
+     built for: one isometric stack of nine products, lit per builder;
+     the builder's name flips like a departure board
      ------------------------------------------------------------------ */
-  const sdk = $("[data-sdk]");
-  if (sdk) {
-    const sw = $$(".sdk-swatches i", sdk), dots = $$(".pin-dots i", sdk), keys = $$(".pin-keys span", sdk), pay = $("[data-sdk-pay]", sdk);
-    let c = 0;
+  const audPin = $("[data-aud-pin]");
+  if (audPin) {
+    const ORDER = CATS.flatMap((c) => c.ids), KEYS = ["b", "n", "f"], pad = (n) => String(n).padStart(2, "0");
+    const SHORT = { acq: "Acquiring", tpap: "TPAP", ap: "AutoPay", umm: "Merchants", mrr: "Risk", fim: "Intelligence", bsa: "Statements", pfm: "PFM", ca: "Collections" };
+    const stack = $("[data-stack]"), flap = $("[data-flap]"), lineEl = $("[data-aud-line]"), countEl = $("[data-aud-count]"), cta = $("[data-aud-cta] span"), steps = $$("[data-aud]");
+    stack.insertAdjacentHTML("beforeend", ORDER.map((id, i) => '<div class="slab" style="--i:' + (ORDER.length - 1 - i) + '" data-slab="' + id + '"><span class="slab-face"><i>' + svg(P[id].k) + "</i><b>" + SHORT[id] + '</b><em class="mono">' + pad(i + 1) + "</em></span></div>").join(""));
+    const slabs = $$(".slab", stack);
+    // the departure board
+    const tiles = [];
+    const flipTo = (word, instant) => {
+      while (tiles.length < word.length) { const t = document.createElement("span"); t.className = "ft"; t.innerHTML = "<b></b>"; flap.append(t); tiles.push(t); }
+      tiles.forEach((t, i) => {
+        const ch = word[i] || "", b = t.firstChild;
+        if (instant) { b.textContent = ch; t.classList.toggle("gone", !ch); return; }
+        gsap.timeline({ delay: i * .05 })
+          .to(t, { rotateX: -90, duration: .16, ease: "power2.in" })
+          .add(() => { b.textContent = ch; t.classList.toggle("gone", !ch); })
+          .fromTo(t, { rotateX: 90 }, { rotateX: 0, duration: .55, ease: "back.out(3)" });
+      });
+    };
+    let stage = -1;
+    const cnt = { v: 9 };
+    const setStage = (k, instant) => {
+      if (k === stage) return; stage = k;
+      const a = KEYS[k], d = AUD[a], fit = ORDER.map((id) => !!USE[id][a]), n = fit.filter(Boolean).length;
+      flipTo(d.name, instant);
+      steps.forEach((s, i) => s.setAttribute("aria-selected", i === k));
+      slabs.forEach((s, i) => s.classList.toggle("lit", fit[i]));
+      cta.textContent = d.cta;
+      if (instant) { lineEl.textContent = d.h; countEl.textContent = n; return; }
+      gsap.timeline().to(lineEl, { opacity: 0, y: -14, duration: .25, ease: "power2.in" }).add(() => (lineEl.textContent = d.h)).fromTo(lineEl, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: "expo.out" });
+      gsap.to(cnt, { v: n, duration: .8, ease: "power2.out", onUpdate: () => (countEl.textContent = Math.round(cnt.v)) });
+      // the stack takes a breath: lit layers rise, the rest settle
+      gsap.fromTo(stack, { "--kick": 1 }, { "--kick": 0, duration: 1.2, ease: "expo.out" });
+    };
+    setStage(0, true);
+    const ast = ScrollTrigger.create({ trigger: audPin, start: "top top", end: "+=220%", pin: true, scrub: true, anticipatePin: 1, refreshPriority: 1, onUpdate: (s) => {
+      const p = s.progress;
+      stack.style.setProperty("--spread", (.35 + .65 * Math.min(1, p * 4)).toFixed(3));
+      setStage(Math.min(2, Math.floor(p * 3)));
+      steps.forEach((b, i) => b.style.setProperty("--p", Math.max(0, Math.min(1, p * 3 - i)).toFixed(3)));
+    } });
+    steps.forEach((b, i) => b.addEventListener("click", () => { const y = ast.start + ((i + .5) / 3) * (ast.end - ast.start); lenis ? lenis.scrollTo(y, { duration: 1.2 }) : window.scrollTo({ top: y, behavior: "smooth" }); }));
+    // the scene leans toward the pointer
+    const scene = $("[data-stack-scene]");
+    if (fine) {
+      const qx = gsap.quickTo(scene, "rotateX", { duration: 1, ease: "power3" }), qy = gsap.quickTo(scene, "rotateY", { duration: 1, ease: "power3" });
+      gsap.set(scene, { transformPerspective: 1600 });
+      audPin.addEventListener("pointermove", (e) => { qy((e.clientX / innerWidth - .5) * 14); qx(-(e.clientY / innerHeight - .5) * 10); });
+      audPin.addEventListener("pointerleave", () => { qx(0); qy(0); });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     UPI tools · the SDK console types a config and the checkout rebuilds itself
+     ------------------------------------------------------------------ */
+  const ed = $("[data-ed]"), sdk = $("[data-sdk]");
+  if (ed && sdk) {
+    const COLORS = ["#d5b354", "#6d7cff", "#19a974", "#ff6a3d"], sw = $$(".sdk-swatches i", sdk);
+    const dots = $$(".pin-dots i", sdk), keys = $$(".pin-keys span", sdk), pay = $("[data-sdk-pay]", sdk);
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const hl = (s) => esc(s)
+      .replace(/("[^"]*")(\s*:)/g, '<span class="k">$1</span>$2')
+      .replace(/:\s*("[^"]*")/g, (m, v) => m.replace(v, '<span class="s">' + v + "</span>"))
+      .replace(/(\[|, )("[^"]*")/g, (m, a, v) => a + '<span class="s">' + v + "</span>")
+      .replace(/\b(\d+)\b/g, '<span class="n">$1</span>')
+      .replace(/\b(true|false)\b/g, '<span class="b">$1</span>');
+    const LINES = (c) => [["{", ""], ['  "merchant": "Mani Gift Shop",', "mer"], ['  "amount": 200,', "amt"], ['  "theme": "' + c + '",', "theme"], ['  "preferred": "1-click UPI",', "pref"], ['  "methods": ["UPI", "Cards", "COD", "Net banking"],', "methods"], ['  "autoRetry": true,', ""], ['  "halfPage": true', ""], ["}", ""]];
+    let ci = 0;
     const tl = gsap.timeline({ repeat: -1, paused: true });
-    tl.call(() => { sdk.dataset.state = "0"; dots.forEach((d) => d.classList.remove("on")); sw.forEach((s, i) => s.classList.toggle("on", i === c)); sdk.style.setProperty("--acc", getComputedStyle(sw[c]).getPropertyValue("--c")); })
-      .call(() => pay.classList.add("press"), null, 1.5).call(() => pay.classList.remove("press"), null, 1.7)
-      .call(() => (sdk.dataset.state = "1"), null, 1.8);
-    [4, 1, 9, 6].forEach((k, i) => {
-      tl.call(() => { keys[k === 0 ? 10 : k - 1].classList.add("hit"); dots[i].classList.add("on"); }, null, 2.4 + i * .32)
-        .call(() => keys[k === 0 ? 10 : k - 1].classList.remove("hit"), null, 2.55 + i * .32);
-    });
-    tl.call(() => (sdk.dataset.state = "2"), null, 4)
-      .call(() => { c = (c + 1) % sw.length; }, null, 6.2)
-      .to({}, { duration: .01 }, 6.3);
-    sdk.dataset.state = "0";
+    const build = () => {
+      tl.clear();
+      const c = COLORS[ci];
+      tl.call(() => {
+        ed.innerHTML = ""; sdk.dataset.state = "0"; sdk.className = "sdk"; dots.forEach((d) => d.classList.remove("on"));
+        sw.forEach((s, i) => s.classList.toggle("on", i === ci));
+      });
+      let t = .3;
+      LINES(c).forEach(([txt, act], li) => {
+        const o = { n: 0 };
+        tl.call(() => { const row = document.createElement("div"); row.className = "ed-ln"; row.innerHTML = '<i class="mono">' + (li + 1) + "</i><code></code>"; ed.append(row); }, null, t);
+        const dur = Math.max(.12, txt.length / 55);
+        tl.to(o, { n: txt.length, duration: dur, ease: "none", onUpdate: () => { const code = ed.lastElementChild.lastElementChild; code.innerHTML = hl(txt.slice(0, Math.round(o.n))) + '<b class="caret"></b>'; } }, t);
+        t += dur + .05;
+        tl.call(() => { const code = ed.lastElementChild.lastElementChild; code.innerHTML = hl(txt); if (act) sdk.classList.add("b-" + act); if (act === "theme") sdk.style.setProperty("--acc", c); }, null, t);
+        t += act ? .35 : .08;
+      });
+      tl.call(() => pay.classList.add("press"), null, t + .5).call(() => pay.classList.remove("press"), null, t + .7).call(() => (sdk.dataset.state = "1"), null, t + .8);
+      [4, 1, 9, 6].forEach((k, i) => tl.call(() => { keys[k - 1].classList.add("hit"); dots[i].classList.add("on"); }, null, t + 1.3 + i * .3).call(() => keys[k - 1].classList.remove("hit"), null, t + 1.45 + i * .3));
+      tl.call(() => (sdk.dataset.state = "2"), null, t + 2.8)
+        .call(() => { ci = (ci + 1) % COLORS.length; }, null, t + 5)
+        .call(build, null, t + 5.05);
+    };
+    build();
     ScrollTrigger.create({ trigger: sdk, start: "top 85%", end: "bottom 10%", onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
   }
-  const rec = $("[data-rec]");
-  if (rec) new IntersectionObserver(([e]) => rec.classList.toggle("is-on", e.isIntersecting), { threshold: .2 }).observe(rec);
+
+  /* ------------------------------------------------------------------
+     UPI tools · reconciliation: four streams in, one ledger out
+     ------------------------------------------------------------------ */
+  const flow = $("[data-flow]");
+  if (flow) {
+    const fsvg = $("[data-flow-svg]"), rows = $("[data-lg-rows]"), nEl = $("[data-lg-n]"), matcher = $("[data-matcher]");
+    const NS = "http://www.w3.org/2000/svg";
+    const Y = [55, 155, 245, 345], MX = 330, MY = 200;
+    let svgHTML = "";
+    Y.forEach((y, i) => {
+      const d = "M10 " + y + " C 170 " + y + " 190 " + MY + " " + (MX - 40) + " " + MY;
+      svgHTML += '<path class="fl" d="' + d + '"/>';
+      for (let k = 0; k < 3; k++) svgHTML += '<circle class="tok" r="5"><animateMotion dur="2.4s" begin="' + (-(i * .55 + k * .8)).toFixed(2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>';
+    });
+    const out = "M" + (MX + 40) + " " + MY + " L 600 " + MY;
+    svgHTML += '<path class="fl out" d="' + out + '"/><circle class="tok big" r="7"><animateMotion dur="1.2s" repeatCount="indefinite" path="' + out + '"/></circle>';
+    fsvg.innerHTML = svgHTML;
+    const AMT = ["₹1,240", "₹200", "₹8,500", "₹499", "₹3,100", "₹12,000", "₹2,250", "₹999"];
+    let n = 0, timer = 0;
+    const tick = () => {
+      n++;
+      const bad = n % 6 === 0, id = String(1000 + Math.floor(Math.random() * 9000));
+      const row = document.createElement("div");
+      row.className = "lg-row" + (bad ? " bad" : "");
+      row.innerHTML = '<span class="mono">TXN ••' + id + "</span><b>" + AMT[n % AMT.length] + "</b><em>" + (bad ? "Mismatch flagged" : "Matched") + "</em>";
+      rows.prepend(row);
+      gsap.fromTo(row, { yPercent: -100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: "expo.out" });
+      while (rows.children.length > 6) rows.lastElementChild.remove();
+      nEl.textContent = n.toLocaleString("en-IN");
+      matcher.classList.remove("hit"); void matcher.offsetWidth; matcher.classList.add("hit");
+    };
+    try { fsvg.pauseAnimations(); } catch (e) { /* no SMIL */ }
+    new IntersectionObserver(([e]) => {
+      flow.classList.toggle("is-on", e.isIntersecting);
+      try { e.isIntersecting ? fsvg.unpauseAnimations() : fsvg.pauseAnimations(); } catch (err) { /* no SMIL */ }
+      if (e.isIntersecting && !timer) { tick(); timer = setInterval(() => !document.hidden && tick(), 1200); }
+      else if (!e.isIntersecting && timer) { clearInterval(timer); timer = 0; }
+    }, { threshold: .2 }).observe(flow);
+  }
+
   $$("[data-more]").forEach((b) => {
     const d = document.getElementById(b.getAttribute("aria-controls"));
     b.addEventListener("click", () => {
