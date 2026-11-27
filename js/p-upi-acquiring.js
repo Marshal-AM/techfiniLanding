@@ -1,9 +1,9 @@
-/* UPI Acquiring · "The Switch, live"
-   The acquiring switch as a living machine and the page as its control room: a canvas switchboard in the hero,
-   a 3D prism of payment modes, a scroll-scrubbed millisecond ruler, an onboarding conveyor, a risk instrument,
-   a fraud seismograph, the portal's money flows, a ledger tape, the merchant app speaking, an AutoPay orbit,
-   a post-quantum lattice and the production record. Every loop runs only while its element is on screen.
-   Illustrative data; banks, payer apps and aggregators are placeholders. */
+/* UPI Acquiring · "The switch, on its own ledger"
+   Hero: a raw-WebGL glass switch ring inside giant type; payments stream in as light and leave as one ledger tape.
+   Underwrite: a field photo examined by a glass lens, five verdicts, a stamp. Protect: payment tokens through a scanning
+   gate, one shattered into its signals. Merchant app: the spoken announcement as kinetic type. Secure: a lattice lock
+   that re-forms its crystal while the acquiring beam runs straight through. The other sections are the control room.
+   Every loop runs only while its element is on screen. Illustrative data; banks, payer apps and aggregators are placeholders. */
 (() => {
   "use strict";
   const TF = window.TF;
@@ -45,189 +45,330 @@
     s.innerHTML = `<path fill-rule="evenodd" d="${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}"/><path d="${d}"/>`;
   });
 
-  // soft glow sprites, drawn once and stamped with drawImage
-  const sprite = (rgb, size = 64) => {
-    const c = document.createElement("canvas"); c.width = c.height = size;
-    const g = c.getContext("2d"), h = size / 2, gr = g.createRadialGradient(h, h, 0, h, h, h);
-    gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(.16, `rgba(${rgb},.9)`); gr.addColorStop(.42, `rgba(${rgb},.22)`); gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = gr; g.fillRect(0, 0, size, size); return c;
-  };
-  const SPR_G = sprite("244,210,110"), SPR_W = sprite("255,244,210"), SPR_R = sprite("255,90,76"), SPR_A = sprite("242,170,62"), SPR_OK = sprite("121,214,160");
-  const DASH = [3, 6], NODASH = [];
 
-  /* ======================= 01 · hero: the switchboard ======================= */
+  /* ======================= raw WebGL helpers (hero ring, secure lattice) ======================= */
+  const glCtx = (cv, o) => { try { return cv.getContext("webgl", o) || null; } catch (e) { return null; } };
+  const glProg = (gl, vs, fs) => {
+    const mk = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) { console.warn("acq gl", gl.getShaderInfoLog(h)); return null; } return h; };
+    const a = mk(gl.VERTEX_SHADER, vs), b = mk(gl.FRAGMENT_SHADER, fs); if (!a || !b) return null;
+    const p = gl.createProgram(); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn("acq gl link", gl.getProgramInfoLog(p)); return null; }
+    const U = {}, A = {};
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ""); U[nm] = gl.getUniformLocation(p, nm); }
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) { const nm = gl.getActiveAttrib(p, i).name; A[nm] = gl.getAttribLocation(p, nm); }
+    return { p, U, A };
+  };
+  // bind a program's attributes to an interleaved buffer: spec = [[name, size], ...]
+  const glUse = (gl, pr, buf, spec, stride) => {
+    gl.useProgram(pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
+    let off = 0;
+    spec.forEach(([n, s]) => { const l = pr.A[n]; if (l !== undefined && l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, stride * 4, off * 4); } off += s; });
+  };
+  // column-major 3x3 rotations, written into preallocated arrays (nothing allocated per frame)
+  const m3 = () => new Float32Array(9);
+  const setRx = (o, a) => { const c = Math.cos(a), s = Math.sin(a); o[0] = 1; o[1] = 0; o[2] = 0; o[3] = 0; o[4] = c; o[5] = s; o[6] = 0; o[7] = -s; o[8] = c; return o; };
+  const setRy = (o, a) => { const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = 0; o[2] = -s; o[3] = 0; o[4] = 1; o[5] = 0; o[6] = s; o[7] = 0; o[8] = c; return o; };
+  const setRz = (o, a) => { const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[2] = 0; o[3] = -s; o[4] = c; o[5] = 0; o[6] = 0; o[7] = 0; o[8] = 1; return o; };
+  const mul3 = (o, a, b) => { for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
+
+  /* ======================= 01 · hero: a glass switch ring, payments as light, one ledger tape ======================= */
+  const RING_VS = `
+precision highp float;
+attribute vec2 aU;
+uniform mat3 uM;
+uniform float uR, uT, uS, uCam;
+uniform vec2 uC, uRes;
+varying vec3 vN, vP;
+void main() {
+  float a = aU.x * 6.2831853, b = aU.y * 6.2831853;
+  vec3 d = vec3(cos(a), sin(a), 0.0);
+  vec3 n = vec3(cos(a) * cos(b), sin(a) * cos(b), sin(b));
+  vec3 p = uM * (d * uR + n * uT);
+  float w = uCam / (uCam - p.z);
+  vec2 s = uC + vec2(p.x, -p.y) * uS * w;
+  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, -p.z * 0.2, 1.0);
+  vN = uM * n; vP = p;
+}`;
+  const RING_FS = `
+precision highp float;
+uniform sampler2D uBg;
+uniform vec2 uFb;
+uniform float uMat, uA, uPulse, uCam;
+varying vec3 vN, vP;
+vec3 env(vec3 d) {
+  vec3 c = vec3(0.010, 0.011, 0.016);
+  c += vec3(1.0, 0.95, 0.86) * (1.0 - smoothstep(0.04, 0.12, abs(d.y - 0.62))) * (1.0 - smoothstep(0.3, 0.9, abs(d.x))) * 2.4;
+  c += vec3(1.0, 0.95, 0.86) * (1.0 - smoothstep(0.0, 0.03, abs(d.y - 0.34))) * (1.0 - smoothstep(0.1, 0.7, abs(d.x + 0.2))) * 1.2;
+  c += vec3(1.0, 0.90, 0.70) * (1.0 - smoothstep(0.02, 0.06, abs(d.x - 0.74))) * smoothstep(-0.5, 0.3, d.y) * 1.8;
+  c += vec3(0.95, 0.82, 0.58) * (1.0 - smoothstep(0.0, 0.05, abs(d.x + 0.8))) * smoothstep(-0.2, 0.6, d.y) * 0.6;
+  c += vec3(0.82, 0.60, 0.24) * (1.0 - smoothstep(-0.85, 0.0, d.y)) * 0.38;
+  c += vec3(1.0) * pow(max(dot(d, normalize(vec3(-0.45, 0.6, 0.66))), 0.0), 90.0) * 4.0;
+  return c;
+}
+void main() {
+  vec3 N = normalize(vN);
+  vec3 V = normalize(vec3(0.0, 0.0, uCam) - vP);
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  vec3 R = reflect(-V, N);
+  vec3 col;
+  if (uMat > 0.5) {
+    vec3 gold = vec3(1.0, 0.78, 0.40);
+    col = env(R) * gold * (0.55 + 0.45 * pow(1.0 - ndv, 2.0)) + gold * (0.06 + uPulse * 0.3);
+  } else {
+    float F = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+    vec3 T = refract(-V, N, 0.66);
+    vec2 uv = gl_FragCoord.xy / uFb;
+    vec2 o = T.xy * (0.05 + 0.05 * (1.0 - ndv));
+    vec3 bg = vec3(texture2D(uBg, uv + o * 0.9).r, texture2D(uBg, uv + o).g, texture2D(uBg, uv + o * 1.14).b);
+    vec3 body = bg * vec3(1.45, 1.36, 1.2) + env(T) * 0.32 + vec3(0.03, 0.028, 0.026);
+    body += vec3(0.95, 0.72, 0.32) * (0.05 + uPulse * 0.25) * (1.0 - ndv);
+    col = mix(body, env(R), F);
+    col += vec3(1.0, 0.92, 0.75) * pow(1.0 - ndv, 3.0) * 0.32;
+  }
+  col = col / (1.0 + col * 0.22);
+  gl_FragColor = vec4(col * uA, uA);
+}`;
+  const FLOW_VS = `
+precision highp float;
+attribute vec4 aA;
+attribute vec4 aB;
+uniform vec2 uB[20];
+uniform vec2 uRes;
+uniform float uTime, uPx, uIn, uOut;
+varying vec3 vC;
+varying float vA, vK;
+vec2 bz(int i, float t) {
+  vec2 a = uB[i * 4], b = uB[i * 4 + 1], c = uB[i * 4 + 2], d = uB[i * 4 + 3];
+  float u = 1.0 - t;
+  return u * u * u * a + 3.0 * u * u * t * b + 3.0 * u * t * t * c + t * t * t * d;
+}
+void main() {
+  int pi = int(aA.x + 0.5);
+  float kind = aA.w, tape = pi == 4 ? 1.0 : 0.0;
+  float t = fract(aA.y + uTime * aB.x) - aB.w * 0.11;
+  float vis = step(0.0, t);
+  t = clamp(t, 0.0, 1.0);
+  vec2 p = bz(pi, t);
+  vec2 q = bz(pi, min(t + 0.01, 1.0)) - bz(pi, max(t - 0.01, 0.0));
+  vec2 tg = q / max(length(q), 0.001);
+  vec2 nr = vec2(-tg.y, tg.x);
+  float spread = mix(mix(46.0, 1.5, smoothstep(0.04, 0.95, t)), 2.6, tape);
+  float wob = sin(t * 9.0 + aB.z * 40.0 + uTime * 0.8);
+  p += nr * (aA.z + wob * 0.22) * spread * (kind > 0.5 && kind < 1.5 ? 0.1 : 1.0);
+  float front = tape > 0.5 ? (uIn - 0.5) * 2.6 : uIn * 1.3;
+  vis *= 1.0 - smoothstep(front - 0.08, front, t);
+  float sz, a;
+  vec3 col;
+  if (kind < 0.5) { sz = 1.3 + aB.y * 2.4; a = 0.36 + aB.y * 0.34; col = mix(vec3(0.62, 0.45, 0.14), vec3(1.0, 0.88, 0.56), aB.z); }
+  else if (kind < 1.5) { float k = 1.0 - aB.w; sz = 1.6 + 6.0 * k * k; a = k * (0.5 + 0.5 * k); col = vec3(1.0, 0.95, 0.80); }
+  else { sz = 24.0; a = 0.7; col = vec3(1.0, 0.9, 0.64); }
+  if (tape > 0.5) a *= 1.0 - smoothstep(0.82, 1.0, t);
+  a *= smoothstep(0.0, 0.05, t) * vis * uOut;
+  gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
+  gl_PointSize = sz * uPx;
+  vC = col; vA = a; vK = kind;
+}`;
+  const FLOW_FS = `
+precision mediump float;
+varying vec3 vC;
+varying float vA, vK;
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  float g;
+  if (vK > 1.5) g = (1.0 - smoothstep(0.025, 0.05, abs(q.y))) * (1.0 - smoothstep(0.3, 0.5, abs(q.x)));
+  else g = exp(-dot(q, q) * 16.0) - 0.02;
+  if (g <= 0.0) discard;
+  vec3 c = vC * g * vA;
+  gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
+}`;
+
   function hero() {
     const stage = $("[data-acq-stage]"); if (!stage) return;
-    const cv = $("[data-acq-cv]", stage), ctx = cv.getContext("2d");
-    const apps = $$("[data-acq-app]", stage), npci = $("[data-acq-npci]", stage), core = $("[data-acq-core]", stage), led = $("[data-acq-led]", stage), list = $("[data-acq-led-list]", stage), cbs = $("[data-acq-cbs]", stage), recon = $("[data-acq-recon]", stage);
-    const nEl = $("[data-acq-n]", stage), tEl = $("[data-acq-tps]", stage), loadEl = $("[data-acq-load]", stage), loadP = $("[data-acq-loadp]", stage);
+    const cv = $("[data-acq-gl]", stage), chip = $("[data-acq-chip]", stage), mega = $("[data-acq-mega]", stage), mid = $(".acq-mid", stage);
+    const h1 = $("#acq-h1", stage), w1 = $("[data-acq-l1] .acq-w", stage), w2 = $("[data-acq-l2] .acq-w", stage);
+    const srcs = $$("[data-acq-src] i", stage), ldg = $("[data-acq-ldg]", stage), l2 = $("[data-acq-l2]", stage);
+    const nEl = $("[data-acq-n]", stage), tEl = $("[data-acq-tps]", stage), loadEl = $("[data-acq-load]", stage);
 
-    // routes: 0-3 payer apps to NPCI, 4 NPCI to the switch, 5-8 the switch to the ledger rows, 9 the switch to core banking
-    const NR = 10;
-    const R = Array.from({ length: NR }, () => ({ x0: 0, y0: 0, x1: 0, y1: 0, a1x: 0, a1y: 0, a2x: 0, a2y: 0, b1x: 0, b1y: 0, b2x: 0, b2y: 0, v: false }));
-    let W = 0, H = 0, dpr = 1, coreX = 0, coreY = 0, coreR = 50, rowH = 44;
-    const setR = (r, x0, y0, x1, y1, vert) => {
-      r.x0 = x0; r.y0 = y0; r.x1 = x1; r.y1 = y1; r.v = !!vert;
-      if (vert) { const m = (y1 - y0) * .5; r.a1x = x0; r.a1y = y0 + m; r.a2x = x1; r.a2y = y1 - m; }
-      else { const m = (x1 - x0) * .5; r.a1x = x0 + m; r.a1y = y0; r.a2x = x1 - m; r.a2y = y1; }
-      r.b1x = r.a1x; r.b1y = r.a1y; r.b2x = r.a2x; r.b2y = r.a2y;
+    h1.setAttribute("aria-label", "UPI Acquiring. The UPI acquiring switch. On its own ledger.");
+    [w1, w2].forEach((w) => { w.setAttribute("aria-hidden", "true"); w.innerHTML = [...w.textContent].map((c) => `<span class="acq-c">${c}</span>`).join(""); });
+    const chars = $$(".acq-c", stage), subs = $$(".acq-sub-l > *", stage), fades = $$(".acq-fade", stage);
+    const src = $(".acq-src", stage);
+
+    // ---- the giant type, fitted to the width ----
+    const RR = 1, RT = .24, PITCH = 1.17;
+    let W = 1, H = 1, dpr = 1, cx = 0, cy = 0, S = 100;
+    const fitType = () => {
+      mega.style.setProperty("--f2", "100px"); mega.style.setProperty("--f1", "1em");
+      const cs = getComputedStyle(mid), avail = mid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const a2 = w2.getBoundingClientRect().width, a1 = w1.getBoundingClientRect().width, ac = chip.getBoundingClientRect().width + 20;
+      let f2 = 100 * avail / a2;
+      if (!isM()) f2 = Math.min(f2, Math.max(110, (H - 440) / 1.6));
+      const f1 = isM() ? Math.min(f2 * 2.1, 100 * avail / (a1 + ac)) : f2;
+      mega.style.setProperty("--f2", f2.toFixed(1) + "px"); mega.style.setProperty("--f1", (f1 / f2).toFixed(4) + "em");
     };
+    const B = new Float32Array(40);
+    const setPath = (k, x0, y0, x1, y1, x2, y2, x3, y3) => { const o = k * 8; B[o] = x0; B[o + 1] = y0; B[o + 2] = x1; B[o + 3] = y1; B[o + 4] = x2; B[o + 5] = y2; B[o + 6] = x3; B[o + 7] = y3; };
     const layout = () => {
-      const sr = stage.getBoundingClientRect(); W = sr.width; H = sr.height; dpr = dprCap();
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      const rel = (el) => { const b = el.getBoundingClientRect(); return { l: b.left - sr.left, t: b.top - sr.top, r: b.right - sr.left, b: b.bottom - sr.top, w: b.width, h: b.height, cx: b.left - sr.left + b.width / 2, cy: b.top - sr.top + b.height / 2 }; };
-      const n = rel(npci), c = rel(core), l = rel(led), k = rel(cbs);
-      coreX = c.cx; coreY = c.cy; coreR = c.w / 2;
-      apps.forEach((a, i) => { const b = rel(a); setR(R[i], b.r + 10, b.cy, n.l - 6, n.cy + (i - 1.5) * n.h * .16); });
-      setR(R[4], n.r + 6, n.cy, coreX - coreR - 3, coreY);
-      rowH = list.firstElementChild ? list.firstElementChild.offsetHeight : 44;
-      const top = l.t + list.offsetTop;
-      for (let j = 0; j < 4; j++) setR(R[5 + j], coreX + coreR + 3, coreY, l.l - 8, top + rowH * j + rowH / 2);
-      setR(R[9], coreX, coreY + coreR + 4, k.cx, k.t - 3, true);
-    };
-    const P = { x: 0, y: 0 };
-    const bez = (r, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; P.x = a * r.x0 + b * r.b1x + c * r.b2x + d * r.x1; P.y = a * r.y0 + b * r.b1y + c * r.b2y + d * r.y1; return P; };
-
-    // ambient particles
-    const N = isM() ? 120 : 240;
-    const pr = new Uint8Array(N), pt = new Float32Array(N), pv = new Float32Array(N), ps = new Float32Array(N), po = new Float32Array(N);
-    const pick = () => { const q = Math.random(); return q < .42 ? (Math.random() * 4) | 0 : q < .66 ? 4 : q < .985 ? 5 + ((Math.random() * 4) | 0) : 9; };
-    for (let i = 0; i < N; i++) { pr[i] = pick(); pt[i] = Math.random(); pv[i] = .15 + Math.random() * .22; ps[i] = 2 + Math.random() * 4.5; po[i] = (Math.random() - .5) * 8; }
-
-    // payment packets: app → NPCI → switch → ledger, then the row posts
-    const AM = [75, 520, 3600, 86, 240, 1240, 1999, 410, 60, 2400], SH = ["Ganesh Stores", "Meena Stores", "Green Basket"];
-    const K = Array.from({ length: 6 }, () => ({ on: false, st: 0, r: 0, t: 0, lab: "", amt: "", shop: "" }));
-    let kk = 4, spawnT = 0, pulse = 0;
-    const spawn = () => {
-      let k = null; for (let i = 0; i < K.length; i++) if (!K[i].on) { k = K[i]; break; }
-      if (!k) return;
-      const a = AM[kk % AM.length];
-      k.on = true; k.st = 0; k.r = kk % 4; k.t = 0; k.lab = inr(a); k.amt = "+" + inr(a); k.shop = SH[kk % 3]; kk++;
-    };
-    const post = (k) => {
-      const li = document.createElement("li"); li.className = "nw";
-      li.innerHTML = `<b>${k.amt}</b><span>${k.shop}</span><em>posted</em>`;
-      list.prepend(li);
-      while (list.children.length > 5) list.lastElementChild.remove();
-      gsap.fromTo(list, { y: -rowH }, { y: 0, duration: .7, ease: "expo.out" });
-      gsap.fromTo(recon, { opacity: .35 }, { opacity: 1, duration: .8, ease: "power2.out" });
+      let sr = stage.getBoundingClientRect(); W = sr.width; H = sr.height;
+      fitType();
+      const c = chip.getBoundingClientRect();
+      cx = c.left - sr.left + c.width / 2; cy = c.top - sr.top + c.height / 2;
+      // the ring fills the chip's width; tilted, it rides a little above and below the line
+      S = c.width / (2 * (RR + RT));
+      stage.style.setProperty("--rx", cx.toFixed(1) + "px"); stage.style.setProperty("--ry", cy.toFixed(1) + "px"); stage.style.setProperty("--rw", c.width.toFixed(0) + "px");
+      const pl = parseFloat(getComputedStyle(mid).paddingLeft);
+      stage.style.setProperty("--c1", Math.max(220, cx - pl - 60).toFixed(0) + "px");
+      sr = stage.getBoundingClientRect();
+      // four payer streams, from their handles into the ring
+      srcs.forEach((i, k) => {
+        const b = i.getBoundingClientRect(), x0 = b.left - sr.left + b.width / 2, y0 = b.top - sr.top + b.height / 2;
+        if (isM()) setPath(k, x0, y0, x0, y0 + (cy - y0) * .6, cx + (x0 - cx) * .5, cy - S * .2, cx, cy);
+        else setPath(k, x0 - 4, y0, x0 - (x0 - cx) * .45, y0, cx + (x0 - cx) * .32, cy + (y0 - cy) * .2, cx, cy);
+      });
+      // one tape out, straight down to the ledger
+      const lb = isM() ? l2.getBoundingClientRect().bottom - sr.top + 30 : ldg.getBoundingClientRect().top - sr.top + 2;
+      setPath(4, cx, cy, cx, cy + (lb - cy) * .33, cx, cy + (lb - cy) * .66, cx, lb);
+      dpr = dprCap() > 1.5 ? 1.5 : dprCap();
+      cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+      if (G) G.resize();
     };
 
-    // live counters
-    let count = 341218, tps = 392, tpsT = 0, txtT = 0;
-    // the cursor bends the streams
-    let mx = -9999, my = -9999, tmx = -9999, tmy = -9999, ms = 0, tms = 0;
-    if (fine) {
-      stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); tmx = e.clientX - r.left; tmy = e.clientY - r.top; tms = 1; if (mx < -999) { mx = tmx; my = tmy; } }, { passive: true });
-      stage.addEventListener("pointerleave", () => (tms = 0));
-    }
-    const I = { p: 0 };
-    const SIG2 = 2 * 170 * 170, REP = 110, REP2 = REP * REP;
+    // ---- WebGL ----
+    let G = null;
+    const gl = glCtx(cv, { antialias: true, alpha: true, premultipliedAlpha: true, depth: true, stencil: false, powerPreference: "high-performance" });
+    const pRing = gl && glProg(gl, RING_VS, RING_FS), pFlow = gl && glProg(gl, FLOW_VS, FLOW_FS);
+    const st = { intro: reduce ? 1 : 0, fly: 0 };
+    let T = 0, pulse = 0, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0;
+    const COM = [];
+    if (gl && pRing && pFlow) {
+      // torus mesh as (u, v) pairs; the shader bends it into a ring
+      const NU = isM() ? 96 : 140, NV = isM() ? 28 : 40, tv = new Float32Array((NU + 1) * (NV + 1) * 2), ti = new Uint16Array(NU * NV * 6);
+      let k = 0;
+      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { tv[k++] = i / NU; tv[k++] = j / NV; }
+      k = 0;
+      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; ti[k++] = a; ti[k++] = b; ti[k++] = a + 1; ti[k++] = b; ti[k++] = b + 1; ti[k++] = a + 1; }
+      const tb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tb); gl.bufferData(gl.ARRAY_BUFFER, tv, gl.STATIC_DRAW);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ti, gl.STATIC_DRAW);
+      // light: dust on four streams, the tape, ledger ticks, payment comets
+      const NS = isM() ? 200 : 360, NT = isM() ? 150 : 240, NK = 12, NC = 2, CT = 16, N = 4 * NS + NT + NK + 4 * NC * CT, fv = new Float32Array(N * 8);
+      let q = 0;
+      const put = (path, t0, lat, kind, sp, sz, sd, tr) => { const o = q++ * 8; fv[o] = path; fv[o + 1] = t0; fv[o + 2] = lat; fv[o + 3] = kind; fv[o + 4] = sp; fv[o + 5] = sz; fv[o + 6] = sd; fv[o + 7] = tr; };
+      const gs = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.max(-1.8, Math.min(1.8, Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v) * .6)); };
+      for (let p = 0; p < 4; p++) for (let i = 0; i < NS; i++) put(p, Math.random(), gs(), 0, .045 + Math.random() * .035, Math.random(), Math.random(), 0);
+      for (let i = 0; i < NT; i++) put(4, Math.random(), gs(), 0, .09 + Math.random() * .03, Math.random(), Math.random(), 0);
+      for (let i = 0; i < NK; i++) put(4, i / NK, 0, 2, .07, 0, 0, 0);
+      for (let p = 0; p < 4; p++) for (let c = 0; c < NC; c++) {
+        const t0 = Math.random(), sp = .1 + p * .012 + c * .021;
+        COM.push({ t0, sp, prev: t0 });
+        for (let j = 0; j < CT; j++) put(p, t0, 0, 1, sp, 0, 0, j / CT);
+      }
+      const fb2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fb2); gl.bufferData(gl.ARRAY_BUFFER, fv, gl.STATIC_DRAW);
+      // the refraction source: the streams and the gold ring, at half resolution
+      const tex = gl.createTexture(), fbo = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      let fw = 1, fh = 1;
+      const MR = m3(), MA = m3(), MB = m3(), MG = m3(), MT = m3(), MT2 = m3();
+      const ringDraw = (mat, r, t, mtl, a, s, x, y, vw, vh) => {
+        glUse(gl, pRing, tb, [["aU", 2]], 2);
+        const U = pRing.U;
+        gl.uniformMatrix3fv(U.uM, false, mat); gl.uniform1f(U.uR, r); gl.uniform1f(U.uT, t); gl.uniform1f(U.uS, s); gl.uniform1f(U.uCam, 4.6);
+        gl.uniform2f(U.uC, x, y); gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uFb, vw, vh); gl.uniform1f(U.uMat, mtl); gl.uniform1f(U.uA, a); gl.uniform1f(U.uPulse, pulse);
+        if (U.uBg) gl.uniform1i(U.uBg, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.drawElements(gl.TRIANGLES, ti.length, gl.UNSIGNED_SHORT, 0);
+      };
+      const flowDraw = (px, out) => {
+        glUse(gl, pFlow, fb2, [["aA", 4], ["aB", 4]], 8);
+        const U = pFlow.U;
+        gl.uniform2fv(U.uB, B); gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uPx, px); gl.uniform1f(U.uIn, st.intro); gl.uniform1f(U.uOut, out);
+        gl.drawArrays(gl.POINTS, 0, N);
+      };
+      G = {
+        resize() {
+          fw = Math.max(1, cv.width >> 1); fh = Math.max(1, cv.height >> 1);
+          gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        },
+        draw() {
+          const f = clamp(st.fly / .42, 0, 1), e = f * f * (3 - 2 * f), ring = Math.min(1, st.intro * 1.4) * (1 - sstep(clamp((f - .35) / .6, 0, 1)));
+          const out = 1 - sstep(clamp(f / .6, 0, 1));
+          // the glass ring: tilted, breathing, steered by the cursor; flying in it turns to face the camera
+          setRx(MA, (PITCH + pitch + Math.sin(T * .37) * .035) * (1 - e));
+          setRy(MB, (yaw + Math.sin(T * .23) * .09) * (1 - e));
+          mul3(MR, MB, MA);
+          // the gold gimbal inside it sweeps round the ring's axis
+          setRz(MT, T * .55); setRx(MT2, 1.32); mul3(MA, MT, MT2); mul3(MG, MR, MA);
+          const s = S * (.84 + .16 * Math.min(1, st.intro * 1.2)) * (1 + e * 7.5), x = cx + (W * .5 - cx) * e, y = cy + (H * .3 - cy) * e;
+          // pass 1: what the glass sees
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, fw, fh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+          if (out > .001) flowDraw(dpr * .5, out);
+          if (ring > .001) { gl.enable(gl.CULL_FACE); ringDraw(MG, .6, .034, 1, ring, s, x, y, fw, fh); }
+          // pass 2: the screen
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+          gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE);
+          if (out > .001) flowDraw(dpr, out);
+          if (ring > .001) {
+            gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            ringDraw(MG, .6, .034, 1, ring, s, x, y, cv.width, cv.height);
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+            ringDraw(MR, RR, RT, 0, ring, s, x, y, cv.width, cv.height);
+          }
+        },
+      };
+      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); G = null; loops.delete(frame); stage.classList.add("no-gl"); });
+    } else stage.classList.add("no-gl");
 
+    // ---- live numbers ----
+    let count = 341218, tps = 392, txtT = 0, tpsT = 0;
     const frame = (time, dt) => {
-      mx += (tmx - mx) * .12; my += (tmy - my) * .12; ms += (tms - ms) * .06;
-      for (let i = 0; i < NR; i++) {
-        const r = R[i];
-        let dx = mx - r.a1x, dy = my - r.a1y, f = Math.exp(-(dx * dx + dy * dy) / SIG2) * ms * .55;
-        r.b1x = r.a1x + dx * f; r.b1y = r.a1y + dy * f;
-        dx = mx - r.a2x; dy = my - r.a2y; f = Math.exp(-(dx * dx + dy * dy) / SIG2) * ms * .55;
-        r.b2x = r.a2x + dx * f; r.b2y = r.a2y + dy * f;
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, W, H);
-      ctx.save();
-      if (I.p < 1) { ctx.beginPath(); ctx.rect(0, 0, W * I.p, H); ctx.clip(); }
-
-      // the wiring
-      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(213,179,84,.22)"; ctx.beginPath();
-      for (let i = 0; i < NR; i++) { if (i === 4) continue; const r = R[i]; ctx.moveTo(r.x0, r.y0); ctx.bezierCurveTo(r.b1x, r.b1y, r.b2x, r.b2y, r.x1, r.y1); }
-      ctx.stroke();
-      const t4 = R[4];
-      ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(244,214,120,.38)"; ctx.beginPath(); ctx.moveTo(t4.x0, t4.y0); ctx.bezierCurveTo(t4.b1x, t4.b1y, t4.b2x, t4.b2y, t4.x1, t4.y1); ctx.stroke();
-
-      // the switch glows, harder as each payment lands
-      pulse = Math.max(0, pulse - dt * 1.4);
-      ctx.globalCompositeOperation = "lighter";
-      const gR = coreR * (2.5 + pulse * .6); ctx.globalAlpha = .2 + pulse * .35;
-      ctx.drawImage(SPR_G, coreX - gR, coreY - gR, gR * 2, gR * 2);
-
-      // the streams
-      for (let i = 0; i < N; i++) {
-        const ri = pr[i], r = R[ri];
-        let t = pt[i] + pv[i] * dt * (ri === 9 ? .4 : ri === 4 ? 1.5 : 1);
-        if (t > 1) { t -= 1; if (ri !== 9) pr[i] = pick(); }
-        pt[i] = t;
-        bez(r, t);
-        let x = P.x, y = P.y; const sw = Math.sin(Math.PI * t);
-        if (r.v) x += po[i] * .5 * sw; else y += po[i] * sw;
-        if (ms > .01) {
-          const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
-          if (d2 < REP2 && d2 > 1) { const d = Math.sqrt(d2), k = 1 - d / REP, push = k * k * 34 * ms / d; x += dx * push; y += dy * push; }
-        }
-        const s = ps[i]; ctx.globalAlpha = .3 + .7 * sw;
-        ctx.drawImage(SPR_G, x - s, y - s, s * 2, s * 2);
-      }
-
-      // the payments
-      spawnT += dt;
-      if (I.p >= 1 && spawnT > (isM() ? 1.25 : .95)) { spawnT = 0; spawn(); }
-      ctx.font = '500 11px "JetBrains Mono", monospace'; ctx.textBaseline = "middle";
-      for (let q = 0; q < K.length; q++) {
-        const k = K[q]; if (!k.on) continue;
-        k.t += (k.st === 0 ? .85 : k.st === 1 ? 1.7 : 1.05) * dt;
-        if (k.t >= 1) {
-          if (k.st === 0) { k.st = 1; k.t = 0; k.r = 4; }
-          else if (k.st === 1) { k.st = 2; k.t = 0; k.r = 5; pulse = 1; }
-          else { k.on = false; post(k); continue; }
-        }
-        const r = R[k.r];
-        for (let j = 1; j <= 5; j++) { const tt = k.t - j * .028; if (tt < 0) continue; bez(r, tt); const s = 6 - j * .7; ctx.globalAlpha = .55 - j * .09; ctx.drawImage(SPR_W, P.x - s, P.y - s, s * 2, s * 2); }
-        bez(r, k.t); ctx.globalAlpha = 1; ctx.drawImage(SPR_W, P.x - 12, P.y - 12, 24, 24);
-        ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "rgba(244,224,122,.95)"; ctx.fillText(k.lab, P.x + 10, P.y - 14);
-        ctx.globalCompositeOperation = "lighter";
-      }
-
-      // the switch itself
-      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-      ctx.fillStyle = "#0a0b11"; ctx.beginPath(); ctx.arc(coreX, coreY, coreR, 0, 6.2832); ctx.fill();
-      ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(244,214,120,.8)"; ctx.stroke();
-      ctx.setLineDash(DASH); ctx.lineDashOffset = -time * 16; ctx.strokeStyle = "rgba(213,179,84,.5)";
-      ctx.beginPath(); ctx.arc(coreX, coreY, coreR + 9, 0, 6.2832); ctx.stroke(); ctx.setLineDash(NODASH);
-      if (pulse > 0) { ctx.globalAlpha = pulse; ctx.strokeStyle = "rgba(255,240,190,.9)"; ctx.beginPath(); ctx.arc(coreX, coreY, coreR + (1 - pulse) * 44, 0, 6.2832); ctx.stroke(); }
-      ctx.restore();
-
-      // counters
-      if (dt > 0) {
+      T += dt; pulse = Math.max(0, pulse - dt * 1.5);
+      yaw += (tyaw - yaw) * .05; pitch += (tpitch - pitch) * .05;
+      // a payment lands in the switch: the ring pulses
+      for (let i = 0; i < COM.length; i++) { const c = COM[i], t = (c.t0 + T * c.sp) % 1; if (t < c.prev) pulse = 1; c.prev = t; }
+      if (G) G.draw();
+      if (dt > 0 && st.intro >= 1) {
         count += tps * dt; txtT += dt; tpsT += dt;
-        if (txtT > .2) { txtT = 0; nEl.textContent = nIN(count); }
-        if (tpsT > 1.3) {
-          tpsT = 0; tps = clamp(tps + (Math.random() - .5) * 26, 378, 414); tEl.textContent = Math.round(tps) + " TPS";
-          const l = 5 + Math.round(Math.random() * 2); loadEl.style.transform = `scaleX(${l / 100})`; loadP.textContent = l + "%";
-        }
+        if (txtT > .25) { txtT = 0; nEl.textContent = nIN(count); }
+        if (tpsT > 1.6) { tpsT = 0; tps = clamp(tps + (Math.random() - .5) * 24, 380, 410); tEl.textContent = Math.round(tps); loadEl.textContent = (5 + Math.round(Math.random() * 2)) + "%"; }
       }
     };
+    if (fine) {
+      stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); tyaw = ((e.clientX - r.left) / r.width - .5) * .7; tpitch = ((e.clientY - r.top) / r.height - .5) * -.36; }, { passive: true });
+      stage.addEventListener("pointerleave", () => { tyaw = 0; tpitch = 0; });
+    }
 
-    // the H1, letter by letter
-    $$(".acq-w", stage).forEach((w) => { w.innerHTML = `<span class="acq-wm">${[...w.textContent].map((c) => `<span class="acq-c">${c}</span>`).join("")}</span>`; });
-    const chars = $$(".acq-c", stage), lines = $$(".acq-h1-l > *", stage), fades = $$(".acq-fade", stage);
-    const nodes = [...apps, npci, core, led, cbs, $("[data-acq-hud]", stage), $(".acq-hero-ill", stage)];
-    if (!reduce) { gsap.set(chars, { yPercent: 108 }); gsap.set(lines, { yPercent: 112 }); gsap.set(fades, { opacity: 0, y: 24 }); gsap.set(nodes, { opacity: 0 }); }
-
-    let ready = false, vis = true;
-    const sync = () => { if (reduce) return; ready && vis ? loops.add(frame) : loops.delete(frame); };
+    let ready = false, vis = true, rq = 0;
+    const sync = () => { if (reduce || !G) return; ready && vis ? loops.add(frame) : loops.delete(frame); };
     watch(stage, (v) => { vis = v; sync(); });
-    new ResizeObserver(() => { layout(); if (reduce || !ready) frame(0, 0); }).observe(stage);
+    const relayout = () => { rq = 0; layout(); if (!loops.has(frame)) frame(0, 0); };
+    new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(relayout); }).observe(stage);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (!loops.has(frame)) frame(0, 0); });
+    layout();
+
+    if (!reduce) {
+      gsap.set(chars, { yPercent: 105 }); gsap.set(subs, { yPercent: 110 }); gsap.set(fades, { opacity: 0, y: 22 }); gsap.set(src, { opacity: 0 });
+      // on the way out the ring flies at the camera and the type parts around it
+      const sx1 = gsap.quickSetter(w1, "x", "px"), sx2 = gsap.quickSetter(w2, "x", "px");
+      TF.ScrollTrigger.create({ trigger: stage, start: "top top", end: "bottom top", scrub: .5, onUpdate: (s) => {
+        const p = s.progress; st.fly = p; sx1(-p * W * .3); sx2(p * W * .22);
+        if (G && !loops.has(frame)) frame(0, 0);
+      } });
+    }
     TF.ready.then(() => {
       layout(); ready = true;
-      if (reduce) { I.p = 1; frame(0, 0); return; }
+      if (reduce) { st.intro = 1; frame(0, 0); return; }
       sync();
       gsap.timeline()
-        .to(chars, { yPercent: 0, duration: 1.25, stagger: .035, ease: "expo.out" }, 0)
-        .to(lines, { yPercent: 0, duration: 1.1, stagger: .12, ease: "expo.out" }, .35)
-        .to(fades, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out" }, .5)
-        .to(nodes, { opacity: 1, duration: .8, stagger: .06, ease: "power2.out" }, .15)
-        .to(I, { p: 1, duration: 1.9, ease: "power2.inOut" }, .1);
+        .to(chars, { yPercent: 0, duration: 1.3, stagger: .045, ease: "expo.out" }, 0)
+        .to(st, { intro: 1, duration: 2.6, ease: "power2.inOut" }, .05)
+        .to(subs, { yPercent: 0, duration: 1.1, stagger: .12, ease: "expo.out" }, .45)
+        .to(src, { opacity: 1, duration: 1, ease: "power2.out" }, .3)
+        .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: .09, ease: "expo.out" }, .6);
     });
   }
 
@@ -424,111 +565,144 @@
     watch(conv, (v) => (v ? tl.play() : tl.pause()), .15);
   }
 
-  /* ======================= 05 · underwrite ======================= */
+  /* ======================= 05 · underwrite: one photo, five lenses, one stamp ======================= */
+  const eio = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const eout = (x) => 1 - Math.pow(1 - x, 3);
+  const win = (p, a, d) => clamp((p - a) / d, 0, 1);
+
   function underwrite() {
-    const g = $("[data-acq-uw]"); if (!g) return;
-    $$(".acq-doms > li", g).forEach((li, r) => {
-      li.style.setProperty("--r", r);
-      const lv = +li.dataset.lv;
-      $$(".acq-meter i", li).forEach((c, k) => { c.style.setProperty("--c", k); if (k < (lv + 1) * 3) c.classList.add("f"); });
+    const pin = $("[data-acq-uw]"); if (!pin) return;
+    const paper = $("[data-acq-paper]", pin), img = $(".acq-print-i", pin), loupe = $("[data-acq-loupe]", pin), zoom = $("[data-acq-zoom]", pin);
+    const ais = $$("[data-acq-ai] li", pin), stamp = $("[data-acq-stamp]", pin), doms = $$("[data-acq-dm] > li", pin), rec = $("[data-acq-rec]", pin);
+    if (reduce) { pin.classList.add("is-static"); return; }
+    // where each lens settles on the photo (fractions of the image): the sign, the licence frame, the shelves, the calendar, the street
+    const F = [[.5, .155], [.875, .43], [.42, .5], [.13, .43], [.86, .8]], Z = 2.2, S0 = .1, BW = .14;
+    let iw = 1, ih = 1, ox = 0, oy = 0, L = 200;
+    const size = () => {
+      iw = img.offsetWidth || 1; ih = img.offsetHeight || 1; ox = img.offsetLeft; oy = img.offsetTop;
+      L = Math.round(iw * (isM() ? .38 : .29));
+      loupe.style.width = loupe.style.height = L + "px"; zoom.style.width = Math.round(iw * Z) + "px";
+    };
+    const render = (p) => {
+      // the lens travels between the five places, lifting a little as it moves
+      const b = (p - S0) / BW, i = clamp(Math.floor(b), 0, 4), f = clamp(b - i, 0, 1), m = eio(clamp(f / .42, 0, 1));
+      const A = i ? F[i - 1] : [.3, .9], Bp = F[i];
+      const fx = A[0] + (Bp[0] - A[0]) * m, fy = A[1] + (Bp[1] - A[1]) * m, lift = Math.sin(m * Math.PI);
+      const on = win(p, .06, .05), off = win(p, .8, .04);
+      const sc = (.9 + .1 * on) * (1 + lift * .07) * (1 + off * .3);
+      loupe.style.opacity = (on * (1 - off)).toFixed(3);
+      loupe.style.transform = `translate3d(${(ox + fx * iw - L / 2).toFixed(1)}px,${(oy + fy * ih - L / 2).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+      zoom.style.transform = `translate3d(${(L / 2 - fx * iw * Z).toFixed(1)}px,${(L / 2 - fy * ih * Z).toFixed(1)}px,0)`;
+      // Shop Image AI reads the photo first, then steps aside for the lens
+      const ao = 1 - win(p, .05, .04);
+      ais.forEach((li, k) => { li.style.opacity = ao.toFixed(3); li.style.transform = `translate3d(0,${((1 - ao) * -10 * (k + 1)).toFixed(1)}px,0)`; });
+      // one verdict per lens
+      doms.forEach((li, k) => {
+        const s = S0 + k * BW + BW * .34, e = k < 4 ? s + BW : .8;
+        const a = win(p, s, .035), d = win(p, e - .032, .028), o = a * (1 - d);
+        li.style.opacity = o.toFixed(3);
+        li.style.transform = `translate3d(0,${((1 - a) * 44 - d * 44).toFixed(1)}px,0)`;
+        li.style.visibility = o > .001 ? "visible" : "hidden";
+      });
+      // the stamp: falls fast, lands, the photo takes the hit
+      const q = win(p, .82, .045), slam = q * q * q, r = win(p, .865, .03), shake = Math.sin(r * Math.PI);
+      stamp.style.opacity = Math.min(1, q * 3).toFixed(3);
+      stamp.style.transform = `translate(-50%,-50%) rotate(${(-8 - (1 - slam) * 7).toFixed(2)}deg) scale(${((2.5 - 1.5 * slam) * (1 - .05 * shake)).toFixed(4)})`;
+      paper.style.transform = `rotate(${(-1.4 + shake * .5).toFixed(3)}deg) translate3d(0,${(shake * 7).toFixed(2)}px,0)`;
+      const ra = win(p, .87, .05);
+      rec.style.opacity = ra.toFixed(3); rec.style.transform = `translate3d(0,${((1 - ra) * 40).toFixed(1)}px,0)`;
+    };
+    size();
+    const proxy = { p: 0 };
+    gsap.to(proxy, {
+      p: 1, ease: "none", onUpdate: () => render(proxy.p),
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 3.4 : 4)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true, onRefresh: () => { size(); render(proxy.p); } },
     });
-    $$(".acq-sl path", g).forEach((p) => p.setAttribute("pathLength", "1"));
-    const cnt = $$(".acq-cnt b", g);
-    if (reduce) { g.classList.add("go"); return; }
-    once(g, () => {
-      g.classList.add("go");
-      cnt.forEach((b, i) => { const o = { v: 0 }, to = +b.dataset.to; b.textContent = "0"; gsap.to(o, { v: to, duration: 1.2, delay: 2.3 + i * .15, ease: "power2.out", onUpdate: () => (b.textContent = Math.round(o.v)) }); });
-    }, .2);
+    new ResizeObserver(() => { size(); render(proxy.p); }).observe(img);
+    render(0);
   }
 
-  /* ======================= 06 · protect: the seismograph ======================= */
+  /* ======================= 06 · protect: tokens through the scanning gate ======================= */
   function protect() {
-    const box = $("[data-acq-pro]"); if (!box) return;
-    const cv = $("[data-acq-seis]", box), ctx = cv.getContext("2d"), wrap = cv.parentElement;
-    const sa = $("[data-acq-sa]", box), sm = $("[data-acq-sm]", box), sn = $("[data-acq-sn]", box), sv = $("[data-acq-sv]", box), sigs = $$("[data-acq-sigs] li", box), feed = $("[data-acq-feed]", box), nwrap = sn.parentElement;
-    const sigE = sigs.map((li) => $("em", li)), sigS = sigs.map((li) => $("s", li));
-    // signals: 0 sector model, 1 rules and ML, 2 shared intelligence, 3 velocity, 4 geo-location, 5 device
-    const PAY = [
-      ["₹240", "Meena Stores", [[0, 4], [3, 8]], 12, "Allow", "ok"],
-      ["₹86", "Tea stall", [[3, 8]], 8, "Allow", "ok"],
-      ["₹18,400", "2:14 AM · new device, 600 km away", [[1, 22], [3, 14], [4, 27], [5, 28]], 91, "Block", "bad"],
-      ["₹2,400", "City Mobiles · flagged by a partner", [[0, 8], [2, 21], [3, 9]], 38, "Allow", "ok"],
-      ["₹6,500", "Fuel Point · 12 payments in 4 min", [[0, 9], [1, 20], [3, 35]], 64, "Review", "amb"],
-      ["₹1,240", "Green Basket", [[0, 6], [3, 12]], 18, "Allow", "ok"],
-    ];
-    const showSig = (p) => {
-      const on = [0, 0, 0, 0, 0, 0]; p[2].forEach(([i, a]) => (on[i] = a));
-      sigs.forEach((li, i) => { li.classList.toggle("on", !!on[i]); li.classList.toggle("hot", p[5] === "bad" && !!on[i]); sigE[i].textContent = on[i] ? "+" + on[i] : ""; sigS[i].style.transform = `scaleX(${on[i] ? Math.min(1, on[i] / 35).toFixed(3) : 0})`; });
-    };
-    showSig(PAY[5]);
-
-    let W = 0, H = 0, dpr = 1;
-    const SP = Array.from({ length: 12 }, () => ({ on: false, x: 0, h: 0, c: 0, a: "", s: "", age: 9 }));
-    const COL = ["#f4d678", "#f2aa3e", "#ff5a4c"], SPRS = [SPR_G, SPR_A, SPR_R];
-    const add = (p, x, age) => { let s = SP[0]; for (let i = 0; i < SP.length; i++) if (!SP[i].on) { s = SP[i]; break; } s.on = true; s.x = x; s.h = p[3]; s.c = p[5] === "bad" ? 2 : p[5] === "amb" ? 1 : 0; s.a = p[0]; s.s = p[3] + " · " + p[4]; s.age = age; };
-    let seeded = false;
+    const pin = $("[data-acq-pro]"); if (!pin) return;
+    const toks = $$(".acq-tok", pin), X = $("[data-acq-x]", pin), slats = $("[data-acq-slats]", pin), shut = $("[data-acq-shut]", pin), red = $("[data-acq-red]", pin);
+    const flash = $("[data-acq-flash]", pin), box = $("[data-acq-shards]", pin), sigs = $$("[data-acq-sigs] li", pin), nWrap = $(".acq-blk-n", pin), n91 = $("[data-acq-91]", pin), bw = $("[data-acq-bw]", pin), cap = $(".acq-blk-c", pin);
+    const ADD = [28, 27, 22, 14, 0, 0];
+    // the blocked payment breaks into six pieces
+    const POLY = ["0 0,40% 0,31% 47%,0 60%", "40% 0,74% 0,57% 42%,31% 47%", "74% 0,100% 0,100% 50%,57% 42%", "0 60%,31% 47%,46% 100%,0 100%", "31% 47%,57% 42%,72% 100%,46% 100%", "57% 42%,100% 50%,100% 100%,72% 100%"];
+    // pieces fall away from the verdict: down and left on desktop (verdict above right), up on phones (verdict below)
+    const VD = [[-1.5, -.9, -42], [-.6, -1.2, 26], [.25, -1, 48], [-1.7, .2, -64], [-.7, .5, 34], [.3, .4, 58]];
+    const VM = [[-1.2, -1.6, -42], [-.2, -2.1, 26], [1.1, -1.5, 48], [-1.5, -.9, -64], [.3, -1.2, 34], [1.4, -.8, 58]];
+    const shards = POLY.map((pg) => { const d = document.createElement("div"); d.className = "acq-tok acq-tok-x sc acq-shard"; d.innerHTML = X.innerHTML; d.style.clipPath = `polygon(${pg})`; box.appendChild(d); return d; });
+    let W = 1, H = 1, gx = 0, by = 0, tw = 1, Xw = 1, Dmax = 1, hx = 0;
+    const b0 = [0, 0, 0, 0], SX = [], SY = [], sc = [false, false, false, false];
+    let last91 = -1;
     const size = () => {
-      W = wrap.clientWidth; H = wrap.clientHeight; dpr = dprCap(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      if (!seeded && W) { seeded = true; add(PAY[1], W * .28, 9); add(PAY[0], W * .5, 9); add(PAY[5], W * .72, 9); }
+      W = pin.clientWidth; H = pin.clientHeight;
+      const cs = getComputedStyle(pin);
+      gx = W * parseFloat(cs.getPropertyValue("--gx")) / 100; by = H * parseFloat(cs.getPropertyValue("--by")) / 100;
+      tw = toks[0].offsetWidth; Xw = X.offsetWidth;
+      const sp = Math.max((W + 60 + tw - gx) / 3, tw + (isM() ? 40 : 120));
+      for (let i = 0; i < 3; i++) b0[i] = gx - tw - 50 - i * sp;
+      b0[3] = gx - tw - 50 - 3 * sp - (Xw - tw);
+      Dmax = gx - 16 - Xw - b0[3];
+      hx = gx - 16 - Xw / 2;
+      const pr = pin.getBoundingClientRect();
+      sigs.forEach((li, j) => { li.style.transform = "none"; const r = li.getBoundingClientRect(); SX[j] = r.left - pr.left + r.width / 2; SY[j] = r.top - pr.top + r.height / 2; });
     };
-    new ResizeObserver(() => { size(); if (reduce) frame(0, 0); }).observe(wrap);
+    const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+    const render = (p, fin) => {
+      const D = Dmax * clamp(p / .58, 0, 1);
+      slats.style.transform = `translate3d(${(D % 48).toFixed(1)}px,0,0)`;
+      // halting: a jolt back as the shutter catches it, then it trembles and cracks
+      const hj = win(p, .58, .05), shakeK = win(p, .63, .02) * (1 - win(p, .68, .01));
+      const jolt = -Math.sin(hj * Math.PI) * 12 + Math.sin(p * 900) * 4 * shakeK;
+      for (let i = 0; i < 4; i++) {
+        const x = b0[i] + D + (i === 3 ? jolt : 0);
+        toks[i].style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+        // once scored, a payment glides on and fades out of the way of the verdict
+        if (i < 3) toks[i].style.opacity = ((1 - clamp((x + tw / 2 - W * .6) / (W * .2), 0, 1)) * (1 - win(p, .58, .06))).toFixed(3);
+        const s = i === 3 ? p >= .6 : x + tw / 2 > gx;
+        if (s !== sc[i]) { sc[i] = s; toks[i].classList.toggle("sc", s); }
+      }
+      const broken = p >= .69 && !fin;
+      X.style.opacity = broken ? "0" : "1";
+      const s = win(p, .69, .22), sx = b0[3] + Dmax;
+      shards.forEach((d, k) => {
+        const m = isM(), v = (m ? VM : VD)[k];
+        d.style.opacity = broken ? (1 - win(s, m ? .2 : .5, m ? .3 : .45)).toFixed(3) : "0";
+        d.style.transform = `translate3d(${(sx + v[0] * s * (m ? 150 : 230)).toFixed(1)}px,${(v[1] * s * 170 + s * s * (m ? 60 : 460)).toFixed(1)}px,0) rotate(${(v[2] * s).toFixed(1)}deg)`;
+      });
+      // the gate slams
+      const q = win(p, .55, .045);
+      shut.style.opacity = q > 0 ? "1" : "0";
+      shut.style.transform = `translate3d(0,${(-120 * (1 - bounce(q))).toFixed(2)}%,0)`;
+      red.style.opacity = win(p, .565, .03).toFixed(3);
+      flash.style.opacity = (win(p, .57, .02) * (1 - win(p, .6, .08)) * .9 + win(p, .6, .1) * .4).toFixed(3);
+      // the signals fly out of the pieces and stack into the score
+      let total = 0;
+      sigs.forEach((li, j) => {
+        const e = fin ? 1 : eout(win(p, .7 + j * .028, .075));
+        li.style.opacity = e.toFixed(3);
+        li.style.transform = `translate3d(${((hx - SX[j]) * (1 - e)).toFixed(1)}px,${((by - SY[j]) * (1 - e)).toFixed(1)}px,0) scale(${(.55 + .45 * e).toFixed(3)})`;
+        total += ADD[j] * e;
+      });
+      const nv = Math.round(total);
+      if (nv !== last91) { last91 = nv; n91.textContent = nv; }
+      nWrap.style.opacity = (fin ? 1 : win(p, .69, .04)).toFixed(3);
+      cap.style.opacity = (fin ? 1 : win(p, .72, .05)).toFixed(3);
+      const bq = fin ? 1 : win(p, .9, .035);
+      bw.style.opacity = bq.toFixed(3);
+      bw.style.transform = `scale(${(1.9 - .9 * bq * bq * bq).toFixed(4)}) rotate(${((1 - bq) * -6).toFixed(2)}deg)`;
+    };
     size();
-
-    const addFeed = (p) => {
-      const li = document.createElement("li"); li.className = "nw" + (p[5] === "bad" ? " bad" : "");
-      li.innerHTML = `<b>${p[0]}</b><span>${p[1]}</span><em class="acq-chip ${p[5]}">${p[3]} · ${p[4]}</em>`;
-      feed.prepend(li); while (feed.children.length > 4) feed.lastElementChild.remove();
-    };
-    const alarm = () => { box.classList.remove("alarm"); void box.offsetWidth; box.classList.add("alarm"); };
-    const fire = (p) => {
-      add(p, W - 30, 0);
-      sa.textContent = p[0]; sm.textContent = p[1]; sv.textContent = "Scoring"; sv.className = "acq-chip"; nwrap.className = "acq-score-n";
-      showSig(p);
-      const o = { v: 0 };
-      gsap.to(o, { v: p[3], duration: .9, ease: "power2.out", onUpdate: () => (sn.textContent = Math.round(o.v)),
-        onComplete: () => { sv.textContent = p[4]; sv.className = "acq-chip " + p[5]; nwrap.className = "acq-score-n " + p[5]; addFeed(p); if (p[5] === "bad") alarm(); } });
-    };
-
-    let k = 0, next = .7, t = 0;
-    const frame = (time, dt) => {
-      t += dt;
-      if (dt > 0) { next -= dt; if (next <= 0) { const p = PAY[k % PAY.length]; k++; next = p[5] === "bad" ? 3.8 : 2.3; fire(p); } }
-      const top = 18, bot = H - 26, span = bot - top, x0 = 40, xr = W - 30, speed = W / 10;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1; ctx.beginPath();
-      for (let i = 0; i <= 4; i++) { const y = top + span * i / 4; ctx.moveTo(x0, y); ctx.lineTo(xr, y); }
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(213,179,84,.4)"; ctx.setLineDash(DASH); ctx.beginPath(); ctx.moveTo(xr, top); ctx.lineTo(xr, bot); ctx.stroke(); ctx.setLineDash(NODASH);
-      for (let i = 0; i < SP.length; i++) { const s = SP[i]; if (!s.on) continue; s.x -= speed * dt; s.age += dt; if (s.x < x0 - 60) s.on = false; }
-      // the trace
-      ctx.beginPath();
-      for (let x = x0; x <= xr; x += 3) {
-        let v = 4 + 2.2 * Math.sin(x * .045 + t * 3.1) + 1.4 * Math.sin(x * .13 - t * 5.3);
-        for (let i = 0; i < SP.length; i++) {
-          const s = SP[i]; if (!s.on) continue;
-          const dx = x - s.x; if (dx < -40 || dx > 50) continue;
-          const g = s.h * Math.min(1, s.age * 5);
-          v += g * Math.exp(-(dx * dx) / 60) - g * .22 * Math.exp(-((dx - 14) * (dx - 14)) / 70);
-        }
-        const y = bot - (v / 100) * span;
-        if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = "rgba(244,214,120,.9)"; ctx.lineWidth = 1.4; ctx.stroke();
-      // each payment's mark
-      ctx.font = '500 10px "JetBrains Mono", monospace'; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-      for (let i = 0; i < SP.length; i++) {
-        const s = SP[i]; if (!s.on) continue;
-        const g = Math.min(1, s.age * 5), y = bot - ((4 + s.h * g) / 100) * span;
-        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1;
-        const r = s.c === 2 ? 34 + Math.sin(t * 12) * 5 : 13; ctx.drawImage(SPRS[s.c], s.x - r, y - r, r * 2, r * 2);
-        ctx.globalCompositeOperation = "source-over";
-        if (s.c === 2) { const ph = (s.age * 1.2) % 1; ctx.globalAlpha = 1 - ph; ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(s.x, y, 10 + ph * 46, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; }
-        ctx.fillStyle = COL[s.c]; ctx.fillText(s.a, s.x, y - 28); ctx.fillText(s.s, s.x, y - 15);
-      }
-    };
-    if (reduce) { frame(0, 0); return; }
-    watch(box, (v) => (v ? loops.add(frame) : loops.delete(frame)));
+    if (reduce) { pin.classList.add("is-static"); render(.66, true); addEventListener("resize", () => { size(); render(.66, true); }); return; }
+    const proxy = { p: 0 };
+    gsap.to(proxy, {
+      p: 1, ease: "none", onUpdate: () => render(proxy.p),
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 3 : 3.6)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true, onRefresh: () => { size(); render(proxy.p); } },
+    });
+    render(0);
   }
 
   /* ======================= 07 · operate: the portal ======================= */
@@ -607,36 +781,45 @@
     watch(tape, (v) => { const was = vis; vis = v; if (v && !was) print(); }, .35);
   }
 
-  /* ======================= 09 · merchant app ======================= */
+  /* ======================= 09 · merchant app: the announcement is the waveform ======================= */
   function merchantApp() {
-    const st = $("[data-acq-mapp]"); if (!st) return;
-    const vw = $("[data-acq-vw]", st), vq = $("[data-acq-vq]", st), toast = $("[data-acq-toast]", st), tb = $("[data-acq-tb]", st), ts = $("[data-acq-ts]", st), trk = $("[data-acq-trk]", st);
-    const nav = $$("[data-acq-anav] span", st), tot = $("[data-acq-at]", st), cnt = $("[data-acq-ac]", st), list = $("[data-acq-arl]", st);
-    let h = "";
-    for (let i = 0; i < 64; i++) { const env = 1 - Math.abs(i - 31.5) / 38, v = .14 + .86 * env * Math.pow(Math.abs(Math.sin(i * .37) * Math.cos(i * .11) + .25 * Math.sin(i * 1.7)), .6); h += `<i style="--h:${clamp(v, .08, 1).toFixed(3)};--d:${(-((i * 37) % 50) / 100).toFixed(2)}s"></i>`; }
-    vw.innerHTML = h;
-    const PAY = [["Arun", 240], ["Divya", 120], ["Mani", 560], ["Latha", 90], ["Ravi", 1240]];
-    let total = 14860, n = 87, q = 0;
-    const show = (k) => { trk.style.transform = `translateX(${(-k * 100 / 3).toFixed(3)}%)`; nav.forEach((e, i) => e.classList.toggle("on", i === k)); };
-    const speak = () => {
-      const [who, amt] = PAY[q % PAY.length];
-      if (q) {
-        total += amt; n++; tot.textContent = inr(total); cnt.textContent = `${n} payments`;
-        const prev = list.firstElementChild && $("small", list.firstElementChild); if (prev) prev.textContent = "1 min ago";
-        const li = document.createElement("li"); li.className = "nw";
-        li.innerHTML = `<i>${who[0]}</i><span><b>${who}</b><small>Just now</small></span><em>+${inr(amt)}</em>`;
-        list.prepend(li); while (list.children.length > 3) list.lastElementChild.remove();
-      }
-      q++;
-      tb.textContent = `${inr(amt)} received`; ts.textContent = `from ${who}`; vq.textContent = `“${inr(amt)} received”`;
-      toast.classList.add("on"); vw.classList.add("speak");
-      gsap.fromTo(vq, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, ease: "expo.out" });
+    const root = $("[data-acq-mapp]"); if (!root) return;
+    const say = $("[data-acq-say]", root), toast = $("[data-acq-toast]", root), trk = $("[data-acq-trk]", root), nav = $$("[data-acq-nav] span", root), caps = $$("[data-acq-caps] li");
+    const lines = $$(".acq-say-a, .acq-say-b", say);
+    lines.forEach((s) => { s.setAttribute("aria-hidden", "true"); s.innerHTML = [...s.textContent].map((c) => `<span class="acq-lt">${c}</span>`).join(""); });
+    say.insertAdjacentHTML("afterbegin", '<span class="sr">“₹240 received”</span>');
+    const LA = $$(".acq-say-a .acq-lt", say), LB = $$(".acq-say-b .acq-lt", say), LT = [...LA, ...LB];
+    // the top line grows up and the bottom line grows down: together they are one waveform about the gap between them
+    LA.forEach((l) => (l.style.transformOrigin = "50% 92%"));
+    LB.forEach((l) => (l.style.transformOrigin = "50% 14%"));
+    // syllables of the spoken announcement
+    const SY = [0, .17, .31, .47, .63, .8, .95, 1.12, 1.29, 1.45, 1.62, 1.79, 1.96], HY = SY.map((_, i) => .5 + .5 * Math.abs(Math.sin(i * 2.3 + 1)));
+    const env = (t) => { let v = 0; for (let k = 0; k < SY.length; k++) { const d = (t - SY[k]) / .08; if (d > -3 && d < 3) v += HY[k] * Math.exp(-d * d); } return v > 1.15 ? 1.15 : v; };
+    const PER = 14, SCR = [0, 4.4, 7.8, 11.2];
+    let lt = 0, cur = -1, speaking = false, toastOn = false;
+    const show = (k) => {
+      cur = k; trk.style.transform = `translate3d(${-k * 25}%,0,0)`;
+      nav.forEach((e, i) => e.classList.toggle("on", i === k));
+      caps.forEach((c, i) => c.classList.toggle("on", i === k));
     };
-    if (reduce) { show(0); toast.classList.add("on"); return; }
-    const tl = gsap.timeline({ paused: true, repeat: -1 });
-    tl.add(() => show(0), 0).add(speak, .6).add(() => vw.classList.remove("speak"), 2.9).add(() => toast.classList.remove("on"), 3.6)
-      .add(() => show(1), 4.4).add(() => show(2), 7.2).to({}, { duration: 2.8 }, 7.2);
-    watch(st, (v) => (v ? tl.play() : tl.pause()), .2);
+    if (caps[4]) caps[4].classList.add("al");
+    if (reduce) { show(0); toast.classList.add("on"); caps.forEach((c) => c.classList.add("on")); return; }
+    const frame = (time, dt) => {
+      lt = (lt + dt) % PER;
+      let k = 0; for (let i = 1; i < 4; i++) if (lt >= SCR[i]) k = i;
+      if (k !== cur) show(k);
+      const tOn = lt > .3 && lt < 3.9; if (tOn !== toastOn) { toastOn = tOn; toast.classList.toggle("on", tOn); }
+      const s = lt - .5;
+      if (s > -.25 && s < 2.5) {
+        speaking = true;
+        for (let i = 0; i < LT.length; i++) {
+          const a = env(s - i * .055), w = .7 + .3 * Math.sin(i * 1.9 + 0.6);
+          LT[i].style.transform = `scale(${(1 + .05 * a).toFixed(3)},${(1 + .52 * a * w).toFixed(3)})`;
+        }
+      } else if (speaking) { speaking = false; LT.forEach((l) => (l.style.transform = "")); }
+    };
+    show(0);
+    watch(root.closest(".acq-sec") || root, (v) => (v ? loops.add(frame) : loops.delete(frame)), 0);
   }
 
   /* ======================= 10 · autopay: the orbit ======================= */
@@ -659,61 +842,199 @@
     once(race, () => race.classList.add("go"), .5);
   }
 
-  /* ======================= 11 · secure: the lattice ======================= */
+  /* ======================= 11 · secure: a lattice lock that re-forms, rings of the four layers, a beam that never bends ======================= */
+  const LOCK_VS = `
+precision highp float;
+attribute vec3 aA;
+attribute vec3 aB;
+attribute vec4 aC;
+uniform mat3 uM, uRm;
+uniform vec2 uC, uRes;
+uniform float uS, uCam, uMorph, uTime, uPx, uKey, uLine, uLA;
+uniform vec4 uL, uSpin;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float kind = aC.x, a = 1.0, sz = 3.0, w = 1.0;
+  vec3 p = vec3(0.0), col = vec3(1.0);
+  vec2 s = vec2(0.0);
+  if (kind < 1.5) {
+    float m = clamp(uMorph * 1.6 - (aA.x + 1.0) * 0.3, 0.0, 1.0);
+    m = m * m * (3.0 - 2.0 * m);
+    float lift = sin(m * 3.14159265);
+    p = mix(aA, aB, m);
+    p += normalize(p + vec3(0.0001, 0.0, 0.0)) * lift * 0.16 * (0.6 + aC.y * 0.8);
+    p = uM * p;
+    col = mix(vec3(0.80, 0.86, 0.97), vec3(1.0, 0.85, 0.50), clamp(lift * 1.3 + (kind > 0.5 ? uKey : 0.0), 0.0, 1.0));
+    a = kind > 0.5 ? 0.3 + uKey * 0.7 : 0.92;
+    sz = kind > 0.5 ? 3.0 + uKey * 6.0 : 4.6;
+  } else if (kind < 2.5) {
+    float ri = aC.z;
+    float L = ri < 0.5 ? uL.x : (ri < 1.5 ? uL.y : (ri < 2.5 ? uL.z : uL.w));
+    float sp = ri < 0.5 ? uSpin.x : (ri < 1.5 ? uSpin.y : (ri < 2.5 ? uSpin.z : uSpin.w));
+    float th = aC.w * 6.2831853 + sp;
+    p = uRm * vec3(cos(th) * aA.x, sin(th) * aA.x, 0.0);
+    col = mix(vec3(0.42, 0.44, 0.52), aB, L);
+    a = (0.12 + 0.88 * L) * aA.y;
+    sz = 1.5 + L * 1.5 + aA.z * L;
+  } else {
+    float x = kind < 3.5 ? aA.x : fract(aA.x + uTime * aA.y);
+    s = vec2(mix(-0.02, 1.02, x) * uRes.x, uC.y);
+    col = kind < 3.5 ? vec3(1.0, 0.95, 0.84) : vec3(1.0, 0.86, 0.5);
+    a = (kind < 3.5 ? 0.85 : 1.0) * smoothstep(0.0, 0.1, x) * (1.0 - smoothstep(0.9, 1.0, x));
+    sz = kind < 3.5 ? 2.6 : 9.0;
+  }
+  if (kind < 2.5) {
+    w = uCam / (uCam - p.z);
+    s = uC + vec2(p.x, -p.y) * uS * w;
+    a *= clamp(0.6 + p.z * 0.28, 0.22, 1.0);
+  }
+  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
+  gl_PointSize = sz * w * uPx;
+  vCol = col;
+  vA = uLine > 0.5 ? uLA * clamp(0.6 + p.z * 0.28, 0.2, 1.0) : a;
+}`;
+  const LOCK_FS = `
+precision highp float;
+uniform float uLine;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float g = 1.0;
+  if (uLine < 0.5) { vec2 q = gl_PointCoord - 0.5; float d = dot(q, q) * 4.0; g = exp(-d * 3.4) + (1.0 - smoothstep(0.04, 0.12, d)) * 0.8 - 0.03; if (g <= 0.0) discard; }
+  vec3 c = vCol * g * vA;
+  gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
+}`;
+
   function secure() {
-    const g = $("[data-acq-pq]"); if (!g) return;
-    const wrap = $(".acq-lat", g), cv = $("[data-acq-lat]", g), ctx = cv.getContext("2d"), algs = $$("[data-acq-alg]", g), slot = $("[data-acq-slot]", g), road = $$("[data-acq-road] li", g);
-    const n = isM() ? 4 : 5, NP = n * n * n, c0 = (n - 1) / 2;
-    const gi = new Float32Array(NP * 3), px = new Float32Array(NP), py = new Float32Array(NP), pz = new Float32Array(NP);
-    const ed = [];
-    for (let i = 0, q = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++, q++) {
-      gi[q * 3] = i - c0; gi[q * 3 + 1] = j - c0; gi[q * 3 + 2] = k - c0;
-      if (i < n - 1) ed.push(q, q + n * n); if (j < n - 1) ed.push(q, q + n); if (k < n - 1) ed.push(q, q + 1);
+    const pin = $("[data-acq-pq]"); if (!pin) return;
+    const view = $("[data-acq-pqv]", pin), cv = $("[data-acq-lock]", pin), ab = $("[data-acq-ab]", pin), lys = $$("[data-acq-lys] li", pin);
+    const rd = $("[data-acq-rd]"), steps = rd ? $$(".acq-rd-l li", rd) : [];
+    steps.forEach((li) => li.insertAdjacentHTML("afterbegin", '<span class="acq-rd-bar" aria-hidden="true"></span>'));
+    const bars = steps.map((li) => $(".acq-rd-bar", li));
+
+    // ---- geometry: a padlock built as a crystal lattice, in two bases ----
+    const P = [], EA = [], EB = [];
+    const add = (a, b, kind, ring, ph) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], kind, Math.random(), ring, ph); return P.length / 10 - 1; };
+    const NX = 9, NY = 6, NZ = 3, s = .25, cyo = .345;
+    const id = (i, j, k) => (j * NX + i) * NZ + k;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) {
+      const A = [(i - 4) * s, -.1 - j * s + cyo, (k - 1) * s];
+      const B = [(i - 4 + (j % 2) * .5 - .25) * s, -.1 - j * s * .97 + cyo, (k - 1) * s * 1.08 + (((i + j) % 2) ? .045 : -.045)];
+      add(A, B, 0, 0, 0);
     }
-    const EG = new Uint16Array(ed);
-    // basis A: a cubic lattice; basis B: a skewed one (the swapped algorithm)
-    const BA = [1, 0, 0, 0, 1, 0, 0, 0, 1], BB = [1, .18, 0, .5, .87, 0, .5, .29, .82], Bm = new Float32Array(9);
-    const FN = 22, fx = new Float32Array(FN), fv = new Float32Array(FN);
-    for (let i = 0; i < FN; i++) { fx[i] = Math.random(); fv[i] = .12 + Math.random() * .1; }
-    let W = 0, H = 0, dpr = 1, rot = .6, tiltT = 0, tilt = 0, swapT = 0, roadT = 0, rk = 0, alg = 0;
-    const MM = { m: 0 };
-    const size = () => { W = wrap.clientWidth; H = wrap.clientHeight; dpr = dprCap(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
-    if (fine) { wrap.addEventListener("pointermove", (e) => { const r = wrap.getBoundingClientRect(); tiltT = ((e.clientY - r.top) / r.height - .5) * .8; }, { passive: true }); wrap.addEventListener("pointerleave", () => (tiltT = 0)); }
-    const setRoad = (k) => road.forEach((li, i) => { li.classList.toggle("on", i === k); li.classList.toggle("done", i < k); });
-    const frame = (time, dt) => {
-      if (dt > 0) {
-        rot += dt * .2; tilt += (tiltT - tilt) * .05;
-        swapT += dt; if (swapT > 3.6) { swapT = 0; alg ^= 1; gsap.to(MM, { m: alg, duration: 1.5, ease: "power2.inOut" }); algs.forEach((a, i) => a.classList.toggle("on", i === alg)); slot.classList.toggle("sw", !!alg); }
-        roadT += dt; if (roadT > 1.6) { roadT = 0; rk = (rk + 1) % 7; setRoad(rk === 6 ? -1 : rk); }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) {
+      const q = id(i, j, k);
+      if (i < NX - 1) { EA.push(q, id(i + 1, j, k)); EB.push(q, id(i + 1, j, k)); }
+      if (j < NY - 1) { EA.push(q, id(i, j + 1, k)); EB.push(q, id(i, j + 1, k)); const di = j % 2 ? i + 1 : i - 1; if (di >= 0 && di < NX) EB.push(q, id(di, j + 1, k)); }
+      if (k < NZ - 1) { EA.push(q, id(i, j, k + 1)); if ((i + j) % 2 === 0) EB.push(q, id(i, j, k + 1)); }
+    }
+    // the shackle: legs and an arch, a tube of lattice points
+    const path = [], R0 = .62, top = -.1 + cyo;
+    [-1, 1].forEach((sd, si) => { if (!si) for (let m = 0; m < 3; m++) path.push([sd * R0, top + m * .07, -1, 0]); });
+    for (let m = 0; m <= 14; m++) { const th = Math.PI - m / 14 * Math.PI; path.push([Math.cos(th) * R0, top + .14 + Math.sin(th) * R0, Math.cos(th), Math.sin(th)]); }
+    for (let m = 2; m >= 0; m--) path.push([R0, top + m * .07, 1, 0]);
+    const sh0 = P.length / 10, CS = 4, rr = .09;
+    path.forEach((pt, m) => {
+      const nx = pt[2], ny = pt[3];
+      for (let c = 0; c < CS; c++) {
+        const fa = c / CS * 6.2832, fb = fa + .785 + (m % 2) * .39;
+        const A = [pt[0] + nx * Math.cos(fa) * rr, pt[1] + ny * Math.cos(fa) * rr, Math.sin(fa) * rr];
+        const B = [pt[0] + nx * Math.cos(fb) * rr * 1.15, pt[1] + ny * Math.cos(fb) * rr * 1.15, Math.sin(fb) * rr * 1.15];
+        add(A, B, 0, 0, 0);
       }
-      const m = MM.m, flash = 1 - Math.abs(2 * m - 1);
-      for (let i = 0; i < 9; i++) Bm[i] = BA[i] + (BB[i] - BA[i]) * m;
-      const ca = Math.cos(rot), sa = Math.sin(rot), tx = .5 + tilt, cb = Math.cos(tx), sb = Math.sin(tx), sc = Math.min(W, H) * (n === 5 ? .105 : .13), cx = W / 2, cy = H * .44;
-      for (let q = 0; q < NP; q++) {
-        const a = gi[q * 3], b = gi[q * 3 + 1], c = gi[q * 3 + 2];
-        const x = a * Bm[0] + b * Bm[3] + c * Bm[6], y = a * Bm[1] + b * Bm[4] + c * Bm[7], z = a * Bm[2] + b * Bm[5] + c * Bm[8];
-        const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, f = 6 / (6 + z2);
-        px[q] = cx + x1 * sc * f; py[q] = cy + y1 * sc * f; pz[q] = z2;
+    });
+    path.forEach((_, m) => { for (let c = 0; c < CS; c++) { const q = sh0 + m * CS + c, nc = sh0 + m * CS + (c + 1) % CS; EA.push(q, nc); EB.push(q, nc); if (m < path.length - 1) { EA.push(q, q + CS); EB.push(q, sh0 + (m + 1) * CS + (c + 1) % CS); } } });
+    // the keyhole, on the front face
+    for (let c = 0; c < 10; c++) { const a = c / 10 * 6.2832, v = [Math.cos(a) * .09, top - .55 + Math.sin(a) * .09, .3]; add(v, v, 1, 0, 0); }
+    for (let c = 1; c <= 3; c++) { const v = [0, top - .55 - .07 - c * .065, .3]; add(v, v, 1, 0, 0); }
+    const NL = P.length / 10;
+    // four rings, outermost first: NPCI, internal channels, crypto agility, bank-held keys
+    const RG = [[2.3, 340, [.96, .94, .88]], [1.98, 300, null], [1.66, 250, [1, .86, .5]], [1.36, 200, [1, .78, .36]]];
+    RG.forEach(([r, n, col], ri) => {
+      for (let i = 0; i < n; i++) {
+        let mask = 1, c = col, big = 0;
+        if (ri === 1) c = Math.floor(i / 10) % 2 ? [1, .78, .35] : [.92, .94, 1];
+        if (ri === 2) mask = i % 14 < 9 ? 1 : 0;
+        if (ri === 3 && i % 60 === 0) big = 6;
+        if (!mask) continue;
+        add([r, 1, big], c, 2, ri, i / n);
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineWidth = 1; ctx.strokeStyle = "#d5b354"; ctx.globalAlpha = .2 + flash * .35; ctx.beginPath();
-      for (let e = 0; e < EG.length; e += 2) { ctx.moveTo(px[EG[e]], py[EG[e]]); ctx.lineTo(px[EG[e + 1]], py[EG[e + 1]]); }
-      ctx.stroke();
-      ctx.fillStyle = "#f4e07a";
-      for (let q = 0; q < NP; q++) { const d = clamp(1 - (pz[q] + 3) / 6, .15, 1), s = 1.6 + d * 2.6; ctx.globalAlpha = .3 + d * .7; ctx.fillRect(px[q] - s / 2, py[q] - s / 2, s, s); }
-      // the acquiring flow runs straight through, whatever the lattice does
-      const ly = H * .86;
-      ctx.globalAlpha = .5; ctx.strokeStyle = "#79d6a0"; ctx.setLineDash(DASH); ctx.beginPath(); ctx.moveTo(18, ly); ctx.lineTo(W - 18, ly); ctx.stroke(); ctx.setLineDash(NODASH);
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < FN; i++) { fx[i] += fv[i] * dt; if (fx[i] > 1) fx[i] -= 1; const x = 18 + fx[i] * (W - 36); ctx.globalAlpha = Math.sin(Math.PI * fx[i]); ctx.drawImage(SPR_OK, x - 6, ly - 6, 12, 12); }
-      ctx.globalAlpha = 1;
+    });
+    const NR = P.length / 10;
+    for (let i = 0; i < 520; i++) add([i / 520, 0, 0], [0, 0, 0], 3, 0, 0);
+    for (let i = 0; i < 14; i++) add([i / 14, .07 + (i % 3) * .015, 0], [0, 0, 0], 4, 0, 0);
+    const NP = P.length / 10;
+
+    const st = { p: reduce ? 1 : 0 };
+    const gl = glCtx(cv, { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "high-performance" });
+    const pr = gl && glProg(gl, LOCK_VS, LOCK_FS);
+    let W = 1, H = 1, dpr = 1, T = 0, yaw = 0, tyaw = 0, tilt = 0, ttilt = 0;
+    const L4 = [0, 0, 0, 0], SP4 = [0, 0, 0, 0];
+    let act = -1, swapped = false;
+    const dom = (p) => {
+      const a = p < .25 ? 0 : p < .5 ? 1 : p < .75 ? 2 : 3;
+      if (a !== act) { act = a; lys.forEach((li, i) => { li.classList.toggle("on", i === a || p > .97); li.classList.toggle("past", i < a); }); }
+      if (p > .97) lys.forEach((li) => li.classList.add("on"));
+      const sw = sstep(clamp((p - .52) / .18, 0, 1)) > .5;
+      if (sw !== swapped) { swapped = sw; ab.classList.toggle("sw", sw); }
     };
-    new ResizeObserver(() => { size(); if (reduce) frame(0, 0); }).observe(wrap);
+    if (!gl || !pr) { view.classList.add("no-gl"); }
+    let draw = () => {};
+    if (gl && pr) {
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+      const ea = gl.createBuffer(), eb = gl.createBuffer(), IA = new Uint16Array(EA), IB = new Uint16Array(EB);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ea); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IA, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IB, gl.STATIC_DRAW);
+      const M = m3(), MA = m3(), MB = m3(), RM = m3(), RA = m3(), RB = m3();
+      draw = () => {
+        const p = st.p, U = pr.U, morph = sstep(clamp((p - .52) / .18, 0, 1));
+        // each ring lights in turn; the current layer brightest, the ones passed stay warm
+        const a = p < .25 ? 0 : p < .5 ? 1 : p < .75 ? 2 : 3;
+        for (let i = 0; i < 4; i++) { const tgt = p > .96 ? 1 : i === a ? 1 : i < a ? .42 : .1; L4[i] += (tgt - L4[i]) * .08; }
+        const ks = clamp((p - .75) / .25, 0, 1) * 4, kf = ks - Math.floor(ks);
+        SP4[0] = 0; SP4[1] = T * .05; SP4[2] = T * .08 + morph * 1.6; SP4[3] = (Math.floor(ks) + eio(clamp(kf / .5, 0, 1))) * .9;
+        setRy(MA, -.5 + p * .95 + Math.sin(T * .21) * .12 + yaw); setRx(MB, -.22 + tilt); mul3(M, MB, MA);
+        setRz(RA, -.1); setRx(RB, 1.2 + tilt * .5); mul3(RM, RA, RB);
+        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+        glUse(gl, pr, vb, [["aA", 3], ["aB", 3], ["aC", 4]], 10);
+        const S = Math.min(W * .5 / 2.4, H * .5 / 1.5);
+        gl.uniformMatrix3fv(U.uM, false, M); gl.uniformMatrix3fv(U.uRm, false, RM);
+        gl.uniform2f(U.uC, W * .5, H * .5); gl.uniform2f(U.uRes, W, H);
+        gl.uniform1f(U.uS, S); gl.uniform1f(U.uCam, 6); gl.uniform1f(U.uMorph, morph); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uPx, dpr);
+        gl.uniform1f(U.uKey, clamp((p - .76) / .08, 0, 1)); gl.uniform4f(U.uL, L4[0], L4[1], L4[2], L4[3]); gl.uniform4f(U.uSpin, SP4[0], SP4[1], SP4[2], SP4[3]);
+        // the bonds: lattice A fades out as lattice B forms
+        gl.uniform1f(U.uLine, 1);
+        gl.uniform1f(U.uLA, .34 * (1 - morph) * (1 - .6 * Math.sin(morph * Math.PI)));
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ea); gl.drawElements(gl.LINES, IA.length, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1f(U.uLA, .34 * morph * (1 - .6 * Math.sin(morph * Math.PI)));
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.drawElements(gl.LINES, IB.length, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1f(U.uLine, 0);
+        gl.drawArrays(gl.POINTS, 0, NP);
+      };
+      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); draw = () => {}; loops.delete(frame); });
+    }
+    const size = () => { W = view.clientWidth || 1; H = view.clientHeight || 1; dpr = dprCap(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
+    const frame = (time, dt) => { T += dt; yaw += (tyaw - yaw) * .05; tilt += (ttilt - tilt) * .05; draw(); };
+    if (fine) {
+      view.addEventListener("pointermove", (e) => { const r = view.getBoundingClientRect(); tyaw = ((e.clientX - r.left) / r.width - .5) * .6; ttilt = ((e.clientY - r.top) / r.height - .5) * .3; }, { passive: true });
+      view.addEventListener("pointerleave", () => { tyaw = 0; ttilt = 0; });
+    }
     size();
-    if (reduce) { setRoad(5); road.forEach((li) => li.classList.add("done")); frame(0, 0); return; }
-    setRoad(0);
-    watch(wrap, (v) => (v ? loops.add(frame) : loops.delete(frame)));
+    new ResizeObserver(() => { size(); if (!loops.has(frame)) { if (reduce) for (let i = 0; i < 60; i++) frame(0, 0); else frame(0, 0); } }).observe(view);
+    if (reduce) {
+      pin.classList.add("is-static"); dom(1); bars.forEach((b) => (b.style.transform = "none"));
+      for (let i = 0; i < 60; i++) frame(0, 0);
+      return;
+    }
+    watch(view, (v) => (v ? loops.add(frame) : loops.delete(frame)));
+    gsap.to(st, {
+      p: 1, ease: "none", onUpdate: () => dom(st.p),
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 3 : 3.4)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true },
+    });
+    dom(0);
+    if (rd) TF.ScrollTrigger.create({ trigger: rd, start: "top 85%", end: "bottom 55%", scrub: .8, onUpdate: (s) => bars.forEach((b, i) => (b.style.transform = `scaleX(${clamp(s.progress * 6 - i, 0, 1).toFixed(3)})`)) });
   }
 
   /* ======================= 12 · proof ======================= */

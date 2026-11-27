@@ -54,80 +54,75 @@
 </div>
 
 <main id="main">
-<!-- ============ 01 · hero: the switch, live ============ -->
+<!-- ============ 01 · hero: the switch, on its own ledger ============ -->
 <section class="acq-hero" data-theme="dark" aria-labelledby="acq-h1">
   <div class="acq-stage" data-acq-stage>
-    <canvas class="acq-cv" data-acq-cv aria-hidden="true"></canvas>
-    <p class="sr">Illustration: payments from any UPI app (arun@banka, kavya@bankb, ravi@bankc) pass through NPCI into the acquiring switch and its inbuilt ledger, and post to merchants such as Ganesh Stores, Meena Stores and Green Basket, reconciled with 0 exceptions, while the load on core banking stays low, at 6%.</p>
-    <div class="acq-board" data-acq-board aria-hidden="true">
-      <div class="acq-nd acq-app" data-acq-app><i></i><span><small>Any UPI app</small><b>arun@banka</b></span></div>
-      <div class="acq-nd acq-app" data-acq-app><i></i><span><small>Any UPI app</small><b>kavya@bankb</b></span></div>
-      <div class="acq-nd acq-app" data-acq-app><i></i><span><small>Any UPI app</small><b>ravi@bankc</b></span></div>
-      <div class="acq-nd acq-app" data-acq-app><i></i><span><small>Payer app</small><b>Any UPI app</b></span></div>
-      <div class="acq-nd acq-npci" data-acq-npci><b>NPCI</b><small>UPI</small></div>
-      <div class="acq-nd acq-core" data-acq-core><small>Acquiring switch</small><b>Inbuilt ledger</b></div>
-      <div class="acq-led" data-acq-led>
-        <p class="acq-led-h mono"><span>Ledger</span><span class="acq-blink">Posting</span></p>
-        <ol data-acq-led-list>
-          <li><b>+₹75</b><span>Ganesh Stores</span><em>posted</em></li>
-          <li><b>+₹520</b><span>Meena Stores</span><em>posted</em></li>
-          <li><b>+₹3,600</b><span>Green Basket</span><em>posted</em></li>
-          <li><b>+₹86</b><span>Ganesh Stores</span><em>posted</em></li>
-        </ol>
-        <p class="acq-led-f mono" data-acq-recon><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg>Reconciled · 0 exceptions</p>
-      </div>
-      <div class="acq-cbs" data-acq-cbs><span><b>Core banking</b><small>Load stays low</small></span><span class="acq-cbs-m"><i data-acq-load></i></span><em data-acq-loadp>6%</em></div>
+    <canvas class="acq-gl" data-acq-gl aria-hidden="true"></canvas>
+    <span class="acq-ring-fb" data-acq-fb aria-hidden="true"></span>
+    <p class="sr">Illustration: payments from any UPI app (arun@banka, kavya@bankb, ravi@bankc) stream as light into the acquiring switch, a glass ring, and leave it as one ledger tape that posts to merchants such as Ganesh Stores, Meena Stores and Green Basket: reconciled with 0 exceptions, while the load on core banking stays low, at 6%.</p>
+
+    <div class="wrap acq-top">
+      <p class="pp-crumb mono acq-fade"><a href="../index.html#products">Products</a><i>/</i><span>Payments</span></p>
+      <ul class="acq-src mono" aria-hidden="true">
+        <li data-acq-src><span>arun@banka</span><i></i></li>
+        <li data-acq-src><span>kavya@bankb</span><i></i></li>
+        <li data-acq-src><span>ravi@bankc</span><i></i></li>
+        <li data-acq-src><span>Any UPI app</span><i></i></li>
+      </ul>
     </div>
 
-    <div class="acq-hud mono" data-acq-hud>
-      <span class="acq-live"><i></i>Live</span>
-      <span><small>Payments today</small><b data-acq-n>3,41,218</b></span>
-      <span><small>Right now</small><b data-acq-tps>392 TPS</b></span>
-    </div>
-    <span class="acq-ill mono acq-hero-ill">Illustrative</span>
-    <div class="acq-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap acq-mid">
+      <h1 class="acq-h1" id="acq-h1">
+        <span class="acq-mega" data-acq-mega>
+          <span class="acq-l1" data-acq-l1><span class="acq-w">UPI</span><span class="acq-chipslot" data-acq-chip aria-hidden="true"></span></span>
+          <span class="acq-l2" data-acq-l2><span class="acq-w">Acquiring</span></span>
+        </span>
+        <span class="acq-sub"><span class="acq-sub-l"><span>The UPI acquiring switch.</span></span> <span class="acq-sub-l"><em class="serif gold-text">On its own ledger.</em></span></span>
+      </h1>
 
-    <div class="wrap acq-hero-copy">
-      <div class="acq-hero-main">
-        <p class="pp-crumb mono acq-fade"><a href="../index.html#products">Products</a><i>/</i><span>Payments</span></p>
-        <h1 class="acq-h1" id="acq-h1"><span class="acq-h1-a" data-acq-h1><span class="acq-w">UPI</span> <span class="acq-w">Acquiring</span></span><span class="acq-h1-b"><span class="acq-h1-l"><span>The UPI acquiring switch.</span></span> <span class="acq-h1-l"><em class="serif gold-text">On its own ledger.</em></span></span></h1>
-      </div>
-      <div class="acq-hero-side acq-fade">
-        <p>Real-time acquiring on a switch with an inbuilt ledger, so core banking carries less load, with merchant onboarding, risk checks and fraud scoring built in.</p>
-        <ul class="acq-aud mono" aria-label="Built for"><li>Banks</li><li>Fintechs</li></ul>
+      <div class="acq-cta acq-fade">
         <div class="acq-acts">
           <a class="btn btn-gold" href="../contact.html?topic=demo&amp;product=acq" data-track="pp_demo_acq" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn-ghost" href="#how"><span>See how it works</span></a>
         </div>
+        <ul class="acq-aud" aria-label="Built for"><li>Banks</li><li>Fintechs</li></ul>
       </div>
+
+      <div class="acq-val acq-fade">
+        <p>Real-time acquiring on a switch with an inbuilt ledger, so core banking carries less load, with merchant onboarding, risk checks and fraud scoring built in.</p>
+      </div>
+
+      <div class="acq-live-n acq-fade">
+        <p class="acq-count-k mono"><i></i>Live <span class="acq-ill">Illustrative</span></p>
+        <p class="acq-count"><b data-acq-n>3,41,218</b><span>payments today</span></p>
+        <p class="acq-rate"><b data-acq-tps>392</b><span>TPS right now</span></p>
+      </div>
+    </div>
+
+    <div class="acq-ldg acq-fade" data-acq-ldg>
+      <p class="acq-ldg-a mono"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg>Reconciled · 0 exceptions</p>
+      <div class="acq-ldg-m" data-mq data-mq-speed=".55">
+        <div class="acq-ldg-t" data-mq-track>
+          <ul class="mq-set acq-ldg-s" aria-label="Posted to the ledger">
+            <li><b>+₹75</b>Ganesh Stores<em>posted</em></li>
+            <li><b>+₹520</b>Meena Stores<em>posted</em></li>
+            <li><b>+₹3,600</b>Green Basket<em>posted</em></li>
+            <li><b>+₹86</b>Ganesh Stores<em>posted</em></li>
+          </ul>
+        </div>
+      </div>
+      <p class="acq-ldg-b mono">Core banking load stays low · <b data-acq-load>6%</b></p>
     </div>
   </div>
 
-  <!-- telemetry band -->
-  <div class="wrap acq-tele" data-acq-tele>
-    <p class="acq-tele-h mono"><span>Telemetry · production</span><span class="acq-tele-rule" aria-hidden="true"></span><span>4 channels</span></p>
-    <dl class="acq-tele-g">
-      <div class="acq-tc" data-x>
-        <dt class="mono">T·01 · Volume</dt>
-        <dd><b class="acq-tv odo" data-odo="5,00,000">5,00,000</b><span>payments a day, at live banks</span></dd>
-        <span class="acq-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="acq-tc" data-x>
-        <dt class="mono">T·02 · Throughput</dt>
-        <dd><b class="acq-tv"><span class="odo" data-odo="3,500">3,500</span> TPS</b><span>burst, 1,000 sustained, tested to 10,000</span></dd>
-        <span class="acq-tps3" aria-hidden="true"><i style="--w:.1"></i><i style="--w:.35"></i><i style="--w:1"></i></span>
-      </div>
-      <div class="acq-tc" data-x>
-        <dt class="mono">T·03 · Certification</dt>
-        <dd><b class="acq-tv" data-scramble>UPI 2.0</b><span>NPCI-certified acquirer and issuer</span></dd>
-        <span class="acq-cert" aria-hidden="true"><i></i><i></i></span>
-      </div>
-      <div class="acq-tc" data-x>
-        <dt class="mono">T·04 · Deployment</dt>
-        <dd><b class="acq-tv" data-scramble>Your servers</b><span>or the cloud, as the bank chooses</span></dd>
-        <span class="acq-dep" aria-hidden="true"><i></i><i></i></span>
-      </div>
-    </dl>
+  <!-- the record, four numbers -->
+  <div class="wrap acq-stats">
+    <ul class="acq-stats-g">
+      <li><b><span class="odo" data-odo="5,00,000">5,00,000</span></b><span>payments a day, at live banks</span></li>
+      <li><b><span class="odo" data-odo="3,500">3,500</span><small>TPS</small></b><span>burst, 1,000 sustained, tested to 10,000</span></li>
+      <li><b data-scramble>UPI 2.0</b><span>NPCI-certified acquirer and issuer</span></li>
+      <li><b data-scramble>Your servers</b><span>or the cloud, as the bank chooses</span></li>
+    </ul>
   </div>
 </section>
 
@@ -337,120 +332,106 @@
   </div>
 </section>
 
-<!-- ============ 05 · underwrite: the risk instrument ============ -->
-<section class="acq-sec acq-uw" data-theme="dark" aria-labelledby="acq-uw-h">
-  <div class="wrap acq-head">
-    <p class="acq-idx mono"><span>05</span><i></i>Underwrite</p>
-    <h2 class="acq-h" id="acq-uw-h" data-lines><span class="ln"><span class="ln-in">Every merchant</span></span><span class="ln"><span class="ln-in">checked.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Before day one.</em></span></span></h2>
-    <div class="acq-head-side">
-      <p class="acq-lede">Five risk domains and 17 checks end in one recommendation, before a merchant takes a single payment.</p>
-      <ul class="acq-pts mono">
+<!-- ============ 05 · underwrite: one shop, five lenses ============ -->
+<section class="acq-sec acq-xs acq-uw" data-theme="light" aria-labelledby="acq-uw-h">
+  <header class="wrap acq-xh">
+    <p class="acq-xh-i mono"><span>05</span>Underwrite</p>
+    <h2 class="acq-xh-h" id="acq-uw-h" data-lines><span class="ln"><span class="ln-in">Every merchant</span></span><span class="ln"><span class="ln-in">checked.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Before day one.</em></span></span></h2>
+    <div class="acq-xh-b">
+      <p class="acq-xh-l">Five risk domains and 17 checks end in one recommendation, before a merchant takes a single payment.</p>
+      <ol class="acq-xh-p">
         <li>Identity, integrity, income, operations and influence</li>
         <li>Court records, AML and PEP screening, fraud lists</li>
         <li>Shop Image AI reads the field photos</li>
-      </ul>
+      </ol>
     </div>
-  </div>
+  </header>
 
-  <div class="wrap acq-uw-g" data-acq-uw>
-    <div class="acq-pnl acq-inst" data-x>
-      <p class="acq-pnl-h mono"><span>Sample · Kirana, Chennai</span><span class="acq-ill">Illustrative</span></p>
-      <div class="acq-scale mono" aria-hidden="true"><span>Low</span><span>Medium</span><span>High</span></div>
-      <ul class="acq-doms">
-        <li data-lv="1"><span class="acq-dn"><b>Identity</b><small>PAN, GST, Udyam; name and address</small></span><span class="acq-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em class="acq-chip amb">Medium</em></li>
-        <li data-lv="2"><span class="acq-dn"><b>Integrity</b><small>Court records, AML and PEP, fraud lists</small></span><span class="acq-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em class="acq-chip bad">High</em></li>
-        <li data-lv="1"><span class="acq-dn"><b>Income</b><small>GST turnover, AI stock estimate</small></span><span class="acq-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em class="acq-chip amb">Medium</em></li>
-        <li data-lv="2"><span class="acq-dn"><b>Operations</b><small>GST filings, vintage, MCC, NIC and HSN</small></span><span class="acq-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em class="acq-chip bad">High</em></li>
-        <li data-lv="0"><span class="acq-dn"><b>Influence</b><small>Area fraud rate, affluence, business mix</small></span><span class="acq-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em class="acq-chip ok">Low</em></li>
-      </ul>
-      <div class="acq-verd">
-        <p class="acq-verd-s"><b>High risk</b></p>
-        <p>Do not onboard: cancelled GST and pending criminal litigation.</p>
-      </div>
-      <p class="acq-cnt mono"><span><b data-to="5">5</b> domains</span><i>·</i><span><b data-to="17">17</b> checks</span><i>·</i><span><b data-to="1">1</b> recommendation</span></p>
-    </div>
+  <div class="acq-uw-pin" data-acq-uw>
+    <div class="wrap acq-uw-in">
+      <figure class="acq-print" data-acq-print>
+        <div class="acq-print-p" data-acq-paper>
+          <img class="acq-print-i" src="../assets/p/upi-acquiring/kirana.svg" width="1200" height="800" alt="Field photo, illustrated: a kirana shop with full shelves, a QR code on the counter and sacks of grain out front" decoding="async">
+          <div class="acq-loupe" data-acq-loupe aria-hidden="true">
+            <div class="acq-loupe-g"><img class="acq-loupe-i" data-acq-zoom src="../assets/p/upi-acquiring/kirana.svg" width="1200" height="800" alt="" decoding="async"></div>
+            <i class="acq-loupe-r"></i>
+          </div>
+          <ul class="acq-ai" data-acq-ai>
+            <li class="acq-ai-1"><i aria-hidden="true"></i><span>Stock ≈ ₹1.8 lakh</span></li>
+            <li class="acq-ai-2"><i aria-hidden="true"></i><span>QR on the counter</span></li>
+          </ul>
+          <p class="acq-ai-live mono"><i aria-hidden="true"></i>Live photo</p>
+          <p class="acq-stamp" data-acq-stamp aria-hidden="true"><b>High risk</b><small>Do not onboard</small></p>
+        </div>
+        <figcaption class="acq-print-c"><b>Shop Image AI</b><span>Kirana · stock, liveness and payment set-up read from one photo</span></figcaption>
+      </figure>
 
-    <div class="acq-pnl acq-shop" data-x>
-      <p class="acq-pnl-h mono"><span>Shop Image AI</span><span class="acq-rec"><i></i>Scanning</span></p>
-      <div class="acq-shop-p">
-        <svg class="acq-shop-svg" viewBox="0 0 320 240" aria-hidden="true">
-          <defs>
-            <pattern id="acq-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".8" fill="#d5b354"/></pattern>
-            <radialGradient id="acq-dfade" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-            <mask id="acq-dmask"><rect width="320" height="240" fill="url(#acq-dfade)"/></mask>
-          </defs>
-          <rect x="22" y="46" width="276" height="150" fill="url(#acq-dots)" mask="url(#acq-dmask)" opacity=".5"/>
-          <g class="acq-sl">
-            <path d="M12 46V22h296v24"/>
-            <path d="M12 46a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0a14.8 12 0 0 0 29.6 0"/>
-            <path d="M41.6 22v24M71.2 22v24M100.8 22v24M130.4 22v24M160 22v24M189.6 22v24M219.2 22v24M248.8 22v24M278.4 22v24"/>
-            <path d="M22 52v148M298 52v148"/>
-            <path d="M32 88h256M32 124h256M32 160h256"/>
-            <path d="M38 88V72h12v16M54 88V68h12v20M72 88V76h22v12M100 88V64h8v24M112 88V64h8v24M126 88v-14a6 6 0 0 1 12 0v14M144 88V70h18v18M168 88V72h10v16M182 88V66h14v22M202 88V76h26v12M234 88V68h10v20M248 88V68h10v20M264 88V74h18v14"/>
-            <path d="M38 124v-18h20v18M62 124v-12h14v12M80 124V104h10v20M94 124V104h10v20M110 124v-10a7 7 0 0 1 14 0v10M130 124V108h24v16M160 124V102h12v22M178 124v-14h22v14M206 124V104h10v20M220 124V104h10v20M236 124v-12h22v12M262 124V106h20v18"/>
-            <path d="M38 160v-20h26v20M70 160v-14h14v14M90 160v-14h14v14M110 160V138h20v22M136 160v-12h12v12M154 160v-18h30v18M190 160v-14h16v14M212 160V140h22v20M240 160v-16h18v16M264 160v-12h18v12"/>
-            <path d="M12 172h296v28H12z"/>
-            <path d="M12 178h296"/>
-            <path d="M196 172v-34h28v34z"/>
-            <path d="M200 142h8v8h-8zM212 142h8v8h-8zM200 154h8v8h-8zM212 158h4v4h-4zM216 154h4v4h-4z"/>
-            <path d="M238 172v-6h30v6M253 166v-10M243 156h20"/>
-            <path d="M40 200l6-28h30l6 28M94 200l4-20h22l4 20"/>
-          </g>
-        </svg>
-        <span class="acq-scan" aria-hidden="true"></span>
-        <span class="acq-bx" style="--i:0;left:3%;top:6%;width:94%;height:88%"><em class="mono">Live photo</em></span>
-        <span class="acq-bx" style="--i:1;left:9%;top:24%;width:82%;height:44%"><em class="mono">Stock ≈ ₹1.8 lakh</em></span>
-        <span class="acq-bx" style="--i:2;left:59%;top:55%;width:13%;height:20%"><em class="mono">QR on the counter</em></span>
+      <div class="acq-uw-r">
+        <p class="acq-uw-k mono">Sample · Kirana, Chennai · Illustrative</p>
+        <ol class="acq-dm" data-acq-dm>
+          <li data-lv="m"><p class="acq-dm-n"><span>01</span>Identity</p><p class="acq-dm-v serif">Medium</p><p class="acq-dm-c">PAN, GST, Udyam; name and address</p></li>
+          <li data-lv="h"><p class="acq-dm-n"><span>02</span>Integrity</p><p class="acq-dm-v serif">High</p><p class="acq-dm-c">Court records, AML and PEP, fraud lists</p></li>
+          <li data-lv="m"><p class="acq-dm-n"><span>03</span>Income</p><p class="acq-dm-v serif">Medium</p><p class="acq-dm-c">GST turnover, AI stock estimate</p></li>
+          <li data-lv="h"><p class="acq-dm-n"><span>04</span>Operations</p><p class="acq-dm-v serif">High</p><p class="acq-dm-c">GST filings, vintage, MCC, NIC and HSN</p></li>
+          <li data-lv="l"><p class="acq-dm-n"><span>05</span>Influence</p><p class="acq-dm-v serif">Low</p><p class="acq-dm-c">Area fraud rate, affluence, business mix</p></li>
+        </ol>
+        <div class="acq-rec" data-acq-rec>
+          <p class="acq-rec-h">High risk.</p>
+          <p class="acq-rec-t serif">Do not onboard: cancelled GST and pending criminal litigation.</p>
+        </div>
+        <p class="acq-uw-n" data-acq-uwn><span><b>5</b>domains</span><span><b>17</b>checks</span><span><b>1</b>recommendation</span></p>
       </div>
-      <p class="acq-shop-f"><b>Shop Image AI</b><small>Kirana · stock, liveness and payment set-up read from one photo</small></p>
     </div>
   </div>
 </section>
 
-<!-- ============ 06 · protect: the seismograph ============ -->
-<section class="acq-sec acq-pro" data-theme="dark" aria-labelledby="acq-pro-h">
-  <div class="wrap acq-head">
-    <p class="acq-idx mono"><span>06</span><i></i>Protect</p>
-    <h2 class="acq-h" id="acq-pro-h" data-lines><span class="ln"><span class="ln-in">Every payment</span></span><span class="ln"><span class="ln-in">scored.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Live.</em></span></span></h2>
-    <div class="acq-head-side">
-      <p class="acq-lede">Rules you can read, and machine learning for the patterns they miss, score each payment before it settles.</p>
-      <ul class="acq-pts mono">
+<!-- ============ 06 · protect: the scanning gate ============ -->
+<section class="acq-sec acq-xs acq-pro" data-theme="dark" aria-labelledby="acq-pro-h">
+  <header class="wrap acq-xh">
+    <p class="acq-xh-i mono"><span>06</span>Protect</p>
+    <h2 class="acq-xh-h" id="acq-pro-h" data-lines><span class="ln"><span class="ln-in">Every payment</span></span><span class="ln"><span class="ln-in">scored.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Live.</em></span></span></h2>
+    <div class="acq-xh-b">
+      <p class="acq-xh-l">Rules you can read, and machine learning for the patterns they miss, score each payment before it settles.</p>
+      <ol class="acq-xh-p">
         <li>Velocity across every parameter in a payment</li>
         <li>Device fingerprint and geo-location</li>
         <li>Sector models, and intelligence shared across partners</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="acq-pnl acq-seis" data-acq-pro data-x>
-      <i class="acq-alarm" aria-hidden="true"></i>
-      <p class="acq-pnl-h mono"><span class="acq-live"><i></i>Live scores</span><span class="acq-ill">Illustrative</span></p>
-      <div class="acq-seis-g">
-        <div class="acq-seis-cv"><canvas data-acq-seis aria-hidden="true"></canvas>
-          <span class="acq-seis-y mono" aria-hidden="true"><i>100</i><i>50</i><i>0</i></span>
-          <span class="acq-block mono" data-acq-block aria-hidden="true">Blocked</span>
-        </div>
-        <div class="acq-score" data-acq-score>
-          <p class="mono acq-score-h">Scoring now</p>
-          <p class="acq-score-a"><b data-acq-sa>₹1,240</b><span data-acq-sm>Green Basket</span></p>
-          <p class="acq-score-n"><b data-acq-sn>18</b><span class="acq-chip ok" data-acq-sv>Allow</span></p>
-          <ul class="acq-sigs" data-acq-sigs>
-            <li><span>Sector model</span><i aria-hidden="true"><s></s></i><em>+6</em></li>
-            <li><span>Rules and ML</span><i aria-hidden="true"><s></s></i><em></em></li>
-            <li><span>Shared intelligence</span><i aria-hidden="true"><s></s></i><em></em></li>
-            <li><span>Velocity</span><i aria-hidden="true"><s></s></i><em>+12</em></li>
-            <li><span>Geo-location</span><i aria-hidden="true"><s></s></i><em></em></li>
-            <li><span>Device</span><i aria-hidden="true"><s></s></i><em></em></li>
-          </ul>
-        </div>
-      </div>
-      <ol class="acq-feed" data-acq-feed aria-label="Live scores">
-        <li><b>₹1,240</b><span>Green Basket</span><em class="acq-chip ok">18 · Allow</em></li>
-        <li class="bad"><b>₹18,400</b><span>2:14 AM · new device, 600 km away</span><em class="acq-chip bad">91 · Block</em></li>
-        <li><b>₹240</b><span>Meena Stores</span><em class="acq-chip ok">12 · Allow</em></li>
-        <li><b>₹86</b><span>Tea stall</span><em class="acq-chip ok">8 · Allow</em></li>
       </ol>
+    </div>
+  </header>
+
+  <div class="acq-pro-pin" data-acq-pro>
+    <div class="acq-pro-st">
+      <p class="acq-pro-k mono"><span>Scoring live</span><span class="acq-ill">Illustrative</span></p>
+      <div class="acq-rail" aria-hidden="true"><i class="acq-rail-s" data-acq-slats></i></div>
+      <div class="acq-gate" data-acq-gate aria-hidden="true">
+        <i class="acq-gate-cap"></i>
+        <i class="acq-gate-sheet" data-acq-sheet></i>
+        <i class="acq-gate-scan"></i>
+        <i class="acq-gate-red" data-acq-red></i>
+        <i class="acq-gate-shut" data-acq-shut></i>
+        <i class="acq-gate-post"></i>
+      </div>
+      <ol class="acq-toks" data-acq-toks aria-label="Payments being scored">
+        <li class="acq-tok"><b>₹1,240</b><span>Green Basket</span><small>Sector model +6 · Velocity +12</small><em class="acq-seal"><i>18</i>Allow</em></li>
+        <li class="acq-tok"><b>₹240</b><span>Meena Stores</span><small>Sector model +4 · Velocity +8</small><em class="acq-seal"><i>12</i>Allow</em></li>
+        <li class="acq-tok"><b>₹86</b><span>Tea stall</span><small>Velocity +8</small><em class="acq-seal"><i>8</i>Allow</em></li>
+        <li class="acq-tok acq-tok-x" data-acq-x><b>₹18,400</b><span>2:14 AM · new device, 600 km away</span><em class="acq-seal"><i>91</i>Block</em></li>
+      </ol>
+      <div class="acq-shards" data-acq-shards aria-hidden="true"></div>
+      <i class="acq-flash" data-acq-flash aria-hidden="true"></i>
+      <div class="acq-blk" data-acq-blk>
+        <ul class="acq-blk-s" data-acq-sigs aria-label="Signals for the ₹18,400 payment">
+          <li><span>Device</span><b>+28</b></li>
+          <li><span>Geo-location</span><b>+27</b></li>
+          <li><span>Rules and ML</span><b>+22</b></li>
+          <li><span>Velocity</span><b>+14</b></li>
+          <li class="z"><span>Sector model</span><b>—</b></li>
+          <li class="z"><span>Shared intelligence</span><b>—</b></li>
+        </ul>
+        <p class="acq-blk-n"><b data-acq-91>91</b><span data-acq-bw>Block</span></p>
+        <p class="acq-blk-c" aria-hidden="true"><b>₹18,400</b> 2:14 AM · new device, 600 km away</p>
+      </div>
     </div>
   </div>
 </section>
@@ -632,72 +613,74 @@
   </div>
 </section>
 
-<!-- ============ 09 · merchant app ============ -->
-<section class="acq-sec acq-app-s" data-theme="dark" aria-labelledby="acq-app-h">
-  <div class="wrap acq-head">
-    <p class="acq-idx mono"><span>09</span><i></i>Merchant app</p>
-    <h2 class="acq-h" id="acq-app-h" data-lines><span class="ln"><span class="ln-in">The shop’s payments.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">In the owner’s pocket.</em></span></span></h2>
-    <div class="acq-head-side">
-      <p class="acq-lede">Merchants see payments and settlements, share their QR codes, raise disputes and pull reports, on Android and iOS.</p>
-      <ul class="acq-pts mono">
+<!-- ============ 09 · merchant app: the voice ============ -->
+<section class="acq-sec acq-xs acq-app-s" data-theme="dark" aria-labelledby="acq-app-h">
+  <header class="wrap acq-xh">
+    <p class="acq-xh-i mono"><span>09</span>Merchant app</p>
+    <h2 class="acq-xh-h" id="acq-app-h" data-lines><span class="ln"><span class="ln-in">The shop’s</span></span><span class="ln"><span class="ln-in">payments.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">In the owner’s pocket.</em></span></span></h2>
+    <div class="acq-xh-b">
+      <p class="acq-xh-l">Merchants see payments and settlements, share their QR codes, raise disputes and pull reports, on Android and iOS.</p>
+      <ol class="acq-xh-p">
         <li>Each payment read aloud, in their own language</li>
         <li>QR codes shared on WhatsApp or email, or downloaded</li>
         <li>Owner, sub-merchant and staff logins</li>
-      </ul>
+      </ol>
+    </div>
+  </header>
+
+  <div class="wrap acq-mapp" data-acq-mapp>
+    <div class="acq-voice">
+      <p class="acq-voice-k mono"><i aria-hidden="true"></i>Speaker · Read aloud in Tamil</p>
+      <p class="acq-say" data-acq-say><span class="acq-say-a">₹240</span> <span class="acq-say-b serif">received</span></p>
+      <p class="acq-voice-f"><span>from Arun</span><span class="acq-ta" lang="ta" aria-hidden="true">₹240 பெறப்பட்டது</span></p>
+    </div>
+
+    <div class="acq-ph" data-acq-ph>
+      <div class="acq-ph-s">
+        <p class="acq-ph-sb mono" aria-hidden="true"><span>9:41</span><i></i><span>●●●</span></p>
+        <div class="acq-ph-toast" data-acq-toast><b>₹240 received</b><small>from Arun</small></div>
+        <div class="acq-ph-trk" data-acq-trk>
+          <div class="acq-ph-v" aria-label="Home">
+            <p class="acq-ph-me"><span class="acq-ph-av">MS</span><span><b>Meena Stores</b><small>Chennai · ID 104219</small></span></p>
+            <div class="acq-ph-tot"><small>Today</small><b>₹14,860</b><span>87 payments</span><em>Settlement at 6 PM · ₹12,480</em></div>
+            <p class="acq-ph-h">Recent</p>
+            <ul class="acq-ph-l">
+              <li><i>A</i><span><b>Arun</b><small>Just now</small></span><em>+₹240</em></li>
+              <li><i>K</i><span><b>Kavya</b><small>4:19 PM</small></span><em>+₹86</em></li>
+              <li><i>R</i><span><b>Ravi</b><small>4:12 PM</small></span><em>+₹1,240</em></li>
+            </ul>
+            <p class="acq-ph-bt"><span>Raise a dispute</span><span>Reports</span></p>
+          </div>
+          <div class="acq-ph-v" aria-label="QR">
+            <p class="acq-ph-t">My QR codes</p>
+            <p class="acq-ph-seg"><span class="on">Counter</span><span>Billing desk</span></p>
+            <div class="acq-ph-qr"><svg class="acq-qr" data-qr="31" viewBox="-1 -1 23 23"></svg><b>Meena Stores</b><small>meena@yourbank</small></div>
+            <p class="acq-ph-sh"><span>WhatsApp</span><span>Email</span><span>Download HD</span></p>
+          </div>
+          <div class="acq-ph-v" aria-label="Reports">
+            <p class="acq-ph-t">Reports</p>
+            <ul class="acq-ph-r"><li><b>Transactions</b><small>86 today</small></li><li><b>Settlements</b><small>₹12,480 at 6 PM</small></li><li><b>Disputes</b><small>1 open</small></li></ul>
+            <p class="acq-ph-ex"><span>Export</span><i>Excel</i><i>CSV</i></p>
+          </div>
+          <div class="acq-ph-v" aria-label="Team">
+            <p class="acq-ph-t">Team</p>
+            <ul class="acq-ph-r"><li><b>Ravi</b><small>Staff login</small></li><li><b>Branch 2</b><small>Sub-merchant</small></li></ul>
+            <p class="acq-ph-vo"><span><b>Read payments aloud</b><small>Tamil</small></span><i aria-hidden="true"></i></p>
+          </div>
+        </div>
+        <p class="acq-ph-nav" data-acq-nav aria-hidden="true"><span class="on">Home</span><span>QR</span><span>Reports</span><span>Team</span></p>
+      </div>
     </div>
   </div>
 
-  <div class="acq-appst" data-acq-mapp>
-    <div class="acq-vw" data-acq-vw aria-hidden="true"></div>
-    <div class="wrap acq-appg">
-      <div class="acq-say" aria-live="off">
-        <p class="mono acq-say-k"><span class="acq-live"><i></i>Speaker</span></p>
-        <p class="acq-say-q serif" data-acq-vq>“₹240 received”</p>
-        <p class="mono acq-say-l">Read aloud in Tamil</p>
-      </div>
-
-      <div class="acq-phone">
-        <div class="acq-scr">
-          <p class="acq-sb mono" aria-hidden="true"><span>9:41</span><span class="acq-isl"></span><span>●●●</span></p>
-          <div class="acq-toast" data-acq-toast><b data-acq-tb>₹240 received</b><small data-acq-ts>from Arun</small></div>
-          <div class="acq-trk" data-acq-trk>
-            <div class="acq-as">
-              <div class="acq-ah"><span class="acq-av">MS</span><span><b>Meena Stores</b><small>Chennai · ID 104219</small></span></div>
-              <div class="acq-at"><small>Today</small><b data-acq-at>₹14,860</b><span data-acq-ac>87 payments</span><em>Settlement at 6 PM · ₹12,480</em></div>
-              <b class="acq-ar">Recent</b>
-              <ul class="acq-arl" data-acq-arl>
-                <li><i>A</i><span><b>Arun</b><small>Just now</small></span><em>+₹240</em></li>
-                <li><i>K</i><span><b>Kavya</b><small>4:19 PM</small></span><em>+₹86</em></li>
-                <li><i>R</i><span><b>Ravi</b><small>4:12 PM</small></span><em>+₹1,240</em></li>
-              </ul>
-              <div class="acq-abt"><span>Raise a dispute</span><span>Reports</span></div>
-            </div>
-            <div class="acq-as">
-              <div class="acq-ah2"><b>My QR codes</b><span class="acq-seg2"><i class="on">Counter</i><i>Billing desk</i></span></div>
-              <div class="acq-aqr"><svg class="acq-qr" data-qr="31" viewBox="-1 -1 23 23"></svg><b>Meena Stores</b><small>meena@yourbank</small></div>
-              <div class="acq-ash"><span>WhatsApp</span><span>Email</span><span>Download HD</span></div>
-            </div>
-            <div class="acq-as">
-              <div class="acq-ah2"><b>Reports</b></div>
-              <ul class="acq-arp"><li><b>Transactions</b><small>86 today</small></li><li><b>Settlements</b><small>₹12,480 at 6 PM</small></li><li><b>Disputes</b><small>1 open</small></li></ul>
-              <div class="acq-aex"><span>Export</span><i>Excel</i><i>CSV</i></div>
-              <b class="acq-ar">Team</b>
-              <ul class="acq-arp"><li><b>Ravi</b><small>Staff login</small></li><li><b>Branch 2</b><small>Sub-merchant</small></li></ul>
-              <div class="acq-avo"><span><b>Read payments aloud</b><small>Tamil</small></span><i class="acq-tgl"></i></div>
-            </div>
-          </div>
-          <div class="acq-anav" data-acq-anav><span class="on">Home</span><span>QR</span><span>Reports</span></div>
-        </div>
-      </div>
-
-      <ul class="acq-calls mono" data-x>
-        <li><b>01</b>Payments and settlements, live</li>
-        <li><b>02</b>QR on WhatsApp, email or Download HD</li>
-        <li><b>03</b>Reports, exports and disputes</li>
-        <li><b>04</b>Owner, sub-merchant and staff logins</li>
-        <li><b>05</b>Android and iOS</li>
-      </ul>
-    </div>
+  <div class="wrap">
+    <ol class="acq-caps" data-acq-caps>
+      <li><i>01</i><span>Payments and settlements, live.</span></li>
+      <li><i>02</i><span>QR on WhatsApp, email or Download HD.</span></li>
+      <li><i>03</i><span>Reports, exports and disputes.</span></li>
+      <li><i>04</i><span>Owner, sub-merchant and staff logins.</span></li>
+      <li><i>05</i><span>Android and iOS.</span></li>
+    </ol>
   </div>
 </section>
 
@@ -756,35 +739,46 @@
   </div>
 </section>
 
-<!-- ============ 11 · secure: the lattice ============ -->
-<section class="acq-sec acq-pq" data-theme="dark" aria-labelledby="acq-pq-h">
-  <div class="wrap acq-head">
-    <p class="acq-idx mono"><span>11</span><i></i>Secure</p>
-    <h2 class="acq-h" id="acq-pq-h" data-lines><span class="ln"><span class="ln-in">Ready for</span></span><span class="ln"><span class="ln-in">post-quantum.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">NPCI untouched.</em></span></span></h2>
-    <div class="acq-head-side">
-      <p class="acq-lede">A design that can move to post-quantum cryptography without rewriting acquiring flows, and without changing a single NPCI message.</p>
-      <ul class="acq-pts mono">
+<!-- ============ 11 · secure: the lattice lock ============ -->
+<section class="acq-sec acq-xs acq-pq" data-theme="dark" aria-labelledby="acq-pq-h">
+  <header class="wrap acq-xh">
+    <p class="acq-xh-i mono"><span>11</span>Secure</p>
+    <h2 class="acq-xh-h" id="acq-pq-h" data-lines><span class="ln"><span class="ln-in">Ready for</span></span><span class="ln"><span class="ln-in">post-quantum.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">NPCI untouched.</em></span></span></h2>
+    <div class="acq-xh-b">
+      <p class="acq-xh-l">A design that can move to post-quantum cryptography without rewriting acquiring flows, and without changing a single NPCI message.</p>
+      <ol class="acq-xh-p">
         <li>Hybrid classical and post-quantum, on internal channels first</li>
         <li>Algorithms swapped without rewriting flows</li>
         <li>Bank-held keys in HSM and KMS</li>
-      </ul>
+      </ol>
+    </div>
+  </header>
+
+  <div class="acq-pq-pin" data-acq-pq>
+    <div class="wrap acq-pq-in">
+      <div class="acq-pq-v" data-acq-pqv>
+        <canvas class="acq-pq-cv" data-acq-lock aria-hidden="true"></canvas>
+        <p class="acq-pq-alg" aria-hidden="true"><span class="mono">Algorithm</span><span class="acq-pq-ab serif" data-acq-ab><i>A</i><i>B</i></span></p>
+        <p class="acq-pq-beam mono" aria-hidden="true"><i></i>Acquiring flows · untouched</p>
+      </div>
+      <ol class="acq-lys" data-acq-lys>
+        <li><span class="acq-ly-i">01</span><b>NPCI network</b><span class="acq-ly-d"><em>Unchanged.</em> Cryptography exactly as NPCI specifies</span></li>
+        <li><span class="acq-ly-i">02</span><b>Internal channels</b><span class="acq-ly-d"><em>Classical and post-quantum,</em> together</span></li>
+        <li><span class="acq-ly-i">03</span><b>Crypto agility</b><span class="acq-ly-d"><em>Algorithm A to Algorithm B.</em> An algorithm swapped, flows untouched</span></li>
+        <li><span class="acq-ly-i">04</span><b>Bank-held keys</b><span class="acq-ly-d"><em>Bank-held.</em> HSM and KMS, with controlled rotation</span></li>
+      </ol>
     </div>
   </div>
 
-  <div class="wrap acq-pq-g" data-acq-pq>
-    <div class="acq-lat acq-pnl" data-x>
-      <canvas data-acq-lat aria-hidden="true"></canvas>
-      <p class="acq-lat-a mono" aria-hidden="true"><span class="on" data-acq-alg>Algorithm A</span><span data-acq-alg>Algorithm B</span></p>
-      <p class="acq-lat-f mono" aria-hidden="true">Acquiring flows · untouched</p>
-    </div>
-    <ul class="acq-lay">
-      <li data-x><span class="acq-lay-i mono">L1</span><span><b>NPCI network</b><small>Cryptography exactly as NPCI specifies</small></span><em class="acq-chip">Unchanged</em></li>
-      <li data-x><span class="acq-lay-i mono">L2</span><span><b>Internal channels</b><small>Classical and post-quantum, together</small></span><span class="acq-alg2 mono"><i>Classical</i><i class="q">Post-quantum</i></span></li>
-      <li data-x><span class="acq-lay-i mono">L3</span><span><b>Crypto agility</b><small>An algorithm swapped, flows untouched</small></span><span class="acq-slot mono" data-acq-slot><i>Algorithm A</i><i>Algorithm B</i></span></li>
-      <li data-x><span class="acq-lay-i mono">L4</span><span><b>Bank-held keys</b><small>HSM and KMS, with controlled rotation</small></span><em class="acq-chip gold"><span class="acq-key" aria-hidden="true"></span>Bank-held</em></li>
-    </ul>
-    <ol class="acq-road" data-acq-road>
-      <li><b class="mono">1</b>Inventory</li><li><b class="mono">2</b>Agree</li><li><b class="mono">3</b>Hybrid pilot</li><li><b class="mono">4</b>Test</li><li><b class="mono">5</b>Phased production</li><li><b class="mono">6</b>Governance</li>
+  <div class="wrap acq-rd" data-acq-rd>
+    <p class="acq-rd-k mono">The path · six steps</p>
+    <ol class="acq-rd-l">
+      <li><i class="serif">1</i><b>Inventory</b></li>
+      <li><i class="serif">2</i><b>Agree</b></li>
+      <li><i class="serif">3</i><b>Hybrid pilot</b></li>
+      <li><i class="serif">4</i><b>Test</b></li>
+      <li><i class="serif">5</i><b>Phased production</b></li>
+      <li><i class="serif">6</i><b>Governance</b></li>
     </ol>
   </div>
 </section>
