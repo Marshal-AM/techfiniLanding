@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en-IN" class="no-js" data-root="../" data-product="ap">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UPI AutoPay · TechFini</title>
+<meta name="description" content="UPI AutoPay by TechFini: see every UPI mandate and debit in one place, with an AutoPay calendar, pre-debit notices and failures explained in plain words. For banks, NBFCs and fintechs.">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/p-upi-autopay.css">
+<script>document.documentElement.classList.replace("no-js", "js");</script>
+</head>
+<body class="t-dark pp-ap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tf-logo" viewBox="0 0 126 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/><path d="M41.233 7.11417H44.2699V9.90188H41.233V17.414C41.233 18.1183 41.3498 18.5878 41.5834 18.8226C41.8171 19.0573 42.2843 19.1747 42.9851 19.1747C43.2187 19.1747 43.4426 19.1649 43.6567 19.1453C43.8709 19.1258 44.0753 19.0964 44.2699 19.0573V22.2852C43.9195 22.3439 43.5302 22.383 43.1019 22.4026C42.6736 22.4221 42.2551 22.4319 41.8463 22.4319C41.2038 22.4319 40.5906 22.383 40.0066 22.2852C39.442 22.2069 38.9359 22.0407 38.4881 21.7863C38.0599 21.532 37.7192 21.1701 37.4661 20.7006C37.213 20.2311 37.0865 19.6149 37.0865 18.8519V9.90188H34.5752V7.11417H37.0865V2.5658H41.233V7.11417Z"/><path d="M54.6527 13.0711C54.4581 12.0147 54.1077 11.2126 53.6015 10.6648C53.1148 10.1171 52.3653 9.84319 51.353 9.84319C50.6911 9.84319 50.1363 9.96057 49.6886 10.1953C49.2603 10.4105 48.9099 10.6844 48.6373 11.017C48.3843 11.3495 48.1993 11.7017 48.0825 12.0734C47.9852 12.4451 47.9268 12.7776 47.9073 13.0711H54.6527ZM47.9073 15.7121C47.9657 17.0619 48.3064 18.04 48.9293 18.6465C49.5523 19.2529 50.4478 19.5562 51.6158 19.5562C52.4529 19.5562 53.1732 19.3508 53.7767 18.9399C54.3802 18.5096 54.7501 18.0596 54.8863 17.5901H58.5365C57.9525 19.4094 57.057 20.7104 55.85 21.4929C54.643 22.2754 53.1829 22.6667 51.4698 22.6667C50.2823 22.6667 49.2116 22.4808 48.2577 22.1091C47.3038 21.7179 46.4959 21.1701 45.834 20.4658C45.1721 19.7616 44.6562 18.9204 44.2864 17.9422C43.936 16.9641 43.7607 15.8881 43.7607 14.7144C43.7607 13.5797 43.9457 12.5233 44.3156 11.5452C44.6854 10.567 45.2111 9.72581 45.8924 9.02155C46.5738 8.29772 47.3817 7.7304 48.3161 7.31958C49.27 6.90876 50.3212 6.70335 51.4698 6.70335C52.7547 6.70335 53.874 6.95767 54.8279 7.4663C55.7818 7.95537 56.5605 8.62051 57.164 9.46172C57.787 10.3029 58.2347 11.2615 58.5073 12.3375C58.7798 13.4134 58.8772 14.5383 58.7993 15.7121H47.9073Z"/><path d="M69.7853 12.4548C69.5127 10.7137 68.4907 9.84319 66.7192 9.84319C66.0573 9.84319 65.5024 9.99969 65.0547 10.3127C64.6069 10.6061 64.2371 10.9974 63.9451 11.4865C63.6725 11.956 63.4778 12.4842 63.361 13.0711C63.2442 13.6384 63.1858 14.2057 63.1858 14.773C63.1858 15.3208 63.2442 15.8783 63.361 16.4457C63.4778 17.013 63.6628 17.5314 63.9159 18.0009C64.1884 18.4509 64.5485 18.8226 64.9963 19.116C65.444 19.4094 65.9891 19.5562 66.6316 19.5562C67.6244 19.5562 68.3836 19.2823 68.9092 18.7345C69.252 18.3778 69.5139 17.9475 69.6951 17.4438H73.7531C73.3853 18.9892 72.6661 20.202 71.5957 21.0821C70.3109 22.1385 68.6659 22.6667 66.6608 22.6667C65.5316 22.6667 64.4901 22.4808 63.5362 22.1091C62.6018 21.7179 61.8036 21.1799 61.1418 20.4952C60.4799 19.8105 59.964 18.9986 59.5941 18.0596C59.2242 17.101 59.0393 16.0544 59.0393 14.9198C59.0393 13.746 59.2048 12.6602 59.5357 11.6625C59.8861 10.6453 60.3923 9.77472 61.0542 9.05089C61.716 8.3075 62.5239 7.7304 63.4778 7.31958C64.4317 6.90876 65.5219 6.70335 66.7484 6.70335C67.6439 6.70335 68.5004 6.82073 69.318 7.05548C70.1551 7.29023 70.8949 7.65215 71.5373 8.14122C72.1992 8.61073 72.7346 9.2074 73.1434 9.93122C73.5522 10.6355 73.7858 11.4767 73.8442 12.4548H69.7853Z"/><path d="M74.5222 1.33333H78.6688V9.22696H78.7564C79.282 8.34663 79.9536 7.71084 80.7712 7.31958C81.5889 6.90876 82.387 6.70335 83.1657 6.70335C84.2754 6.70335 85.1806 6.85985 85.8814 7.17286C86.6017 7.4663 87.1663 7.8869 87.5751 8.43466C87.9839 8.96286 88.2662 9.61822 88.4219 10.4007C88.5971 11.1637 88.6847 12.0147 88.6847 12.9537V22.2852H84.5382V13.7166C84.5382 12.4646 84.3435 11.5354 83.9542 10.9289C83.5648 10.3029 82.8737 9.98991 81.8809 9.98991C80.7518 9.98991 79.9341 10.3323 79.428 11.017C78.9218 11.6821 78.6688 12.7874 78.6688 14.3329V22.2852H74.5222V1.33333Z"/><path d="M90.985 9.90188H88.5029V7.11417H90.985V5.94039C90.985 4.59055 91.4035 3.48525 92.2406 2.62449C93.0777 1.76372 94.3431 1.33333 96.0368 1.33333C96.4067 1.33333 96.7765 1.3529 97.1464 1.39202C97.5163 1.41159 97.8764 1.43115 98.2269 1.45071V4.56121C97.7402 4.50252 97.234 4.47318 96.7084 4.47318C96.1438 4.47318 95.735 4.61012 95.4819 4.884C95.2483 5.13832 95.1315 5.57848 95.1315 6.20449V7.11417H97.9932V9.90188H95.1315V22.2852H90.985V9.90188ZM100.505 7.11417H104.651V22.2852H100.505V7.11417ZM104.651 4.76662H100.505V1.33333H104.651V4.76662Z"/><path d="M106.179 7.11417H110.121V9.22696H110.209C110.734 8.34663 111.416 7.71084 112.253 7.31958C113.09 6.90876 113.947 6.70335 114.823 6.70335C115.932 6.70335 116.837 6.85985 117.538 7.17286C118.259 7.4663 118.823 7.8869 119.232 8.43466C119.641 8.96286 119.923 9.61822 120.079 10.4007C120.254 11.1637 120.342 12.0147 120.342 12.9537V22.2852H116.195V13.7166C116.195 12.4646 116 11.5354 115.611 10.9289C115.222 10.3029 114.531 9.98991 113.538 9.98991C112.409 9.98991 111.591 10.3323 111.085 11.017C110.579 11.6821 110.326 12.7874 110.326 14.3329V22.2852H106.179V7.11417Z"/><path d="M126 4.76662H121.853V1.33333H126V4.76662ZM121.853 7.11417H126V22.2852H121.853V7.11417Z"/></symbol><symbol id="tf-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tf-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e48d"/><stop offset=".45" stop-color="#d5b354"/><stop offset="1" stop-color="#a8781c"/></linearGradient>
+    <linearGradient id="tf-gold-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d5b354" stop-opacity="0"/><stop offset=".5" stop-color="#f7e48d"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></linearGradient>
+    <radialGradient id="tf-glow"><stop offset="0" stop-color="#f7e48d" stop-opacity=".9"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+<div class="ink-layer" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="pg-intro" aria-hidden="true"><div class="pg-intro-in"><span class="mono">Payments</span><b>UPI AutoPay</b></div></div>
+<div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><b data-cursor-label></b></span></div>
+
+<header class="hdr" data-hdr>
+  <a class="hdr-logo" href="../index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="../index.html"><span>Home</span></a>
+    <button type="button" aria-expanded="false" aria-controls="mega" data-mega-btn><span>Products</span><svg class="chev" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+    <a href="../fde.html" title="Forward Deployed Engineer"><span>FDE</span></a>
+    <a href="../use-cases.html"><span>Use Cases</span></a>
+    <a href="../about.html"><span>About</span></a>
+  </nav>
+  <div class="hdr-end">
+    <a class="btn btn-gold btn-sm hdr-call" href="tel:+916385553706" data-track="cta_call_header" data-magnetic aria-label="Call TechFini on +91 63855 53706"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>+91 63855 53706</span></a>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" data-burger><i></i><i></i></button>
+  </div>
+  <div class="mega" id="mega" data-mega></div>
+</header>
+<div class="sheet" data-sheet role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-top"><a class="hdr-logo" href="../index.html"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a><button class="burger is-x" type="button" aria-label="Close menu" data-close><i></i><i></i></button></div>
+  <nav class="sheet-nav" aria-label="Mobile">
+    <a href="../index.html"><span>Home</span></a>
+    <details open><summary><span>Products</span><b>+</b></summary><div data-sheet-products></div></details>
+    <a href="../fde.html"><span>FDE</span></a><a href="../use-cases.html"><span>Use Cases</span></a><a href="../about.html"><span>About</span></a>
+  </nav>
+  <a class="btn btn-gold" href="tel:+916385553706" data-track="cta_call_menu" aria-label="Call TechFini on +91 63855 53706"><span>+91 63855 53706</span></a>
+</div>
+
+<main id="main">
+<!-- ============ UPI AutoPay · "Time, on autopilot": the page is a perpetual calendar ============ -->
+
+<!-- ============ 0 · hero: the split-flap calendar ============ -->
+<section class="ap-hero" data-theme="dark" aria-labelledby="ap-h1" data-ap-hero>
+  <div class="ap-hero-bg" aria-hidden="true">
+    <div class="ap-rings" data-ap-rings>
+      <svg class="ap-ring ap-ring-base" data-ap-ring="base" viewBox="-500 -500 1000 1000"></svg>
+      <svg class="ap-ring ap-ring-month" data-ap-ring="month" viewBox="-500 -500 1000 1000"></svg>
+      <svg class="ap-ring ap-ring-day" data-ap-ring="day" viewBox="-500 -500 1000 1000"></svg>
+      <svg class="ap-ring ap-ring-sec" data-ap-ring="sec" viewBox="-500 -500 1000 1000"></svg>
+      <i class="ap-ring-mark"></i>
+    </div>
+    <div class="ap-hero-vig"></div>
+  </div>
+  <div class="ap-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <div class="ap-hud ap-hud-l mono" aria-hidden="true"><span class="ap-hud-k">[ AP · 003 ]</span><span>Recurring mandates · UPI</span></div>
+  <div class="ap-hud ap-hud-r mono" aria-hidden="true"><span class="ap-hud-live"><i></i>Mandate clock</span><span data-ap-hudline>Netflix · 5 Dec · Due today</span></div>
+
+  <div class="ap-hero-in">
+    <div class="ap-hero-copy">
+      <p class="pp-crumb mono" data-ap-in><a href="../index.html#products">Products</a><i>/</i><span>Payments</span></p>
+      <h1 id="ap-h1" class="ap-h1"><span class="ln"><span class="ln-in">UPI</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">AutoPay</em></span></span></h1>
+      <p class="ap-lede" data-ap-in>See every UPI mandate and debit in one place: an AutoPay calendar, pre-debit notices, and failures explained in plain words.</p>
+      <ul class="ap-aud mono" aria-label="Built for" data-ap-in><li>Banks</li><li>NBFCs</li><li>Fintechs</li></ul>
+      <div class="ap-acts" data-ap-in>
+        <a class="btn btn-gold" href="../contact.html?topic=demo&amp;product=ap" data-track="pp_demo_ap" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#how" data-magnetic><span>See how it works</span></a>
+      </div>
+      <div class="sr">
+        <p>My AutoPays: 3 active · ₹7,679 this month.</p>
+        <ul><li>Netflix · ₹499 · Monthly · 5 Dec · Due today</li><li>Mutual fund SIP · ₹5,000 · Monthly · 10 Dec · Active</li><li>Insurance premium · ₹2,180 · Yearly · 20 Dec · Active</li></ul>
+      </div>
+    </div>
+
+    <div class="ap-scene" aria-hidden="true" data-ap-scene>
+      <div class="ap-rig" data-ap-rig>
+        <div class="ap-cal" data-ap-cal>
+          <div class="ap-pages"><i class="ap-pg"></i><i class="ap-pg"></i><i class="ap-pg ap-pg-top" data-ap-peel></i></div>
+          <div class="ap-bind"><i></i><i></i><i></i></div>
+          <div class="ap-cal-head mono"><span><i class="ap-dot"></i>My AutoPays</span><span><b>3 active</b> · ₹7,679 this month</span></div>
+          <div class="ap-cal-row">
+            <span class="ap-cell-g"><span data-ap-hflap="0">0</span><span data-ap-hflap="1">1</span></span>
+            <span class="ap-cell-g ap-cell-m"><span data-ap-hflap="2">J</span><span data-ap-hflap="3">A</span><span data-ap-hflap="4">N</span></span>
+          </div>
+          <div class="ap-cal-foot mono"><span data-ap-foot>Netflix · ₹499 · Due today</span><span class="ap-cal-tick" data-ap-tick></span></div>
+        </div>
+        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">N</span><span class="ap-chip-tx"><b>Netflix</b><small>₹499 · Monthly · 5 Dec</small></span><em class="ap-st ap-st-due">Due today</em></div>
+        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">SIP</span><span class="ap-chip-tx"><b>Mutual fund SIP</b><small>₹5,000 · Monthly · 10 Dec</small></span><em class="ap-st">Active</em></div>
+        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">INS</span><span class="ap-chip-tx"><b>Insurance premium</b><small>₹2,180 · Yearly · 20 Dec</small></span><em class="ap-st">Active</em></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ap-book" data-ap-in>
+    <div class="ap-book-k"><b>The mandate book</b><span class="mono">Example · <em>Illustrative</em></span></div>
+    <div class="ap-book-v"><span class="mono">Active</span><b class="odo" data-ap-odo="18,604">18,604</b></div>
+    <div class="ap-book-v"><span class="mono">Due in 7 days</span><b class="odo" data-ap-odo="1.1" data-prefix="₹" data-suffix=" Cr">₹1.1 Cr</b></div>
+    <div class="ap-book-v"><span class="mono">Success</span><b class="odo" data-ap-odo="95.2" data-suffix="%">95.2%</b></div>
+  </div>
+</section>
+
+<!-- ============ 1 · set up once: the Netflix flow on a phone (pinned) ============ -->
+<section class="ap-setup" id="how" data-theme="dark" aria-labelledby="ap-setup-h" data-ap-setup>
+  <div class="ap-setup-pin" data-ap-setup-pin>
+    <div class="wrap ap-setup-in">
+      <div class="ap-setup-l">
+        <p class="mono kicker"><i></i>Set up once</p>
+        <h2 class="h2 ap-h2" id="ap-setup-h"><span class="ln"><span class="ln-in">Approved once,</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">with the UPI PIN.</em></span></span></h2>
+        <ol class="ap-steps" data-ap-steps>
+          <li class="is-on"><span class="mono">01</span>Choose UPI AutoPay</li>
+          <li><span class="mono">02</span>Approve the request</li>
+          <li><span class="mono">03</span>Enter UPI PIN</li>
+          <li><span class="mono">04</span>AutoPay set up</li>
+          <li><span class="mono">05</span>Pre-debit notice</li>
+          <li><span class="mono">06</span>My AutoPays</li>
+        </ol>
+      </div>
+
+      <div class="ap-phone-wrap">
+        <div class="ap-phone" data-ap-phone>
+          <div class="ap-scr ap-s1" data-ap-scr>
+            <p class="ap-s-k mono">Step 3 of 3</p>
+            <p class="ap-s-h">Set up your payment</p>
+            <p class="ap-s-p">Your membership starts as soon as you set up payment.</p>
+            <div class="ap-plan"><span><b>Standard</b><small>₹499/month</small></span><em>Change</em></div>
+            <ul class="ap-opts">
+              <li class="ap-opt ap-opt-pick" data-ap-pick><i></i><b>UPI AutoPay</b><span class="ap-tag mono">UPI</span></li>
+              <li class="ap-opt"><i></i><b>Credit or debit card</b></li>
+            </ul>
+            <span class="ap-s-btn" data-ap-press="1">Start Membership</span>
+          </div>
+
+          <div class="ap-scr ap-s2" data-ap-scr>
+            <div class="ap-bankbar"><b>Your Bank</b><span class="mono">UPI · AutoPay request</span></div>
+            <div class="ap-payee"><i>N</i><span><b>Netflix</b><small>netflix@yourbank</small></span></div>
+            <dl class="ap-kv">
+              <div><dt>Amount</dt><dd>Up to ₹499</dd></div>
+              <div><dt>Frequency</dt><dd>Monthly</dd></div>
+              <div><dt>First debit</dt><dd>5 Dec 2026</dd></div>
+              <div><dt>Valid till</dt><dd>Dec 2031</dd></div>
+              <div><dt>Pay from</dt><dd>Your Bank •••• 2025</dd></div>
+            </dl>
+            <div class="ap-2btn"><span>Decline</span><span class="ap-gold" data-ap-press="2">Approve</span></div>
+          </div>
+
+          <div class="ap-scr ap-s3" data-ap-scr>
+            <div class="ap-pinbar"><b>Your Bank</b><span class="mono">•••• •••• 2025</span><em class="mono">UPI</em></div>
+            <dl class="ap-kv ap-kv-sm">
+              <div><dt>To:</dt><dd>Netflix India</dd></div>
+              <div><dt>AutoPay:</dt><dd>₹499 monthly</dd></div>
+            </dl>
+            <p class="ap-pin-l">Enter UPI PIN</p>
+            <div class="ap-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="ap-keys" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span></span></div>
+          </div>
+
+          <div class="ap-scr ap-s4" data-ap-scr>
+            <div class="ap-ok" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><path d="M26 41l9 9 19-20" pathLength="1"/></svg></div>
+            <b class="ap-s4-h">AutoPay set up</b>
+            <p class="ap-s-p">₹499 every month to Netflix. First debit on 5 Dec.</p>
+            <div class="ap-s4-card"><i>N</i><b>Netflix · Standard</b></div>
+            <small class="ap-s4-by mono">Powered by Your Bank · AutoPay</small>
+          </div>
+
+          <div class="ap-scr ap-s5" data-ap-scr>
+            <div class="ap-lock" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="ap-note" data-ap-note>
+              <header><span><i></i><b>Your Bank · AutoPay</b></span><small>now</small></header>
+              <p>₹499 for Netflix will be debited tomorrow, 5 Dec. Pause or cancel any time.</p>
+            </div>
+          </div>
+
+          <div class="ap-scr ap-s6" data-ap-scr>
+            <p class="ap-s-h">My AutoPays</p>
+            <div class="ap-row"><i>N</i><span><b>Netflix</b><small>₹499 · Monthly</small></span><em>Due tomorrow</em></div>
+            <div class="ap-mini" aria-hidden="true" data-ap-mini></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ap-setup-r" aria-hidden="true">
+        <div class="ap-stepflap"><span data-ap-sflap="0">0</span><span data-ap-sflap="1">1</span></div>
+        <span class="mono ap-stepof">of 06</span>
+        <svg class="ap-stepdial" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ap-sd-tr"/><circle cx="60" cy="60" r="52" class="ap-sd-v" pathLength="1" data-ap-sdial/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 · see: the calendar becomes 3D ============ -->
+<section class="ap-see" data-theme="dark" aria-labelledby="ap-see-h">
+  <div class="wrap">
+    <div class="ap-head">
+      <div><p class="mono kicker"><i></i>See</p>
+        <h2 class="h2 ap-h2" id="ap-see-h"><span class="ln"><span class="ln-in">Every debit due.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">On one calendar.</em></span></span></h2></div>
+      <p class="lede" data-reveal>An AutoPay calendar shows how many debits fall on each day of the month, so you see the busy days before they happen.</p>
+    </div>
+
+    <div class="ap-see-grid">
+      <figure class="ap-iso" data-ap-iso>
+        <figcaption class="ap-iso-head"><b>AutoPay calendar · December</b><span class="mono">Busiest: <b>Tue 10</b> · 3,120 debits · ₹2.6 Cr</span></figcaption>
+        <div class="ap-iso-stage" data-ap-iso-stage data-cursor="Day">
+          <canvas class="ap-iso-cv" data-ap-iso-cv aria-hidden="true"></canvas>
+          <div class="ap-iso-tag" data-ap-iso-tag aria-hidden="true"><span class="mono">Busiest</span><b>Tue 10</b><small>3,120 debits · ₹2.6 Cr</small></div>
+          <div class="ap-iso-tip mono" data-ap-iso-tip aria-hidden="true"></div>
+        </div>
+        <div class="ap-iso-foot">
+          <div class="ap-key mono" aria-label="Fewer to more debits"><span>Fewer</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More debits</span></div>
+          <span class="mono ap-illu">Illustrative</span>
+        </div>
+        <ol class="sr" data-ap-iso-list></ol>
+      </figure>
+
+      <div class="ap-see-side">
+        <ul class="ap-ticks" data-stagger>
+          <li>Debits due, day by day</li>
+          <li>The busiest day and its value, at a glance</li>
+          <li>A coming-up list for the next few days</li>
+        </ul>
+        <div class="ap-up" data-reveal>
+          <header class="mono"><span>Coming up</span><span>December</span></header>
+          <ol data-ap-up></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 · collect: three mandates, three cadences ============ -->
+<section class="ap-collect" data-theme="light" aria-labelledby="ap-col-h">
+  <div class="wrap">
+    <div class="ap-head">
+      <div><p class="mono kicker"><i></i>Collect</p>
+        <h2 class="h2 ap-h2" id="ap-col-h"><span class="ln"><span class="ln-in">EMIs, subscriptions, bills.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">One mandate each.</em></span></span></h2></div>
+      <p class="lede" data-reveal><b>UPI AutoPay.</b> Recurring mandates for EMIs, subscriptions and bills, approved once with the UPI PIN.</p>
+    </div>
+    <div class="ap-kinds" data-ap-kinds>
+      <article class="ap-kind" data-ap-kind="emi">
+        <header><span class="mono ap-kind-t">EMI</span><em class="ap-st">Mandate active</em></header>
+        <div class="ap-kind-vis ap-kv-emi" aria-hidden="true">
+          <div class="ap-emi-flaps"><span data-ap-emi-d>05</span><span data-ap-emi-m>JAN</span></div>
+          <div class="ap-emi-track" data-ap-emi-track><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <h3>Home loan</h3><b class="ap-amt">₹15,000</b><p class="mono">Every month, on the 5th</p>
+      </article>
+      <article class="ap-kind" data-ap-kind="sub">
+        <header><span class="mono ap-kind-t">Subscription</span><em class="ap-st">Mandate active</em></header>
+        <div class="ap-kind-vis ap-kv-sub" aria-hidden="true">
+          <div class="ap-dial" data-ap-dial><svg viewBox="-100 -100 200 200" data-ap-dial-svg></svg></div>
+          <i class="ap-dial-pin"></i>
+        </div>
+        <h3>Streaming plan</h3><b class="ap-amt">₹649</b><p class="mono">Every month</p>
+      </article>
+      <article class="ap-kind" data-ap-kind="bill">
+        <header><span class="mono ap-kind-t">Bill</span><em class="ap-st">Mandate active</em></header>
+        <div class="ap-kind-vis ap-kv-bill" aria-hidden="true">
+          <span class="ap-cap mono"><i></i>Up to ₹5,000</span>
+          <div class="ap-bills" data-ap-bills></div>
+        </div>
+        <h3>Electricity</h3><b class="ap-amt">Up to ₹5,000</b><p class="mono">As each bill comes in</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 · track: the timeline rail ============ -->
+<section class="ap-track" data-theme="dark" aria-labelledby="ap-tr-h">
+  <div class="wrap ap-track-in">
+    <div class="ap-track-copy">
+      <p class="mono kicker"><i></i>Track</p>
+      <h2 class="h2 ap-h2" id="ap-tr-h"><span class="ln"><span class="ln-in">Every mandate</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">has a story.</em></span></span></h2>
+      <p class="lede" data-reveal>From the mandate being set up to every notice and debit, each mandate has a timeline your team can read in seconds.</p>
+      <ul class="ap-ticks" data-stagger>
+        <li>Pre-debit notices, sent 24 hours before</li>
+        <li>Every debit with its result</li>
+        <li>Failures in plain words, with what happens next</li>
+      </ul>
+    </div>
+    <div class="ap-tl" data-ap-tl>
+      <div class="ap-rail" aria-hidden="true"><i class="ap-rail-fill" data-ap-rail-fill></i>
+        <span class="ap-rail-head" data-ap-rail-head><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><g data-ap-rail-hand><path d="M20 20V7"/><path d="M20 20h8"/></g><circle cx="20" cy="20" r="2.2" class="ap-rh-c"/></svg></span>
+      </div>
+      <ol class="ap-evs">
+        <li class="ap-ev" data-ap-ev><time class="mono">1 Jun</time><i class="ap-ev-n"></i><div class="ap-ev-c"><b>Mandate created</b><span>UMN a7f2…@bank · ₹15,000 monthly</span></div></li>
+        <li class="ap-ev ap-ev-g" data-ap-ev><time class="mono">4 Dec</time><i class="ap-ev-n"></i><div class="ap-ev-c"><b>Pre-debit notice</b><span>Sent 24 hours before</span></div></li>
+        <li class="ap-ev ap-ev-ok" data-ap-ev><time class="mono">5 Dec</time><i class="ap-ev-n"></i><div class="ap-ev-c"><b>Debit · ₹15,000</b><span class="ap-st">Success</span></div></li>
+        <li class="ap-ev ap-ev-bad" data-ap-ev><time class="mono">5 Jan</time><i class="ap-ev-n"></i><div class="ap-ev-c"><b>Debit · ₹15,000</b><span class="ap-st ap-st-bad">Failed: not enough money in the account</span></div></li>
+        <li class="ap-ev ap-ev-g" data-ap-ev><time class="mono">7 Jan</time><i class="ap-ev-n"></i><div class="ap-ev-c"><b>Retry</b><span>Scheduled for the next salary date</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 · act: counters and the departure board ============ -->
+<section class="ap-act" data-theme="light" aria-labelledby="ap-act-h">
+  <div class="wrap">
+    <div class="ap-head">
+      <div><p class="mono kicker"><i></i>Act</p>
+        <h2 class="h2 ap-h2" id="ap-act-h"><span class="ln"><span class="ln-in">Failures you can</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">actually act on.</em></span></span></h2></div>
+    </div>
+    <div class="ap-act-grid">
+      <div class="ap-board ap-board-n" data-ap-counts>
+        <div class="ap-board-top mono" aria-hidden="true"><span><i></i>Console · live</span><span>Mandates · Debits · Notices</span></div>
+        <div class="ap-cnts">
+          <div class="ap-cnt"><span class="mono">Mandates</span><b class="ap-fc" data-ap-fc="21,140">21,140</b></div>
+          <div class="ap-cnt"><span class="mono">Active</span><b class="ap-fc" data-ap-fc="18,604">18,604</b></div>
+          <div class="ap-cnt"><span class="mono">Debits today</span><b class="ap-fc" data-ap-fc="1,340">1,340</b></div>
+          <div class="ap-cnt"><span class="mono">Notices sent</span><b class="ap-fc" data-ap-fc="1,288">1,288</b></div>
+        </div>
+        <p class="ap-cap-t"><b>Mandates, debits and notices</b><span>Three views, with live counts and filters.</span></p>
+      </div>
+      <div class="ap-board ap-board-r" data-ap-board>
+        <div class="ap-board-top mono" aria-hidden="true"><span><i></i>Failure codes</span><span>Code → plain words</span></div>
+        <ul class="ap-rsn">
+          <li data-ap-rsn><span class="ap-rsn-k mono">Reason</span><span class="ap-rsn-v" data-ap-rsn-v>Not enough money in the account</span></li>
+          <li data-ap-rsn><span class="ap-rsn-k mono">Reason</span><span class="ap-rsn-v" data-ap-rsn-v>Mandate paused by the customer</span></li>
+          <li data-ap-rsn><span class="ap-rsn-k mono">Reason</span><span class="ap-rsn-v" data-ap-rsn-v>Account closed or frozen</span></li>
+        </ul>
+        <p class="ap-cap-t"><b>Failure codes, in plain words</b><span>Every reason code turned into a sentence your team can act on.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 · report: the movement ============ -->
+<section class="ap-report" data-theme="dark" aria-labelledby="ap-rp-h">
+  <div class="wrap">
+    <div class="ap-head">
+      <div><p class="mono kicker"><i></i>Report</p>
+        <h2 class="h2 ap-h2" id="ap-rp-h"><span class="ln"><span class="ln-in">Every mandate,</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">in detail.</em></span></span></h2></div>
+    </div>
+    <div class="ap-rp-grid" data-ap-rp>
+      <article class="ap-md">
+        <header><b>Mandate · Home loan EMI</b><em class="ap-st">Active</em></header>
+        <div class="ap-md-body">
+          <div class="ap-mv" data-ap-mv>
+            <svg class="ap-mv-gear" viewBox="-60 -60 120 120" aria-hidden="true" data-ap-gear></svg>
+            <svg class="ap-mv-ring" viewBox="-120 -120 240 240" aria-hidden="true" data-ap-mvring></svg>
+            <div class="ap-mv-c"><b>14 / 36</b><small class="mono">debits done</small></div>
+          </div>
+          <dl class="ap-md-kv">
+            <div><dt class="mono">UMN</dt><dd>a7f2…@bank</dd></div>
+            <div><dt class="mono">Amount</dt><dd>₹15,000 · monthly</dd></div>
+            <div><dt class="mono">Debit day</dt><dd>5th</dd></div>
+            <div><dt class="mono">Valid till</dt><dd>Jun 2028</dd></div>
+            <div><dt class="mono">Payer app</dt><dd>Any UPI app</dd></div>
+          </dl>
+        </div>
+        <p class="ap-cap-t"><b>Mandate detail</b><span>UMN, terms, schedule and how much of the validity is used.</span></p>
+      </article>
+
+      <article class="ap-dn">
+        <div class="ap-dn-vis">
+          <svg viewBox="0 0 120 120" aria-hidden="true" data-ap-donut>
+            <circle cx="60" cy="60" r="44" class="ap-dn-tr"/>
+            <circle cx="60" cy="60" r="44" class="ap-dn-sg ap-c1" pathLength="100" data-o="0" data-l="88"/>
+            <circle cx="60" cy="60" r="44" class="ap-dn-sg ap-c2" pathLength="100" data-o="88" data-l="6"/>
+            <circle cx="60" cy="60" r="44" class="ap-dn-sg ap-c3" pathLength="100" data-o="94" data-l="4"/>
+            <circle cx="60" cy="60" r="44" class="ap-dn-sg ap-c4" pathLength="100" data-o="98" data-l="2"/>
+          </svg>
+          <span class="ap-dn-c"><b>88%</b><small class="mono">active</small></span>
+        </div>
+        <ul class="ap-lg mono"><li><i class="ap-c1"></i>Active</li><li><i class="ap-c2"></i>Paused</li><li><i class="ap-c3"></i>Revoked</li><li><i class="ap-c4"></i>Expired</li></ul>
+        <p class="ap-cap-t"><b>Status at a glance</b><span>Active, paused, revoked and expired.</span></p>
+      </article>
+
+      <article class="ap-mr">
+        <div class="ap-mr-vis" data-ap-mr>
+          <div class="ap-mr-day" aria-hidden="true"><span data-ap-mrflap="0">3</span><span data-ap-mrflap="1">0</span></div>
+          <div class="ap-mr-paper">
+            <b>AutoPay · November report</b>
+            <small class="mono">To: management · every 1st</small>
+            <div class="ap-mr-bar" aria-hidden="true"><i data-ap-mrbar></i></div>
+            <div class="ap-mr-chips"><em class="ap-st">Success 96.2%</em><em class="ap-st ap-st-bad">Failed 3.8%</em></div>
+          </div>
+        </div>
+        <p class="ap-cap-t"><b>A monthly report</b><span>Emailed to management.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 · the console at a glance ============ -->
+<section class="ap-spec" data-theme="light" aria-labelledby="ap-sp-h">
+  <div class="ap-mq" data-mq data-mq-speed=".6" aria-hidden="true">
+    <div class="ap-mq-track" data-mq-track><div class="mq-set ap-mq-set"><span>Monthly</span><i></i><em>Yearly</em><i></i><span>On the 5th</span><i></i><em>Every month</em><i></i><span>As each bill comes in</span><i></i><em>Every 1st</em><i></i></div></div>
+  </div>
+  <div class="wrap">
+    <div class="ap-head">
+      <div><p class="mono kicker"><i></i>The console</p>
+        <h2 class="h2 ap-h2" id="ap-sp-h"><span class="ln"><span class="ln-in">Three views.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">One calendar.</em></span></span></h2></div>
+    </div>
+    <ol class="ap-stats" data-stagger>
+      <li><span class="mono">01</span><b>3 views</b><p>Mandates, debits and pre-debit notices</p></li>
+      <li><span class="mono">02</span><b>Calendar</b><p>Every debit due this month, at a glance</p></li>
+      <li><span class="mono">03</span><b>Plain words</b><p>For every failure reason</p></li>
+      <li><span class="mono">04</span><b>Monthly report</b><p>Emailed to management</p></li>
+    </ol>
+    <div class="ap-feats" data-stagger>
+      <div><h3><span class="mono">I</span>See</h3><ul><li>An AutoPay calendar of debits due</li><li>Coming-up list and live stat cards</li><li>Filters: active, paused, revoked, expired</li></ul></div>
+      <div><h3><span class="mono">II</span>Track</h3><ul><li>Mandate detail: UMN, terms, schedule, validity used</li><li>A timeline of debits and pre-debit notices</li><li>Failed today, failed this week, pending</li></ul></div>
+      <div><h3><span class="mono">III</span>Report</h3><ul><li>Failure reasons in plain words</li><li>Payer app and account for every mandate</li><li>A monthly management report</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ shared outro ============ -->
+<div class="po" data-theme="light">
+  <section class="po-sec" aria-labelledby="po-int-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Integration and security</p><h2 class="po-h" id="po-int-h"><span class="ln"><span class="ln-in">Fits your systems.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Meets your controls.</em></span></span></h2></div>
+    <div class="po-int-grid" data-stagger>
+      <div><i><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></i><b>APIs and SDKs</b><span>Documented endpoints and SDKs for your apps, core banking, LOS/LMS and merchant platforms.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M10.8 8.2 7.3 14.8M8.5 17h7M13.2 8.2l3.5 6.6"/></svg></i><b>Webhooks</b><span>Signed event notifications with retries, so your systems stay in step.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0M17 4l2 2 3-3"/></svg></i><b>Access and audit</b><span>Role-based access, maker-checker where it matters, and a full audit trail.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><b>Data protection</b><span>Encryption in transit and at rest; deployment and data residency agreed during scoping.</span></div>
+    </div>
+  </div></section>
+
+  <section class="po-sec" aria-labelledby="po-with-h"><div class="wrap">
+    <p class="mono kicker"><i></i>Works with</p><h2 class="po-h" id="po-with-h"><span class="ln"><span class="ln-in">Better <em class="serif gold-text">together.</em></span></span></h2>
+    <div class="po-with" data-stagger><a href="upi-tpap.html" data-cursor="Open"><span class="pw-ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><span><b>UPI TPAP</b><small>Your own UPI app</small></span><span class="pw-go"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a href="collection-agent.html" data-cursor="Open"><span class="pw-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span><b>Collection Agent</b><small>Borrower follow-up</small></span><span class="pw-go"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
+  </div></section>
+
+  <section class="po-sec" aria-labelledby="po-faq-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Questions</p><h2 class="po-h" id="po-faq-h"><span class="ln"><span class="ln-in">Asked before</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">every demo.</em></span></span></h2></div>
+    <div class="po-faq"><details open><summary>Who is UPI AutoPay for?<i></i></summary><div class="pf-a"><p>Banks, NBFCs and Fintechs. Collect loan EMIs and bills by UPI mandate.</p></div></details><details><summary>What does the console show for each mandate?<i></i></summary><div class="pf-a"><p>Its UMN, terms, schedule, next due date, validity used, payer app and account, and a timeline of every debit and notice.</p></div></details><details><summary>How does it connect to our systems?<i></i></summary><div class="pf-a"><p>Through APIs, SDKs and webhooks. We map your systems and agree the integration plan in the first working session.</p></div></details><details><summary>How long does it take to go live?<i></i></summary><div class="pf-a"><p>It depends on scope and approvals. We agree milestones together during scoping, rather than quoting a fixed date.</p></div></details></div>
+  </div></section>
+
+  <section class="po-cta" aria-labelledby="po-cta-h">
+    <i class="po-cta-glow" aria-hidden="true"></i>
+    <h2 id="po-cta-h" data-lines><span class="ln"><span class="ln-in">See UPI AutoPay</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">with your own data.</em></span></span></h2>
+    <p>A 30-minute walkthrough, shaped around your team and your systems.</p>
+    <a class="btn btn-gold btn-lg" href="../contact.html?topic=demo&amp;product=ap" data-track="pp_demo_ap" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </section>
+
+  <nav class="po-next" aria-label="More products">
+    <a class="pn-prev" href="upi-tpap.html">← Previous<b>UPI TPAP</b></a>
+    <a class="pn-all" href="../index.html#products">All products<b>9</b></a>
+    <a class="pn-next" href="unified-merchant-management.html" data-cursor="Next"><span class="mono">Next product</span><b>Unified Merchant Management <i>→</i></b></a>
+  </nav>
+</div>
+</main>
+
+<footer class="ft" id="about" data-theme="dark">
+  <div class="wrap ft-cols">
+    <div class="ft-brand">
+      <a class="hdr-logo" href="../index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+      <p>Technology for banks, NBFCs and fintechs: UPI experiences, merchant management, borrower intelligence and collections.</p>
+      <div class="social">
+        <a href="https://www.linkedin.com/company/techfini/" target="_blank" rel="noopener" aria-label="TechFini on LinkedIn" data-magnetic><svg viewBox="0 0 24 24"><path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-8M10.5 13a3 3 0 0 1 6 0v4.5"/></svg></a>
+        <a href="https://x.com/Techfini_" target="_blank" rel="noopener" aria-label="TechFini on X" data-magnetic><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></a>
+      </div>
+    </div>
+    <div><h4 class="mono">Payments</h4><ul><li><a href="upi-acquiring.html">UPI Acquiring</a></li><li><a href="upi-tpap.html">UPI TPAP</a></li><li><a href="upi-autopay.html">UPI AutoPay</a></li></ul><h4 class="mono">Merchants</h4><ul><li><a href="unified-merchant-management.html">Unified Merchant Management</a></li><li><a href="merchant-risk-report.html">Merchant Risk Report</a></li></ul></div>
+    <div><h4 class="mono">Intelligence &amp; Lending</h4><ul><li><a href="financial-intelligence-model.html">Financial Intelligence Model</a></li><li><a href="bank-statement-analysis.html">Bank Statement Analysis</a></li><li><a href="personal-finance-management.html">Personal Finance Management (PFM)</a></li><li><a href="collection-agent.html">Collection Agent</a></li></ul></div>
+    <div><h4 class="mono">Explore</h4><ul><li><a href="../fde.html">FDE</a></li><li><a href="../index.html#upi">UPI tools</a></li><li><a href="../resources.html">Resources</a></li><li><a href="../resources.html#newsroom">Newsroom</a></li><li><a href="../index.html#partners">Referral Partners</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    <div class="ft-contact"><h4 class="mono">Contact</h4><ul><li><a href="mailto:info@techfini.com">info@techfini.com</a></li><li><a href="tel:+916385553706">+91 63855 53706</a></li></ul>
+      <address>B16 &amp; B17, 2nd floor, SKCL Excellence, SIDCO Industrial Estate, Guindy, Chennai 600032</address>
+      <address>F5-13, 5th floor, Pinnacle Business Park, Andheri East, Mumbai 400093</address>
+    </div>
+  </div>
+  <div class="wrap ft-bottom"><span>© 2026 IppoPay Technologies Private Limited. TechFini is a brand of IppoPay Technologies.</span><nav aria-label="Legal"><a href="../index.html#privacy">Privacy Policy</a><a href="../index.html#terms">Terms of Use</a><a href="../index.html#cookies">Cookie settings</a></nav></div>
+  <div class="ft-word" data-ft-word aria-hidden="true"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></div>
+</footer>
+
+<script src="../js/vendor/gsap.min.js"></script>
+<script src="../js/vendor/ScrollTrigger.min.js"></script>
+<script src="../js/vendor/lenis.min.js"></script>
+<script src="../js/site.js"></script>
+<script src="../js/p-upi-autopay.js"></script>
+</body>
+</html>

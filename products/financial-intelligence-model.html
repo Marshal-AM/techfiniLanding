@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en-IN" class="no-js" data-root="../" data-product="fim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Financial Intelligence Model · TechFini</title>
+<meta name="description" content="Financial Intelligence Model by TechFini: AI research for better lending decisions. A borrower’s statement and bureau in; a 300–900 score, a clear verdict and the loan you can safely give out. For banks, NBFCs and fintechs.">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/p-financial-intelligence-model.css">
+<script>document.documentElement.classList.replace("no-js", "js");</script>
+</head>
+<body class="t-dark pp-fim">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tf-logo" viewBox="0 0 126 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/><path d="M41.233 7.11417H44.2699V9.90188H41.233V17.414C41.233 18.1183 41.3498 18.5878 41.5834 18.8226C41.8171 19.0573 42.2843 19.1747 42.9851 19.1747C43.2187 19.1747 43.4426 19.1649 43.6567 19.1453C43.8709 19.1258 44.0753 19.0964 44.2699 19.0573V22.2852C43.9195 22.3439 43.5302 22.383 43.1019 22.4026C42.6736 22.4221 42.2551 22.4319 41.8463 22.4319C41.2038 22.4319 40.5906 22.383 40.0066 22.2852C39.442 22.2069 38.9359 22.0407 38.4881 21.7863C38.0599 21.532 37.7192 21.1701 37.4661 20.7006C37.213 20.2311 37.0865 19.6149 37.0865 18.8519V9.90188H34.5752V7.11417H37.0865V2.5658H41.233V7.11417Z"/><path d="M54.6527 13.0711C54.4581 12.0147 54.1077 11.2126 53.6015 10.6648C53.1148 10.1171 52.3653 9.84319 51.353 9.84319C50.6911 9.84319 50.1363 9.96057 49.6886 10.1953C49.2603 10.4105 48.9099 10.6844 48.6373 11.017C48.3843 11.3495 48.1993 11.7017 48.0825 12.0734C47.9852 12.4451 47.9268 12.7776 47.9073 13.0711H54.6527ZM47.9073 15.7121C47.9657 17.0619 48.3064 18.04 48.9293 18.6465C49.5523 19.2529 50.4478 19.5562 51.6158 19.5562C52.4529 19.5562 53.1732 19.3508 53.7767 18.9399C54.3802 18.5096 54.7501 18.0596 54.8863 17.5901H58.5365C57.9525 19.4094 57.057 20.7104 55.85 21.4929C54.643 22.2754 53.1829 22.6667 51.4698 22.6667C50.2823 22.6667 49.2116 22.4808 48.2577 22.1091C47.3038 21.7179 46.4959 21.1701 45.834 20.4658C45.1721 19.7616 44.6562 18.9204 44.2864 17.9422C43.936 16.9641 43.7607 15.8881 43.7607 14.7144C43.7607 13.5797 43.9457 12.5233 44.3156 11.5452C44.6854 10.567 45.2111 9.72581 45.8924 9.02155C46.5738 8.29772 47.3817 7.7304 48.3161 7.31958C49.27 6.90876 50.3212 6.70335 51.4698 6.70335C52.7547 6.70335 53.874 6.95767 54.8279 7.4663C55.7818 7.95537 56.5605 8.62051 57.164 9.46172C57.787 10.3029 58.2347 11.2615 58.5073 12.3375C58.7798 13.4134 58.8772 14.5383 58.7993 15.7121H47.9073Z"/><path d="M69.7853 12.4548C69.5127 10.7137 68.4907 9.84319 66.7192 9.84319C66.0573 9.84319 65.5024 9.99969 65.0547 10.3127C64.6069 10.6061 64.2371 10.9974 63.9451 11.4865C63.6725 11.956 63.4778 12.4842 63.361 13.0711C63.2442 13.6384 63.1858 14.2057 63.1858 14.773C63.1858 15.3208 63.2442 15.8783 63.361 16.4457C63.4778 17.013 63.6628 17.5314 63.9159 18.0009C64.1884 18.4509 64.5485 18.8226 64.9963 19.116C65.444 19.4094 65.9891 19.5562 66.6316 19.5562C67.6244 19.5562 68.3836 19.2823 68.9092 18.7345C69.252 18.3778 69.5139 17.9475 69.6951 17.4438H73.7531C73.3853 18.9892 72.6661 20.202 71.5957 21.0821C70.3109 22.1385 68.6659 22.6667 66.6608 22.6667C65.5316 22.6667 64.4901 22.4808 63.5362 22.1091C62.6018 21.7179 61.8036 21.1799 61.1418 20.4952C60.4799 19.8105 59.964 18.9986 59.5941 18.0596C59.2242 17.101 59.0393 16.0544 59.0393 14.9198C59.0393 13.746 59.2048 12.6602 59.5357 11.6625C59.8861 10.6453 60.3923 9.77472 61.0542 9.05089C61.716 8.3075 62.5239 7.7304 63.4778 7.31958C64.4317 6.90876 65.5219 6.70335 66.7484 6.70335C67.6439 6.70335 68.5004 6.82073 69.318 7.05548C70.1551 7.29023 70.8949 7.65215 71.5373 8.14122C72.1992 8.61073 72.7346 9.2074 73.1434 9.93122C73.5522 10.6355 73.7858 11.4767 73.8442 12.4548H69.7853Z"/><path d="M74.5222 1.33333H78.6688V9.22696H78.7564C79.282 8.34663 79.9536 7.71084 80.7712 7.31958C81.5889 6.90876 82.387 6.70335 83.1657 6.70335C84.2754 6.70335 85.1806 6.85985 85.8814 7.17286C86.6017 7.4663 87.1663 7.8869 87.5751 8.43466C87.9839 8.96286 88.2662 9.61822 88.4219 10.4007C88.5971 11.1637 88.6847 12.0147 88.6847 12.9537V22.2852H84.5382V13.7166C84.5382 12.4646 84.3435 11.5354 83.9542 10.9289C83.5648 10.3029 82.8737 9.98991 81.8809 9.98991C80.7518 9.98991 79.9341 10.3323 79.428 11.017C78.9218 11.6821 78.6688 12.7874 78.6688 14.3329V22.2852H74.5222V1.33333Z"/><path d="M90.985 9.90188H88.5029V7.11417H90.985V5.94039C90.985 4.59055 91.4035 3.48525 92.2406 2.62449C93.0777 1.76372 94.3431 1.33333 96.0368 1.33333C96.4067 1.33333 96.7765 1.3529 97.1464 1.39202C97.5163 1.41159 97.8764 1.43115 98.2269 1.45071V4.56121C97.7402 4.50252 97.234 4.47318 96.7084 4.47318C96.1438 4.47318 95.735 4.61012 95.4819 4.884C95.2483 5.13832 95.1315 5.57848 95.1315 6.20449V7.11417H97.9932V9.90188H95.1315V22.2852H90.985V9.90188ZM100.505 7.11417H104.651V22.2852H100.505V7.11417ZM104.651 4.76662H100.505V1.33333H104.651V4.76662Z"/><path d="M106.179 7.11417H110.121V9.22696H110.209C110.734 8.34663 111.416 7.71084 112.253 7.31958C113.09 6.90876 113.947 6.70335 114.823 6.70335C115.932 6.70335 116.837 6.85985 117.538 7.17286C118.259 7.4663 118.823 7.8869 119.232 8.43466C119.641 8.96286 119.923 9.61822 120.079 10.4007C120.254 11.1637 120.342 12.0147 120.342 12.9537V22.2852H116.195V13.7166C116.195 12.4646 116 11.5354 115.611 10.9289C115.222 10.3029 114.531 9.98991 113.538 9.98991C112.409 9.98991 111.591 10.3323 111.085 11.017C110.579 11.6821 110.326 12.7874 110.326 14.3329V22.2852H106.179V7.11417Z"/><path d="M126 4.76662H121.853V1.33333H126V4.76662ZM121.853 7.11417H126V22.2852H121.853V7.11417Z"/></symbol><symbol id="tf-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M8.97625 0.6C8.97625 0.268629 9.24417 0 9.57467 0H23.3383C23.6688 0 23.9367 0.268629 23.9367 0.6V14.4C23.9367 14.7314 23.6688 15 23.3383 15H17.2867C16.8783 15 16.5899 14.5988 16.719 14.2103L19.8181 4.88842C19.974 4.41936 19.529 3.97312 19.0612 4.12947L9.76391 7.23675C9.37641 7.36626 8.97625 7.07708 8.97625 6.66754V0.6Z"/><path d="M14.9604 23.4C14.9604 23.7314 14.6925 24 14.362 24H0.598417C0.267921 24 0 23.7314 0 23.4V9.6C0 9.26863 0.267921 9 0.598417 9H6.64995C7.05841 9 7.34682 9.40122 7.21766 9.78974L4.11858 19.1116C3.96264 19.5806 4.4077 20.0269 4.87552 19.8705L14.1728 16.7632C14.5603 16.6337 14.9604 16.9229 14.9604 17.3325V23.4Z"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tf-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e48d"/><stop offset=".45" stop-color="#d5b354"/><stop offset="1" stop-color="#a8781c"/></linearGradient>
+    <linearGradient id="tf-gold-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d5b354" stop-opacity="0"/><stop offset=".5" stop-color="#f7e48d"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></linearGradient>
+    <radialGradient id="tf-glow"><stop offset="0" stop-color="#f7e48d" stop-opacity=".9"/><stop offset="1" stop-color="#d5b354" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+<div class="ink-layer" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="pg-intro" aria-hidden="true"><div class="pg-intro-in"><span class="mono">Intelligence &amp; Lending</span><b>Financial Intelligence Model</b></div></div>
+<div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><b data-cursor-label></b></span></div>
+
+<header class="hdr" data-hdr>
+  <a class="hdr-logo" href="../index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="../index.html"><span>Home</span></a>
+    <button type="button" aria-expanded="false" aria-controls="mega" data-mega-btn><span>Products</span><svg class="chev" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+    <a href="../fde.html" title="Forward Deployed Engineer"><span>FDE</span></a>
+    <a href="../use-cases.html"><span>Use Cases</span></a>
+    <a href="../about.html"><span>About</span></a>
+  </nav>
+  <div class="hdr-end">
+    <a class="btn btn-gold btn-sm hdr-call" href="tel:+916385553706" data-track="cta_call_header" data-magnetic aria-label="Call TechFini on +91 63855 53706"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>+91 63855 53706</span></a>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" data-burger><i></i><i></i></button>
+  </div>
+  <div class="mega" id="mega" data-mega></div>
+</header>
+<div class="sheet" data-sheet role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-top"><a class="hdr-logo" href="../index.html"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a><button class="burger is-x" type="button" aria-label="Close menu" data-close><i></i><i></i></button></div>
+  <nav class="sheet-nav" aria-label="Mobile">
+    <a href="../index.html"><span>Home</span></a>
+    <details open><summary><span>Products</span><b>+</b></summary><div data-sheet-products></div></details>
+    <a href="../fde.html"><span>FDE</span></a><a href="../use-cases.html"><span>Use Cases</span></a><a href="../about.html"><span>About</span></a>
+  </nav>
+  <a class="btn btn-gold" href="tel:+916385553706" data-track="cta_call_menu" aria-label="Call TechFini on +91 63855 53706"><span>+91 63855 53706</span></a>
+</div>
+
+<main id="main">
+<!-- ============ HERO · a statement in, a decision out ============ -->
+<section class="fim-hero" data-theme="dark" data-fim-hero aria-labelledby="fim-h1">
+  <canvas class="fim-gl" data-fim-gl aria-hidden="true"></canvas>
+  <div class="fim-vig" aria-hidden="true"></div>
+  <div class="fim-frame" aria-hidden="true"><i class="fim-x fim-x-tl"></i><i class="fim-x fim-x-tr"></i><i class="fim-x fim-x-bl"></i><i class="fim-x fim-x-br"></i></div>
+  <div class="fim-hud mono" aria-hidden="true" data-fim-hi>
+    <span class="fim-hud-k"><i class="fim-live fim-loop"></i><b data-fim-hud-a>Statement in</b></span>
+    <span data-fim-hud-b>Statement_6m.pdf · 6 months</span>
+  </div>
+
+  <div class="wrap fim-hero-in">
+    <div class="fim-hero-tx">
+      <p class="pp-crumb mono" data-fim-hi><a href="../index.html#products">Products</a><i>/</i><span>Intelligence &amp; Lending</span></p>
+      <h1 class="fim-h1" id="fim-h1">
+        <span class="fim-h1-name" data-fim-hi><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4M10.5 16V7M15 16v-6M19.5 16V4"/></svg>Financial Intelligence Model</span>
+        <span class="fim-h1-big">
+          <span class="ln"><span class="ln-in" data-fim-hl>A statement in.</span></span>
+          <span class="ln"><span class="ln-in" data-fim-hl><em class="serif gold-text">A decision out.</em></span></span>
+        </span>
+      </h1>
+      <p class="fim-lede" data-fim-hi><b>AI research for better lending decisions:</b> turn a borrower’s statement and bureau into a 300–900 score, a clear verdict and the loan you can safely give.</p>
+      <ul class="fim-aud mono" aria-label="Built for" data-fim-hi><li>Banks</li><li>NBFCs</li><li>Fintechs</li></ul>
+      <div class="fim-acts" data-fim-hi>
+        <a class="btn btn-gold" href="../contact.html?topic=demo&product=fim" data-track="pp_demo_fim" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#how" data-magnetic><span>See how it works</span></a>
+      </div>
+    </div>
+
+    <div class="fim-fig" data-fim-fig>
+      <span class="fim-fig-tag mono" aria-hidden="true"><b data-fim-tag-a>In</b><span data-fim-tag-b>Bank statement</span></span>
+      <svg class="fim-fallback" viewBox="0 0 200 200" aria-hidden="true" data-fim-fallback></svg>
+      <div class="fim-readout" data-fim-ro>
+        <small class="mono">Score</small>
+        <b data-fim-score>730</b>
+        <span>Good · grade A</span>
+      </div>
+      <p class="fim-verdict serif" data-fim-verdict><span>Approve.</span></p>
+      <div class="fim-chip fim-chip-a" data-fim-ro><small class="mono">Loan you can give</small><b>₹9.78 lakh</b></div>
+      <div class="fim-chip fim-chip-b" data-fim-ro><small class="mono">Default risk</small><b>3.1% · grade A</b></div>
+      <span class="fim-ill mono" data-fim-ro>Illustrative</span>
+      <button class="fim-replay mono" type="button" data-fim-replay aria-label="Replay the statement turning into a decision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>Replay</button>
+    </div>
+  </div>
+  <div class="fim-cue mono" aria-hidden="true" data-fim-hi><span>Scroll</span><i></i></div>
+</section>
+
+<!-- ============ STATS · four numbers on glass ============ -->
+<section class="fim-stats" data-theme="dark" aria-label="At a glance">
+  <div class="wrap">
+    <ul class="fim-stats-row" data-fim-stats>
+      <li class="fim-stat" data-spot>
+        <svg class="fim-stat-vis" viewBox="0 0 120 70" aria-hidden="true"><path class="fim-sv-tr" d="M14 62a46 46 0 0 1 92 0"/><path class="fim-sv-on" d="M14 62a46 46 0 0 1 80-31"/><circle class="fim-sv-dot" cx="94" cy="31" r="3.5"/></svg>
+        <b class="fim-stat-n" data-scramble>300–900</b><span>score, with a plain verdict</span>
+      </li>
+      <li class="fim-stat" data-spot>
+        <span class="fim-stat-vis fim-grades" aria-hidden="true"><i class="on">A</i><i>B</i><i>C</i><i>D</i><i>E</i></span>
+        <b class="fim-stat-n">A–E</b><span>default-risk grade</span>
+      </li>
+      <li class="fim-stat" data-spot>
+        <span class="fim-stat-vis fim-vers" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i></span>
+        <b class="fim-stat-n" data-odo="140">140</b><span>rule variables, versioned</span>
+      </li>
+      <li class="fim-stat" data-spot>
+        <span class="fim-stat-vis fim-drop" aria-hidden="true"><i>Experian</i><i>Equifax</i></span>
+        <b class="fim-stat-n" data-odo="2">2</b><span>bureaus, one dropdown</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ THE DECISION · one card ============ -->
+<section class="fim-dec" data-theme="dark" aria-labelledby="fim-dec-h">
+  <div class="fim-prism" aria-hidden="true" data-fim-prism><i class="fim-pr-a"></i><i class="fim-pr-b"></i></div>
+  <div class="wrap">
+    <div class="fim-head">
+      <p class="mono kicker"><i></i>The decision</p>
+      <h2 class="h2" id="fim-dec-h"><span class="ln"><span class="ln-in">Approve, and how much.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">On one card.</em></span></span></h2>
+      <p class="lede" data-reveal>What your credit team sees when the file is read: the verdict with the AI’s reasons, the loan you can give, monthly or daily, and the score.</p>
+    </div>
+
+    <article class="fim-card fim-glass" data-fim-card aria-label="Decision card (illustrative)">
+      <div class="fim-card-main">
+        <div class="fim-card-top"><p class="mono fim-eb">Decision</p><span class="mono fim-tag-ill">Illustrative</span></div>
+        <p class="fim-card-v serif">Approve.</p>
+        <p class="sr">The baseline score of 708 is backed by the cash flow, so I have raised it by 22 points: 1) About ₹1.03 lakh comes in every month from 1,140 customer payments, and no EMI or cheque has bounced in six months. 2) The bureau score is 742, and the two-wheeler EMI of ₹3,800 is paid on time from this account. 3) An average balance of ₹1.9 lakh covers the new EMI on every day of the last six months. January dipped after owner withdrawals, but the balance recovered within three weeks.</p>
+        <div class="fim-type" aria-hidden="true" data-fim-type>
+          <p>The baseline score of <b>708</b> is backed by the cash flow, so I have raised it by <b>22 points</b>:<i data-ev="0"></i></p>
+          <p><span class="fim-num">1</span>About <b>₹1.03 lakh</b> comes in every month from <b>1,140</b> customer payments, and no EMI or cheque has bounced in six months.<i data-ev="1"></i></p>
+          <p><span class="fim-num">2</span>The bureau score is <b>742</b>, and the two-wheeler EMI of <b>₹3,800</b> is paid on time from this account.<i data-ev="2"></i></p>
+          <p><span class="fim-num">3</span>An average balance of <b>₹1.9 lakh</b> covers the new EMI on every day of the last six months. January dipped after owner withdrawals, but the balance recovered within <b>three weeks</b>.<i data-ev="3"></i></p>
+        </div>
+        <div class="fim-card-chips">
+          <span class="fim-badge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg>Approve</span>
+          <span class="fim-confirm"><i></i>2 entries to confirm<span aria-hidden="true">→</span></span>
+          <span class="fim-aichip"><i class="fim-pulse"></i>AI is confident in this decision</span>
+          <span class="fim-aichip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>AI review + your credit rules</span>
+        </div>
+      </div>
+
+      <aside class="fim-card-side" aria-label="How the score moved">
+        <p class="mono fim-eb">Score</p>
+        <div class="fim-build" data-fim-build>
+          <div class="fim-build-scale" aria-hidden="true"><i class="fim-bs-base"></i><i class="fim-bs-up"></i></div>
+          <dl>
+            <div><dt class="mono">Baseline</dt><dd>708</dd></div>
+            <div class="fim-build-up"><dt class="mono">Cash flow</dt><dd>+22</dd></div>
+            <div class="fim-build-fin"><dt class="mono">Final</dt><dd data-fim-final>730</dd></div>
+          </dl>
+        </div>
+        <ul class="fim-ev" aria-hidden="true">
+          <li data-ev-k="1"><b>₹1.03L</b><span>a month · 1,140 payments</span></li>
+          <li data-ev-k="2"><b>742</b><span>bureau · EMI on time</span></li>
+          <li data-ev-k="3"><b>₹1.9L</b><span>average balance</span></li>
+        </ul>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ============ LOAN YOU CAN GIVE · monthly and daily ============ -->
+<section class="fim-loan" data-theme="dark" aria-labelledby="fim-loan-h">
+  <div class="wrap">
+    <div class="fim-head fim-head-row">
+      <div>
+        <p class="mono kicker"><i></i>Loan you can give</p>
+        <h2 class="h2" id="fim-loan-h"><span class="ln"><span class="ln-in">Can give:</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">monthly and daily.</em></span></span></h2>
+      </div>
+      <span class="mono fim-tag-ill" data-reveal>Illustrative</span>
+    </div>
+
+    <div class="fim-loan-grid">
+      <div class="fim-emi fim-glass" data-fim-emi>
+        <p class="mono fim-eb">Monthly (EMI) · up to</p>
+        <p class="fim-amt" data-fim-amt><span class="sr" data-fim-amt-sr aria-live="polite">Up to ₹9.78 lakh</span><span class="fim-amt-v" aria-hidden="true"><span class="fim-amt-r">₹</span><span class="fim-amt-in" data-fim-amt-in></span><span class="fim-amt-u">lakh</span></span></p>
+        <p class="fim-emi-line"><span>EMI up to <b>₹35,342</b> a month</span><span><b data-fim-mo>36</b> months · 18% a year</span></p>
+        <div class="fim-ten" role="group" aria-label="Tenure: pick one to see the loan you can give" data-fim-ten>
+          <button type="button" aria-pressed="false" data-m="12" data-a="3.85" style="--h:.277"><i class="fim-ten-bar" aria-hidden="true"></i><small>3.85L</small><b>12<span> months</span></b></button>
+          <button type="button" aria-pressed="false" data-m="24" data-a="7.08" style="--h:.509"><i class="fim-ten-bar" aria-hidden="true"></i><small>7.08L</small><b>24<span> months</span></b></button>
+          <button type="button" aria-pressed="true" data-m="36" data-a="9.78" style="--h:.703"><i class="fim-ten-bar" aria-hidden="true"></i><small>9.78L</small><b>36<span> months</span></b></button>
+          <button type="button" aria-pressed="false" data-m="48" data-a="12.03" style="--h:.864"><i class="fim-ten-bar" aria-hidden="true"></i><small>12.03L</small><b>48<span> months</span></b></button>
+          <button type="button" aria-pressed="false" data-m="60" data-a="13.92" style="--h:1"><i class="fim-ten-bar" aria-hidden="true"></i><small>13.92L</small><b>60<span> months</span></b></button>
+        </div>
+        <p class="mono fim-ten-cap" aria-hidden="true">Months · loan in ₹</p>
+      </div>
+
+      <div class="fim-edi fim-glass" data-fim-edi>
+        <p class="mono fim-eb">Daily (EDI) · up to</p>
+        <p class="fim-amt fim-amt-s"><span class="sr">Up to ₹2.4 lakh</span><span class="fim-amt-v" aria-hidden="true"><span class="fim-amt-r">₹</span>2.4<span class="fim-amt-u">lakh</span></span></p>
+        <p class="fim-edi-line"><b>₹1,520</b> a day · <b>180</b> days · 24% a year</p>
+        <div class="fim-days" aria-hidden="true" data-fim-days></div>
+        <p class="fim-cover"><b>92%</b><span>Balance covers it on 92% of days</span></p>
+      </div>
+
+      <div class="fim-basis fim-glass">
+        <dl>
+          <div><dt class="mono">Income</dt><dd>₹1,02,800</dd><span>/ month</span></div>
+          <div><dt class="mono">Existing EMIs</dt><dd>₹3,800</dd><span>/ month</span></div>
+        </dl>
+        <button class="fim-how" type="button" aria-expanded="false" aria-controls="fim-howt" data-fim-how><span>See how we worked it out</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="fim-howt" id="fim-howt" data-fim-howt>Can support a new EMI of about <b>₹35,342/mo</b> — limited by income (FOIR limit).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCORE BANDS · 300 to 900 ============ -->
+<section class="fim-bands" data-theme="dark" aria-labelledby="fim-bands-h" data-fim-bands>
+  <div class="wrap fim-bands-in">
+    <div class="fim-bands-tx">
+      <p class="mono kicker"><i></i>About this score</p>
+      <h2 class="h2" id="fim-bands-h"><span class="ln"><span class="ln-in">300 to 900.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">730 is Good.</em></span></span></h2>
+      <ul class="fim-bandlist" data-fim-bandlist aria-label="Score bands">
+        <li data-lo="300"><i></i><span>High risk</span><small class="mono">300–499</small></li>
+        <li data-lo="500"><i></i><span>Poor</span><small class="mono">500–599</small></li>
+        <li data-lo="600"><i></i><span>Fair</span><small class="mono">600–699</small></li>
+        <li data-lo="700" class="is-cur" aria-current="true"><i></i><span>Good</span><small class="mono">700–799</small></li>
+        <li data-lo="800"><i></i><span>Excellent</span><small class="mono">800–900</small></li>
+      </ul>
+    </div>
+    <div class="fim-gauge" aria-hidden="true" data-fim-gauge>
+      <svg viewBox="0 0 440 330" data-fim-gauge-svg></svg>
+      <div class="fim-gauge-c"><b data-fim-gauge-n>300</b><span class="mono" data-fim-gauge-l>High risk</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS · one borrower's file, read live ============ -->
+<section class="fim-how-sec" id="how" data-theme="dark" aria-labelledby="fim-how-h">
+  <div class="wrap fim-head fim-how-head">
+    <p class="mono kicker"><i></i>How it works</p>
+    <h2 class="h2" id="fim-how-h"><span class="ln"><span class="ln-in">One borrower’s file,</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">read live.</em></span></span></h2>
+    <p class="lede" data-reveal>Scroll through how one statement becomes a decision, an offer and a loan you can watch. Illustrative data throughout.</p>
+  </div>
+
+  <div class="fim-story" data-fim-story>
+    <div class="wrap fim-story-in">
+      <header class="fim-file">
+        <span class="fim-file-who"><b>Mohan K</b><small>Sri Murugan Stores · Chennai · 6-month statement</small></span>
+        <span class="fim-file-live mono"><i class="fim-live fim-loop"></i>Reading the file</span>
+      </header>
+      <nav class="fim-idx" aria-label="Chapters" data-fim-idx>
+        <ol>
+          <li><button type="button" data-go="0"><i>01</i><span>Statement</span></button></li>
+          <li><button type="button" data-go="1"><i>02</i><span>Verdict</span></button></li>
+          <li><button type="button" data-go="2"><i>03</i><span>Products</span></button></li>
+          <li><button type="button" data-go="3"><i>04</i><span>Insights</span></button></li>
+          <li><button type="button" data-go="4"><i>05</i><span>Business</span></button></li>
+          <li><button type="button" data-go="5"><i>06</i><span>Bureau</span></button></li>
+          <li><button type="button" data-go="6"><i>07</i><span>Policy</span></button></li>
+          <li><button type="button" data-go="7"><i>08</i><span>After</span></button></li>
+        </ol>
+        <span class="fim-idx-bar" aria-hidden="true"><i data-fim-idx-bar></i></span>
+      </nav>
+
+      <div class="fim-chs">
+        <!-- 01 -->
+        <article class="fim-ch" data-ch="0" aria-labelledby="fim-ch1">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>01</b>Statement in</p>
+            <h3 id="fim-ch1">A PDF or a consent. <em class="serif gold-text">Analysis starts either way.</em></h3>
+            <p>Upload the bank PDF, even a password-locked one. Or skip the PDF: the borrower approves on their phone through the Account Aggregator, the bank sends the statement and analysis starts on its own.</p>
+            <ul class="fim-pts"><li>Password-locked PDFs opened</li><li>Balances rebuilt when the bank leaves them out</li><li>Account Aggregator consent through Finvu or Finpass</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v1">
+              <div class="fim-v1-src">
+                <div class="fim-node fim-glass">
+                  <span class="fim-ico fim-ico-pdf" aria-hidden="true"><svg viewBox="0 0 40 48"><path class="fim-pdf" d="M6 3h20l10 10v32H6z"/><path class="fim-pdf" d="M26 3v10h10"/><g class="fim-lock"><path class="fim-shackle" d="M15 25v-4a5 5 0 0 1 10 0v4"/><rect x="12.5" y="25" width="15" height="11" rx="2.5"/></g></svg></span>
+                  <small class="mono">Bank PDF</small><b>Statement_6m.pdf</b><em>Password-locked · opened</em>
+                </div>
+                <div class="fim-node fim-glass">
+                  <span class="fim-ico" aria-hidden="true"><svg viewBox="0 0 40 48"><rect class="fim-pdf" x="9" y="3" width="22" height="42" rx="5"/><path class="fim-pdf" d="M17 39h6"/><path class="fim-ok-p" d="M14.5 21.5l4 4 7-8"/></svg></span>
+                  <small class="mono">Account Aggregator</small><b>Approved on phone</b><em>Finvu · 6 months sent by the bank</em>
+                </div>
+              </div>
+              <svg aria-hidden="true" class="fim-v1-w" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0V14Q25 20 31 20H44Q50 20 50 26V40" vector-effect="non-scaling-stroke"/><path d="M75 0V14Q75 20 69 20H56Q50 20 50 26V40" vector-effect="non-scaling-stroke"/><path class="fim-flow fim-loop" pathLength="100" d="M25 0V14Q25 20 31 20H44Q50 20 50 26V40" vector-effect="non-scaling-stroke"/><path class="fim-flow fim-loop" pathLength="100" d="M75 0V14Q75 20 69 20H56Q50 20 50 26V40" vector-effect="non-scaling-stroke"/></svg>
+              <div class="fim-node fim-glass fim-v1-core">
+                <div class="fim-rows fim-loop" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <small class="mono">Analysis started</small><b class="fim-v1-n" data-fim-count="1983">1,983</b><em>rows read · 14 balances rebuilt</em>
+              </div>
+              <svg aria-hidden="true" class="fim-v1-w fim-v1-w2" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M50 0V24" vector-effect="non-scaling-stroke"/><path class="fim-flow fim-loop" pathLength="100" d="M50 0V24" vector-effect="non-scaling-stroke"/></svg>
+              <div class="fim-v1-out"><i class="fim-okc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg></i>Decision, score and loan offer</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 -->
+        <article class="fim-ch" data-ch="1" aria-labelledby="fim-ch2">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>02</b>The verdict</p>
+            <h3 id="fim-ch2">A number you can <em class="serif gold-text">stand behind.</em></h3>
+            <p>A 300–900 score with confidence, a plain verdict with its reason, the chance of default graded A to E, and the loan you can give at every tenure.</p>
+            <ul class="fim-pts"><li>Score, verdict and the reason, in one view</li><li>Default risk graded A to E</li><li>The loan and EMI at every tenure, 12 to 60 months</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v2 fim-glass">
+              <div class="fim-v2-ring" aria-hidden="true">
+                <svg viewBox="0 0 120 120"><circle class="fim-r-tr" cx="60" cy="60" r="50"/><circle class="fim-r-on" cx="60" cy="60" r="50" pathLength="100"/></svg>
+                <span><b>730</b><small class="mono">Good · grade A</small></span>
+              </div>
+              <div class="fim-v2-r">
+                <p class="fim-v2-v serif">Approve.</p>
+                <p class="mono fim-v2-k">Default risk</p>
+                <div class="fim-v2-g"><i class="on">A</i><i>B</i><i>C</i><i>D</i><i>E</i><em>3.1%</em></div>
+                <p class="mono fim-v2-k">Loan at every tenure</p>
+                <div class="fim-v2-t"><i style="--h:.277"><b>12</b></i><i style="--h:.509"><b>24</b></i><i class="on" style="--h:.703"><b>36</b></i><i style="--h:.864"><b>48</b></i><i style="--h:1"><b>60</b></i></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 -->
+        <article class="fim-ch" data-ch="2" aria-labelledby="fim-ch3">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>03</b>What you can lend</p>
+            <h3 id="fim-ch3">One borrower. <em class="serif gold-text">Every product you offer.</em></h3>
+            <p>Monthly EMI, daily EDI, a credit card, gold loan and LAP: the same borrower checked against every product, each with its own amount and reason.</p>
+            <ul class="fim-pts"><li>The loan you can give, with EMI and tenure</li><li>Each product with its own reason and conditions</li><li>Secured loans sized on the collateral</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v3">
+              <svg aria-hidden="true" class="fim-v3-w" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50L22 20" vector-effect="non-scaling-stroke"/><path d="M50 50L78 20" vector-effect="non-scaling-stroke"/><path d="M50 50L22 80" vector-effect="non-scaling-stroke"/><path d="M50 50L78 80" vector-effect="non-scaling-stroke"/></svg>
+              <div class="fim-v3-hub"><small class="mono">One borrower</small><b>730</b><em>Approve</em></div>
+              <div class="fim-offer fim-glass" style="--ox:1;--oy:1"><small class="mono">Monthly EMI</small><b>₹9.78 lakh</b><em>36 months · EMI ₹35,342</em><span class="fim-st ok">Can lend</span></div>
+              <div class="fim-offer fim-glass" style="--ox:-1;--oy:1"><small class="mono">Daily EDI</small><b>₹2.40 lakh</b><em>180 days · ₹1,520 a day</em><span class="fim-st ok">Can lend</span></div>
+              <div class="fim-offer fim-glass" style="--ox:1;--oy:-1"><small class="mono">Credit card</small><b>₹1.20 lakh</b><em>limit from the monthly surplus</em><span class="fim-st ok">Can lend</span></div>
+              <div class="fim-offer fim-glass" style="--ox:-1;--oy:-1"><small class="mono">Gold loan / LAP</small><b>Needs valuation</b><em>sized on the collateral’s value</em><span class="fim-st gold">With conditions</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04 -->
+        <article class="fim-ch" data-ch="3" aria-labelledby="fim-ch4">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>04</b>Insights</p>
+            <h3 id="fim-ch4">Plain readings. <em class="serif gold-text">No AI guessing.</em></h3>
+            <p>Balance habits, salary behaviour, the festival effect and who they pay, read straight from the statement with fixed rules. The month map shows exactly when stress started.</p>
+            <ul class="fim-pts"><li>Salary day, and how fast it is spent</li><li>The festival-season effect on balances</li><li>Who they pay most, by name</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v4 fim-glass">
+              <table class="fim-map">
+                <caption class="mono">Month map · illustrative</caption>
+                <thead><tr><th scope="col"><span class="sr">Reading</span></th><th scope="col">Aug</th><th scope="col">Sep</th><th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dec</th><th scope="col" class="fim-jan">Jan</th></tr></thead>
+                <tbody>
+                  <tr class="h"><th scope="row">Net flow</th><td style="--l:2">+₹62k</td><td style="--l:1">+₹41k</td><td style="--l:2">+₹58k</td><td style="--l:1">+₹12k</td><td style="--l:4">+₹1.4L</td><td class="neg" style="--l:3">−₹38k</td></tr>
+                  <tr class="h"><th scope="row">Business income</th><td style="--l:2">₹4.1L</td><td style="--l:2">₹3.9L</td><td style="--l:3">₹4.6L</td><td style="--l:2">₹3.7L</td><td style="--l:4">₹6.2L</td><td style="--l:1">₹3.4L</td></tr>
+                  <tr class="h"><th scope="row">Average balance</th><td style="--l:2">₹1.9L</td><td style="--l:2">₹1.7L</td><td style="--l:3">₹2.1L</td><td style="--l:2">₹1.6L</td><td style="--l:4">₹2.8L</td><td style="--l:1">₹1.2L</td></tr>
+                  <tr class="s"><th scope="row">Owner withdrawals</th><td style="--l:1">₹20k</td><td style="--l:0">₹0</td><td style="--l:1">₹25k</td><td style="--l:2">₹40k</td><td style="--l:0">₹0</td><td style="--l:4">₹1.1L</td></tr>
+                  <tr class="s"><th scope="row">Bank charges</th><td style="--l:1">₹1.2k</td><td style="--l:0">₹600</td><td style="--l:2">₹2.4k</td><td style="--l:1">₹900</td><td style="--l:0">₹300</td><td style="--l:0">₹0</td></tr>
+                  <tr class="v"><th scope="row">Transactions</th><td style="--l:3">244</td><td style="--l:3">231</td><td style="--l:4">262</td><td style="--l:2">218</td><td style="--l:4">276</td><td style="--l:2">205</td></tr>
+                </tbody>
+              </table>
+              <span class="fim-map-flag mono" aria-hidden="true">Stress starts</span>
+              <div class="fim-map-key mono" aria-hidden="true"><span><i class="k-h"></i>Higher is better</span><span><i class="k-s"></i>Higher is worse</span><span><i class="k-v"></i>Volume</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 05 -->
+        <article class="fim-ch" data-ch="4" aria-labelledby="fim-ch5">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>05</b>Business and location</p>
+            <h3 id="fim-ch5">Their shop, <em class="serif gold-text">seen from the street.</em></h3>
+            <p>The borrower’s shop found on Google, with its reviews, nearby competitors, the local climate and festival demand, and an AI read on how well the loan fits.</p>
+            <ul class="fim-pts"><li>Rating and reviews from the Google listing</li><li>Competitors within walking distance</li><li>The AI read is marked as AI, never the verdict</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v5">
+              <div class="fim-geo fim-glass" aria-hidden="true">
+                <svg class="fim-geo-map" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                  <g class="fim-blocks"><rect x="20" y="16" width="120" height="70" rx="8"/><rect x="226" y="10" width="150" height="80" rx="8"/><rect x="18" y="146" width="110" height="96" rx="8"/><rect x="150" y="150" width="70" height="92" rx="8"/><rect x="252" y="160" width="128" height="84" rx="8"/><rect x="160" y="18" width="46" height="66" rx="8"/></g>
+                  <path class="fim-road fim-road-m" d="M-10 118C90 110 180 128 260 122S380 112 410 120"/>
+                  <path class="fim-road fim-road-m" d="M232 -10C226 70 238 150 236 270"/>
+                  <path class="fim-road" d="M140 -10V270M-10 52H410M-10 200H410M70 118V270M330 0V260"/>
+                  <circle class="fim-radius" cx="200" cy="138" r="92"/>
+                  <circle class="fim-radar fim-loop" cx="200" cy="138" r="92"/>
+                </svg>
+                <span class="fim-pin fim-pin-me" style="left:50%;top:53%"><i></i></span>
+                <span class="fim-pin" style="left:70%;top:33%"><i></i></span>
+                <span class="fim-pin" style="left:64%;top:80%"><i></i></span>
+                <span class="fim-pin" style="left:31%;top:66%"><i></i></span>
+              </div>
+              <div class="fim-geo-card fim-geo-list fim-glass"><small class="mono">Google listing</small><b>Sri Murugan Stores</b><em>★ 4.4 · 212 reviews</em></div>
+              <div class="fim-geo-card fim-geo-comp fim-glass"><b>3</b><em>competitors within 500 m</em></div>
+              <div class="fim-geo-chips"><span>Monsoon: slower June to Sept</span><span>Diwali demand +38%</span></div>
+              <div class="fim-geo-ai fim-glass"><span class="fim-st ai">AI read</span><b>Good fit for a ₹6 lakh working-capital loan</b><small>Steady footfall, few direct competitors, festival peak covers the EMI</small></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 06 -->
+        <article class="fim-ch" data-ch="5" aria-labelledby="fim-ch6">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>06</b>Credit check</p>
+            <h3 id="fim-ch6">Two bureaus. <em class="serif gold-text">One dropdown.</em></h3>
+            <p>Experian or Equifax, picked per file. A report pulled in the last 30 days is reused, so you don’t pay twice. EMIs paid from the account are matched to the bureau, and anything paid but not reported is flagged.</p>
+            <ul class="fim-pts"><li>Experian and Equifax from one dropdown</li><li>Reports reused for about 30 days</li><li>Hidden loans caught: paid, but not on the bureau</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v6">
+              <div class="fim-bur fim-glass">
+                <div class="fim-sel" data-fim-sel>
+                  <small class="mono" id="fim-bur-l">Credit bureau</small>
+                  <button type="button" class="fim-sel-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fim-bur-l fim-bur-v" data-fim-sel-btn><b id="fim-bur-v" data-fim-sel-v>Experian</b><i aria-hidden="true">⌄</i></button>
+                  <ul class="fim-sel-list" role="listbox" aria-labelledby="fim-bur-l" data-fim-sel-list>
+                    <li role="option" aria-selected="true" tabindex="-1" data-v="Experian">Experian</li>
+                    <li role="option" aria-selected="false" tabindex="-1" data-v="Equifax">Equifax</li>
+                  </ul>
+                </div>
+                <div class="fim-reuse"><span class="fim-st ok">Report from 2 Nov reused</span><small>No new pull, no new charge</small></div>
+              </div>
+              <div class="fim-rec fim-glass">
+                <span class="mono fim-rec-h">Bureau</span><span class="mono fim-rec-h">Statement</span>
+                <span class="fim-rec-l">Two-wheeler · ₹3,800</span><i class="fim-rec-w"></i><span class="fim-rec-r"><i class="fim-okc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg></i>₹3,800</span>
+                <span class="fim-rec-l">Business loan · ₹10,400</span><i class="fim-rec-w"></i><span class="fim-rec-r"><i class="fim-okc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg></i>₹10,400</span>
+                <span class="fim-rec-l fim-ghost">Nothing else</span><i class="fim-rec-w fim-miss"></i><span class="fim-rec-r fim-flag fim-loop"><i class="fim-bad">!</i>₹6,200 unnamed</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 07 -->
+        <article class="fim-ch" data-ch="6" aria-labelledby="fim-ch7">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>07</b>AI kill switch</p>
+            <h3 id="fim-ch7">One rulebook. <em class="serif gold-text">You hold the switch.</em></h3>
+            <p>140 variables, versioned: draft a rule, try it on a past file, then publish. One switch turns AI off across the platform; decisions fall back to fixed rules and go to a person. Built for RBI model-risk rules.</p>
+            <ul class="fim-pts"><li>Every rule shown against its threshold, per file</li><li>Draft, test on a past file, publish</li><li>AI off platform-wide, with a full audit trail</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v7 fim-glass" data-fim-kill>
+              <div class="fim-v7-top">
+                <span class="mono">Rulebook · 140 variables</span>
+                <span class="fim-steps mono"><i>Draft</i><i>Test on a past file</i><i class="on">Publish</i></span>
+              </div>
+              <div class="fim-rules">
+                <div class="fim-rule"><span>Share of income going to EMIs</span><code>≤ 50%</code><b>38%</b><span class="fim-st ok">Pass</span></div>
+                <div class="fim-rule"><span>Average balance vs new EMI</span><code>≥ 1.5×</code><b>2.4×</b><span class="fim-st ok">Pass</span></div>
+                <div class="fim-rule"><span>Failed payments, last 6 months</span><code>0</code><b>0</b><span class="fim-st ok">Pass</span></div>
+                <div class="fim-rule"><span>Cash share of money coming in</span><code>≤ 40%</code><b>26%</b><span class="fim-st ok">Pass</span></div>
+                <div class="fim-rule"><span>Days the balance was near zero</span><code>≤ 20%</code><b>14%</b><span class="fim-st ok">Pass</span></div>
+              </div>
+              <div class="fim-ai-layer" aria-hidden="true"><i class="fim-ai-scan fim-loop"></i></div>
+              <div class="fim-kill">
+                <button type="button" class="fim-tog" aria-pressed="true" data-fim-tog><span class="sr">AI reviewers</span><i></i></button>
+                <p class="fim-kill-t" aria-live="polite"><b data-fim-tog-t>AI reviewers on</b><small data-fim-tog-s>AI review + your credit rules</small></p>
+                <span class="fim-person" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>To a person</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 08 -->
+        <article class="fim-ch" data-ch="7" aria-labelledby="fim-ch8">
+          <div class="fim-ch-tx">
+            <p class="mono fim-ch-n"><b>08</b>After the decision</p>
+            <h3 id="fim-ch8">Watch the loan. <em class="serif gold-text">Forget on request.</em></h3>
+            <p>Repayments, days past due and alerts for loans booked in your own systems, with top-up and renewal chances flagged. On request, a borrower’s personal data is wiped under the DPDP Act while the loan record and audit trail stay.</p>
+            <ul class="fim-pts"><li>Days past due and alerts, per loan</li><li>Top-up and renewal chances flagged</li><li>Personal data erased, records kept</li></ul>
+          </div>
+          <div class="fim-ch-vis">
+            <div class="fim-v8">
+              <ul class="fim-loans fim-glass">
+                <li><span><b>Business loan</b><small>Booked in your LMS · ₹9.78 lakh · EMI 8 of 36</small></span><span class="fim-st ok">On time</span></li>
+                <li><span><b>Two-wheeler loan</b><small>Booked in your LMS · EMI ₹3,800 · alert sent</small></span><span class="fim-st amb">12 days past due</span></li>
+                <li><span><b>Working-capital loan</b><small>Booked in your LMS · 12 clean EMIs</small></span><span class="fim-st gold">Top-up chance</span></li>
+                <li><span><b>Gold loan</b><small>Booked in your LMS · Closes in March</small></span><span class="fim-st gold">Renewal chance</span></li>
+              </ul>
+              <div class="fim-erase fim-glass">
+                <p class="mono fim-eb">Borrower record · erase requested</p>
+                <dl>
+                  <div><dt>Name</dt><dd><s>Mohan K</s></dd></div>
+                  <div><dt>PAN</dt><dd><s>ABCPK1234F</s></dd></div>
+                  <div><dt>Phone</dt><dd><s>98400 12345</s></dd></div>
+                  <div><dt>Address</dt><dd><s>Anna Nagar, Chennai</s></dd></div>
+                </dl>
+                <div class="fim-keep"><span class="fim-st amb">Personal data erased</span><span class="fim-st ok">Loan record kept</span><span class="fim-st ok">Audit trail kept</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <footer class="fim-sum" data-fim-sum>
+        <div data-sum="1"><small class="mono">Score</small><b><i aria-hidden="true">—</i><em>730 · Good</em></b></div>
+        <div data-sum="2"><small class="mono">Loan you can give</small><b><i aria-hidden="true">—</i><em>₹9.78 lakh</em></b></div>
+        <div data-sum="5"><small class="mono">Bureau</small><b><i aria-hidden="true">—</i><em data-fim-sum-bur>Experian · reused</em></b></div>
+        <div data-sum="6"><small class="mono">Policy</small><b><i aria-hidden="true">—</i><em data-fim-sum-pol>5 of 5 rules pass</em></b></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============ shared outro ============ -->
+<div class="po" data-theme="dark">
+  <section class="po-sec" aria-labelledby="po-int-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Integration and security</p><h2 class="po-h" id="po-int-h"><span class="ln"><span class="ln-in">Fits your systems.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Meets your controls.</em></span></span></h2></div>
+    <div class="po-int-grid" data-stagger>
+      <div><i><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></i><b>APIs and SDKs</b><span>Documented endpoints and SDKs for your apps, core banking, LOS/LMS and merchant platforms.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M10.8 8.2 7.3 14.8M8.5 17h7M13.2 8.2l3.5 6.6"/></svg></i><b>Webhooks</b><span>Signed event notifications with retries, so your systems stay in step.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0M17 4l2 2 3-3"/></svg></i><b>Access and audit</b><span>Role-based access, maker-checker where it matters, and a full audit trail.</span></div>
+      <div><i><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><b>Data protection</b><span>Encryption in transit and at rest; deployment and data residency agreed during scoping.</span></div>
+    </div>
+  </div></section>
+
+  <section class="po-sec" aria-labelledby="po-with-h"><div class="wrap">
+    <p class="mono kicker"><i></i>Works with</p><h2 class="po-h" id="po-with-h"><span class="ln"><span class="ln-in">Better <em class="serif gold-text">together.</em></span></span></h2>
+    <div class="po-with" data-stagger><a href="bank-statement-analysis.html" data-cursor="Open"><span class="pw-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13l2 2 4-4"/></svg></span><span><b>Bank Statement Analysis</b><small>Statements to cash flow</small></span><span class="pw-go"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a href="upi-autopay.html" data-cursor="Open"><span class="pw-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 15a3 3 0 1 0 1-2.2M9 11.5V13h1.5"/></svg></span><span><b>UPI AutoPay</b><small>Recurring repayments</small></span><span class="pw-go"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
+  </div></section>
+
+  <section class="po-sec" aria-labelledby="po-faq-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Questions</p><h2 class="po-h" id="po-faq-h"><span class="ln"><span class="ln-in">Asked before</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">every demo.</em></span></span></h2></div>
+    <div class="po-faq"><details open><summary>Who is Financial Intelligence Model for?<i></i></summary><div class="pf-a"><p>Banks, NBFCs and Fintechs. Support retail and MSME credit decisions.</p></div></details><details><summary>Can we switch the AI off?<i></i></summary><div class="pf-a"><p>Yes. A kill switch runs rules only and sends every case to a person, with a full audit trail.</p></div></details><details><summary>How does it connect to our systems?<i></i></summary><div class="pf-a"><p>Through APIs, SDKs and webhooks. We map your systems and agree the integration plan in the first working session.</p></div></details><details><summary>How long does it take to go live?<i></i></summary><div class="pf-a"><p>It depends on scope and approvals. We agree milestones together during scoping, rather than quoting a fixed date.</p></div></details></div>
+  </div></section>
+
+  <section class="po-cta" aria-labelledby="po-cta-h">
+    <i class="po-cta-glow" aria-hidden="true"></i>
+    <h2 id="po-cta-h" data-lines><span class="ln"><span class="ln-in">See Financial Intelligence Model</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">with your own data.</em></span></span></h2>
+    <p>A 30-minute walkthrough, shaped around your team and your systems.</p>
+    <a class="btn btn-gold btn-lg" href="../contact.html?topic=demo&amp;product=fim" data-track="pp_demo_fim" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </section>
+
+  <nav class="po-next" aria-label="More products">
+    <a class="pn-prev" href="merchant-risk-report.html">← Previous<b>Merchant Risk Report</b></a>
+    <a class="pn-all" href="../index.html#products">All products<b>9</b></a>
+    <a class="pn-next" href="bank-statement-analysis.html" data-cursor="Next"><span class="mono">Next product</span><b>Bank Statement Analysis <i>→</i></b></a>
+  </nav>
+</div>
+</main>
+
+<footer class="ft" id="about" data-theme="dark">
+  <div class="wrap ft-cols">
+    <div class="ft-brand">
+      <a class="hdr-logo" href="../index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
+      <p>Technology for banks, NBFCs and fintechs: UPI experiences, merchant management, borrower intelligence and collections.</p>
+      <div class="social">
+        <a href="https://www.linkedin.com/company/techfini/" target="_blank" rel="noopener" aria-label="TechFini on LinkedIn" data-magnetic><svg viewBox="0 0 24 24"><path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-8M10.5 13a3 3 0 0 1 6 0v4.5"/></svg></a>
+        <a href="https://x.com/Techfini_" target="_blank" rel="noopener" aria-label="TechFini on X" data-magnetic><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></a>
+      </div>
+    </div>
+    <div><h4 class="mono">Payments</h4><ul><li><a href="upi-acquiring.html">UPI Acquiring</a></li><li><a href="upi-tpap.html">UPI TPAP</a></li><li><a href="upi-autopay.html">UPI AutoPay</a></li></ul><h4 class="mono">Merchants</h4><ul><li><a href="unified-merchant-management.html">Unified Merchant Management</a></li><li><a href="merchant-risk-report.html">Merchant Risk Report</a></li></ul></div>
+    <div><h4 class="mono">Intelligence &amp; Lending</h4><ul><li><a href="financial-intelligence-model.html">Financial Intelligence Model</a></li><li><a href="bank-statement-analysis.html">Bank Statement Analysis</a></li><li><a href="personal-finance-management.html">Personal Finance Management (PFM)</a></li><li><a href="collection-agent.html">Collection Agent</a></li></ul></div>
+    <div><h4 class="mono">Explore</h4><ul><li><a href="../fde.html">FDE</a></li><li><a href="../index.html#upi">UPI tools</a></li><li><a href="../resources.html">Resources</a></li><li><a href="../resources.html#newsroom">Newsroom</a></li><li><a href="../index.html#partners">Referral Partners</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    <div class="ft-contact"><h4 class="mono">Contact</h4><ul><li><a href="mailto:info@techfini.com">info@techfini.com</a></li><li><a href="tel:+916385553706">+91 63855 53706</a></li></ul>
+      <address>B16 &amp; B17, 2nd floor, SKCL Excellence, SIDCO Industrial Estate, Guindy, Chennai 600032</address>
+      <address>F5-13, 5th floor, Pinnacle Business Park, Andheri East, Mumbai 400093</address>
+    </div>
+  </div>
+  <div class="wrap ft-bottom"><span>© 2026 IppoPay Technologies Private Limited. TechFini is a brand of IppoPay Technologies.</span><nav aria-label="Legal"><a href="../index.html#privacy">Privacy Policy</a><a href="../index.html#terms">Terms of Use</a><a href="../index.html#cookies">Cookie settings</a></nav></div>
+  <div class="ft-word" data-ft-word aria-hidden="true"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></div>
+</footer>
+
+<script src="../js/vendor/gsap.min.js"></script>
+<script src="../js/vendor/ScrollTrigger.min.js"></script>
+<script src="../js/vendor/lenis.min.js"></script>
+<script src="../js/site.js"></script>
+<script src="../js/p-financial-intelligence-model.js"></script>
+</body>
+</html>
