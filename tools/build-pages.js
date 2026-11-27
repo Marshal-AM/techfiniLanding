@@ -3,7 +3,7 @@
    shared chrome: head, entry curtain, header, mobile sheet, a closing call to action and the footer.
    Each page brings its own css/pg-<slug>.css and js/pg-<slug>.js.
    Usage: node tools/build-pages.js [slug ...]   (no args: build all)
-   Optional first line of a source: <!-- tf {"theme": "dark", "outro": "dark", "desc": "..."} --> */
+   Optional first line of a source: <!-- tf {"theme": "dark", "outro": "dark", "close": true, "desc": "..."} -->  (close: false drops the closing CTA band) */
 const fs = require("fs");
 const path = require("path");
 const ROOTDIR = path.join(__dirname, "..");
@@ -11,6 +11,9 @@ const ROOTDIR = path.join(__dirname, "..");
 const PAGES = {
   fde: { title: "Forward Deployed Engineer", nav: "FDE", kicker: "FDE · Forward Deployed Engineer", cta: ["Your business challenge.", "Our engineering expertise."], ctaBtn: ["Discuss an FDE Engagement", "contact.html?topic=fde#write", "fde_cta_footer"] },
   "use-cases": { title: "Use Cases", nav: "Use Cases", kicker: "Use Cases", cta: ["Have a use case", "of your own?"], ctaBtn: ["Discuss your use case", "contact.html?topic=use-case#write", "uc_cta_footer"] },
+  contact: { title: "Contact", nav: "", kicker: "Contact", cta: ["", ""], ctaBtn: ["", "", ""] },
+  resources: { title: "Resources", nav: "", kicker: "Blog · Case studies · Newsroom", cta: ["Building something", "in payments?"], ctaBtn: ["Talk to our team", "contact.html", "res_cta_footer"] },
+  "blog-post": { file: "blog/techfini-building-the-future-of-digital-payments.html", title: "TechFini: Building the Future of Digital Payments", nav: "", kicker: "Blog · UPI switch", cta: ["Building something", "in payments?"], ctaBtn: ["Talk to our team", "contact.html", "blog_cta_footer"] },
   about: { title: "About", nav: "About", kicker: "About us", cta: ["Let’s build payments", "that people love to use."], ctaBtn: ["Write to us", "contact.html#write", "about_cta_footer"] },
 };
 const PRODUCTS = [["pay", "Payments", [["upi-acquiring", "UPI Acquiring"], ["upi-tpap", "UPI TPAP"], ["upi-autopay", "UPI AutoPay"]]], ["mer", "Merchants", [["unified-merchant-management", "Unified Merchant Management"], ["merchant-risk-report", "Merchant Risk Report"]]], ["int", "Intelligence &amp; Lending", [["financial-intelligence-model", "Financial Intelligence Model"], ["bank-statement-analysis", "Bank Statement Analysis"], ["personal-finance-management", "Personal Finance Management (PFM)"], ["collection-agent", "Collection Agent"]]]];
@@ -22,7 +25,7 @@ const grads = index.match(/<svg width="0" height="0" style="position:absolute" a
 function page(slug, src) {
   const pg = PAGES[slug];
   const m = src.match(/^\s*<!--\s*tf\s*(\{[\s\S]*?\})\s*-->/);
-  const opt = Object.assign({ theme: "dark", outro: "dark", desc: `TechFini · ${pg.title}` }, m ? JSON.parse(m[1]) : {});
+  const opt = Object.assign({ theme: "dark", outro: "dark", close: true, desc: `TechFini · ${pg.title}` }, m ? JSON.parse(m[1]) : {});
   const bodyHTML = m ? src.slice(m[0].length) : src;
   const cur = (n) => (n === pg.nav ? ' aria-current="page"' : "");
   const links = (list) => list.map(([s, n]) => `<li><a href="products/${s}.html">${n}</a></li>`).join("");
@@ -78,12 +81,12 @@ ${grads}
 <main id="main">
 ${bodyHTML.trim()}
 
-<!-- ============ shared closing call to action ============ -->
+${opt.close ? `<!-- ============ shared closing call to action ============ -->
 <section class="po-cta pg-close" data-theme="${opt.outro}" aria-labelledby="pg-close-h">
   <i class="po-cta-glow" aria-hidden="true"></i>
   <h2 id="pg-close-h" data-lines><span class="ln"><span class="ln-in">${pg.cta[0]}</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">${pg.cta[1]}</em></span></span></h2>
   <a class="btn btn-gold btn-lg" href="${pg.ctaBtn[1]}" data-track="${pg.ctaBtn[2]}" data-magnetic><span>${pg.ctaBtn[0]}</span>${arrow}</a>
-</section>
+</section>` : ""}
 </main>
 
 <footer class="ft" id="about-ft" data-theme="dark">
@@ -122,6 +125,11 @@ const want = process.argv.slice(2);
 for (const slug of Object.keys(PAGES).filter((s) => !want.length || want.includes(s))) {
   const srcPath = path.join(ROOTDIR, "src", "pages", `${slug}.html`);
   if (!fs.existsSync(srcPath)) { console.log("skip (no source)", slug); continue; }
-  fs.writeFileSync(path.join(ROOTDIR, `${slug}.html`), page(slug, fs.readFileSync(srcPath, "utf8")));
-  console.log("built " + slug + ".html");
+  const out = PAGES[slug].file || `${slug}.html`, depth = out.split("/").length - 1, pre = "../".repeat(depth);
+  let html = page(slug, fs.readFileSync(srcPath, "utf8"));
+  // pages in a subfolder: point every relative link and asset back at the site root
+  if (depth) html = html.replace(/\b(href|src)="(?!https?:|mailto:|tel:|#|data:|\/)([^"]*)"/g, (m, a, v) => `${a}="${pre}${v}"`).replace(`data-root=""`, `data-root="${pre}"`);
+  fs.mkdirSync(path.dirname(path.join(ROOTDIR, out)), { recursive: true });
+  fs.writeFileSync(path.join(ROOTDIR, out), html);
+  console.log("built " + out);
 }
