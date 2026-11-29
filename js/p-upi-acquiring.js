@@ -754,7 +754,7 @@ void main() {
   function settle() {
     const pin = $("[data-acq-set]"); if (!pin) return;
     const tape = $("[data-acq-tape]", pin), views = $$("[data-acq-v]", pin), chs = $$("[data-acq-set-ch] > article", pin);
-    const btns = $$("[data-acq-set-prog] button", pin), fills = $$("[data-acq-set-prog] s", pin);
+    const btns = $$("[data-acq-set-prog] button", pin), fills = $$("[data-acq-set-prog] circle.f", pin), RING = 2 * Math.PI * 18;
     const rows = $$("[data-acq-rows-t] tr", pin), printer = $(".acq-printer", pin);
     // every beat of the walk: [chapter, point within the chapter, element]
     const BEATS = [];
@@ -786,7 +786,7 @@ void main() {
         chs.forEach((a, i) => { a.classList.toggle("on", i === c); a.classList.toggle("past", i < c); });
         btns.forEach((b, i) => (i === c ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
       }
-      for (let i = 0; i < 3; i++) fills[i].style.transform = `scaleX(${clamp(x - i, 0, 1).toFixed(4)})`;
+      for (let i = 0; i < 3; i++) { const v = clamp(x - i, 0, 1); fills[i].style.strokeDashoffset = (RING * (1 - v)).toFixed(2); btns[i].classList.toggle("is-done", v >= .999); }
       for (let i = 0; i < BEATS.length; i++) {
         const b = BEATS[i], v = b[0] < c || (b[0] === c && f >= b[1]);
         if (v === on[i]) continue;

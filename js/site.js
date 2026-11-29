@@ -168,7 +168,6 @@
   if (lenis) lenis.on("scroll", (l) => { vel = l.velocity; if (Math.abs(l.velocity) > .5) dir = l.direction >= 0 ? 1 : -1; });
   const marquee = (mq) => {
     if (mq._mq) return; mq._mq = 1;
-    // data-mq-skew is accepted but no longer leans the type: the client's no-tilt rule keeps only the speed response
     const track = $("[data-mq-track]", mq), set = $(".mq-set", track), speed = parseFloat(mq.dataset.mqSpeed || "1"), fixed = mq.hasAttribute("data-mq-fixed");
     let w = 0, x = 0, on = false, boost = 0;
     const build = () => {
@@ -221,7 +220,7 @@
         .to(k, { opacity: 1, y: 0, duration: .5, ease: "power2.out" })
         .to(chars, { yPercent: 0, duration: .9, stagger: .02, ease: "expo.out" }, .05)
         .to(chars, { yPercent: -125, opacity: 0, duration: .5, stagger: .008, ease: "power3.in" }, "+=.25")
-        .to(k, { y: -12, opacity: 0, duration: .5, stagger: .008, ease: "power3.in" }, "<")
+        .to(k, { y: -12, opacity: 0, duration: .5, ease: "power3.in" }, "<")
         .add(() => { finishIntro(); }, "-=.15")
         .to(intro, { clipPath: "inset(0 0 100% 0)", duration: 1, ease: "expo.inOut" }, "-=.25");
     });
@@ -239,49 +238,10 @@
     });
   });
 
-  /* ---------------- the ending: one gold thread from the opening rule, down the margin, into the footer ----------------
-     The opening rule draws in towards the crosshair, the thread fills down the margin with its head held at 60% of the
-     viewport (a bead rides it), each chapter marker lights as the head reaches it, and once the thread meets the footer
-     the footer's top edge draws out to the right. Transforms only; reduced motion shows the finished state. */
-  const ending = () => {
-    const ft = $(".ft-join"), rule = ft && $(".ft-rule", ft);
-    if (ft && !reduce) {
-      gsap.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ft, start: "top 60%", end: "top 15%", scrub: true } });
-      gsap.from([...$$(".ft-cols > *", ft), $(".ft-bottom", ft)], { opacity: 0, y: 40, duration: 1.1, stagger: .06, ease: "expo.out", scrollTrigger: { trigger: ft, start: "top 85%" } });
-    }
-    const po = $("[data-po]"); if (!po) return;
-    const thread = $(".po-thread", po), fill = $(".po-thread-fill", po), bead = $(".po-bead", po), open = $(".po-open", po), orule = $(".po-open-rule i", po);
-    const nodes = $$("[data-po-node]", po), icon = $("[data-po-draw]", po);
-    // the product's name fills the grid's width (measured once per refresh, never animated)
-    const head = $(".po-end-h", po), names = $$(".po-name", po);
-    const fit = () => {
-      if (!head || !names.length) return;
-      names.forEach((n) => (n.style.fontSize = ""));
-      if (innerWidth <= 640) return;
-      const w = Math.max(...names.map((n) => n.firstElementChild.getBoundingClientRect().width)), fs = parseFloat(getComputedStyle(names[0]).fontSize);
-      if (!w || !fs) return;
-      const to = Math.min(fs * head.clientWidth * .985 / w, innerWidth * .19, innerHeight * (names.length > 1 ? .2 : .3), 260);
-      names.forEach((n) => (n.style.fontSize = `${to.toFixed(1)}px`));
-    };
-    const place = () => { fit(); if (open) po.style.setProperty("--po-top", `${open.offsetTop + open.offsetHeight}px`); };
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    place(); ScrollTrigger.addEventListener("refreshInit", place);
-    if (reduce) { nodes.forEach((n) => n.classList.add("is-on")); return; }
-    po.classList.add("is-armed");
-    if (orule && open) gsap.fromTo(orule, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: open, start: "bottom 96%", end: "bottom 60%", scrub: true } });
-    let H = 0;
-    const sy = gsap.quickSetter(fill, "scaleY"), by = gsap.quickSetter(bead, "y", "px");
-    const upd = (s) => { sy(s.progress); by(s.progress * H); };
-    gsap.set(fill, { scaleY: 0 });
-    ScrollTrigger.create({ trigger: thread, start: "top 60%", end: "bottom 60%", onRefresh: (s) => { H = thread.offsetHeight; upd(s); }, onUpdate: upd });
-    nodes.forEach((n) => ScrollTrigger.create({ trigger: n, start: "center 60%", onEnter: () => n.classList.add("is-on"), onLeaveBack: () => n.classList.remove("is-on") }));
-    if (icon) ScrollTrigger.create({ trigger: icon, start: "top 88%", once: true, onEnter: () => icon.classList.add("is-drawn") });
-  };
-
   /* ---------------- everything that measures the page: after the page script ---------------- */
   const late = () => {
     $$("[data-magnetic]").forEach(magnetic);
-    $$("[data-spot]").forEach(spot);
+    $$("[data-spot], .po-with a").forEach(spot);
     $$("[data-mq]").forEach(marquee);
     $$("[data-odo]").forEach((el) => odometer(el));
     $$("[data-scramble]").forEach((el) => scramble(el));
@@ -292,12 +252,8 @@
     $$("[data-reveal]").forEach((el) => gsap.from(el, { opacity: 0, y: 40, duration: 1.2, ease: "expo.out", delay: (+el.dataset.reveal || 0) * .1, scrollTrigger: { trigger: el, start: "top 90%" } }));
     $$("[data-stagger]").forEach((el) => gsap.from(el.children, { opacity: 0, y: 36, duration: 1.1, stagger: .08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 86%" } }));
     const word = $("[data-ft-word] svg");
-    if (word && !reduce) gsap.fromTo(word, { yPercent: 135 }, { yPercent: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: "[data-ft-word]", start: "top 94%" } });
-    ending();
-    // the footer slab carries its own ink, so the page only turns dark once the slab reaches the header,
-    // and the section before it hands over at that same line (no gap, no early flip of the spread above)
-    const themed = $$("[data-theme]"), fi = themed.findIndex((s) => s.matches(".ft-join")), hand = "80px";
-    const themeSTs = themed.map((s, i) => ScrollTrigger.create({ trigger: s, start: fi >= 0 && i === fi ? `top ${hand}` : "top 55%", end: fi > 0 && i === fi - 1 ? `bottom ${hand}` : "bottom 55%", onToggle: () => {
+    if (word && !reduce) gsap.fromTo(word, { yPercent: 135 }, { yPercent: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: "[data-ft-word]", start: "top bottom" } });
+    const themeSTs = $$("[data-theme]").map((s) => ScrollTrigger.create({ trigger: s, start: "top 55%", end: "bottom 55%", onToggle: () => {
       const act = themeSTs.filter((t) => t.isActive);
       if (act.length) setTheme(act[act.length - 1].trigger.dataset.theme);
     } }));

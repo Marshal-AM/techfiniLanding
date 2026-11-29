@@ -553,23 +553,62 @@
   const audPin = $("[data-aud-pin]");
   if (audPin) {
     const ORDER = CATS.flatMap((c) => c.ids), KEYS = ["b", "n", "f"], pad = (n) => String(n).padStart(2, "0");
+    const SHORT = { acq: "Acquiring", tpap: "TPAP", ap: "AutoPay", umm: "Merchants", mrr: "Risk", fim: "Intelligence", bsa: "Statements", pfm: "PFM", ca: "Collections" };
     const stack = $("[data-stack]"), flap = $("[data-flap]"), lineEl = $("[data-aud-line]"), countEl = $("[data-aud-count]"), cta = $("[data-aud-cta] span"), steps = $$("[data-aud]");
-    const chipsEl = $("[data-stk-chips]"), nkEl = $("[data-stk-nk]"), scan = $("[data-stk-scan]");
-    // nine straight slabs, one per product; for each builder the ones that fit slide out and rise to the top,
-    // and their line turns from what the product is into what that builder does with it
-    stack.insertAdjacentHTML("beforeend", ORDER.map((id, i) => '<div class="slb" data-slab="' + id + '"><span class="slb-ic">' + svg(P[id].k) + '</span><span class="slb-tx"><b>' + full(P[id]) + '</b><span class="slb-ln"><em>' + P[id].short + '</em></span></span><span class="slb-no mono">' + pad(i + 1) + "</span></div>").join(""));
-    const slabs = $$(".slb", stack), lines = slabs.map((s) => $(".slb-ln em", s));
-    const pos = slabs.map((_, i) => ({ s: i, x: 0 }));
-    let pitch = 60, spread = .16, slideX = 28;
-    const place = () => slabs.forEach((s, i) => { s.style.transform = "translate3d(" + pos[i].x.toFixed(2) + "px," + (pos[i].s * pitch * spread).toFixed(2) + "px,0)"; });
-    const measureStack = () => {
-      const mob = innerWidth < 900;
-      pitch = Math.max(30, Math.min(mob ? 40 : 66, (stack.offsetHeight + (mob ? 4 : 8)) / 9));
-      slideX = mob ? 14 : Math.min(34, stack.offsetWidth * .06);
-      stack.style.setProperty("--h", (pitch - (mob ? 4 : 8)).toFixed(1) + "px");
-      place();
+    const right = $(".aud-right", audPin), notesEl = $("[data-stn]"), lsvg = $("[data-stn-svg]");
+    stack.insertAdjacentHTML("beforeend", ORDER.map((id, i) => '<div class="slab" style="--i:' + (ORDER.length - 1 - i) + '" data-slab="' + id + '"><span class="slab-face"><i>' + svg(P[id].k) + "</i><b>" + SHORT[id] + '</b><em class="mono">' + pad(i + 1) + "</em></span></div>").join(""));
+    const slabs = $$(".slab", stack), faces = slabs.map((s) => s.firstChild);
+    // beside the stack: one note per product, the use line for this builder, tied to its slab by a gold leader
+    notesEl.innerHTML = ORDER.map((id, i) => '<li class="stn-i"><span class="stn-c"><span class="stn-k mono"><b>' + pad(i + 1) + "</b>" + full(P[id]) + '</span><span class="stn-t"></span></span></li>').join("");
+    const notes = $$(".stn-i", notesEl), noteC = notes.map((n) => n.firstChild), noteT = notes.map((n) => $(".stn-t", n));
+    const NS = "http://www.w3.org/2000/svg";
+    const leads = ORDER.map(() => { const p = document.createElementNS(NS, "path"); p.setAttribute("pathLength", "1"); p.setAttribute("class", "stn-ld"); lsvg.append(p); return p; });
+    const dots = ORDER.map(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "3"); c.setAttribute("class", "stn-dot"); lsvg.append(c); return c; });
+    const tls = [], draw = ORDER.map(() => ({ v: 0 })), ny = ORDER.map(() => NaN), lastD = [];
+    // the face's right corner sits at a fixed fraction of its box height (fixed isometric angle: rotateX 57°, rotateZ -44°)
+    const RV = (() => { const a = -44 * Math.PI / 180, cx = Math.cos(57 * Math.PI / 180), pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), (x * Math.sin(a) + y * Math.cos(a)) * cx]);
+      const ys = pts.map((p) => p[1]), r = pts.reduce((m, p) => (p[0] > m[0] ? p : m)); return (r[1] - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys)); })();
+    let fit = ORDER.map(() => true), litN = 9, H = [], gap = 10, ofs = 9, pd = [6, 9, 8], rightW = 0, rightH = 0;
+    const measureNotes = () => {
+      const mob = innerWidth < 900; gap = mob ? 6 : 12; ofs = mob ? 7 : 9; pd = mob ? [4, 5, 4] : [6, 9, 8];
+      rightW = right.offsetWidth; rightH = right.offsetHeight; lsvg.setAttribute("viewBox", "0 0 " + rightW + " " + rightH);
+      // the notes must fit their column: on a short screen the type steps down until they do, so they never spill onto the copy
+      notesEl.style.removeProperty("--stn-fs");
+      const colH = notesEl.offsetHeight, lit = ORDER.map((_, i) => i).filter((i) => fit[i]), ref = noteT[lit[0]] || noteT[0];
+      const total = () => { H = notes.map((n) => n.offsetHeight); return lit.reduce((s, i) => s + H[i], 0) + gap * (lit.length - 1); };
+      let fs = parseFloat(getComputedStyle(ref).fontSize), k = 0;
+      while (total() > colH && fs > 9.5 && k++ < 8) { fs -= .5; notesEl.style.setProperty("--stn-fs", fs + "px"); }
     };
-    measureStack(); addEventListener("resize", measureStack);
+    const layout = () => {
+      const r0 = right.getBoundingClientRect(), nL = notesEl.offsetLeft, top0 = notesEl.offsetTop, colH = notesEl.offsetHeight;
+      const A = faces.map((f) => { const b = f.getBoundingClientRect(); return [b.right - r0.left, b.top + b.height * RV - r0.top]; });
+      // notes follow their slabs, pushed apart so they never touch, and the whole column centred on the lit slabs
+      const idx = ORDER.map((_, i) => i).filter((i) => fit[i]), tgt = [];
+      let prev = -1e9, sumI = 0, sumP = 0;
+      idx.forEach((i) => { const want = A[i][1] - top0 - ofs, y = Math.max(want, prev + gap); tgt[i] = y; prev = y + H[i]; sumI += want; sumP += y; });
+      if (idx.length) {
+        let sh = (sumI - sumP) / idx.length;
+        const t0 = tgt[idx[0]] + sh, b0 = prev + sh;
+        if (t0 < 0) sh -= t0; else if (b0 > colH) sh -= Math.min(t0, b0 - colH);
+        idx.forEach((i) => (tgt[i] += sh));
+      }
+      notes.forEach((n, i) => {
+        if (tgt[i] === undefined) return;
+        ny[i] = isNaN(ny[i]) ? tgt[i] : ny[i] + (tgt[i] - ny[i]) * .16;
+        n.style.transform = "translate3d(0," + ny[i].toFixed(2) + "px,0)";
+      });
+      notes.forEach((n, i) => {
+        const v = draw[i].v;
+        // a leader lives only in the clear gap between the stack's right corners and the notes column:
+        // it stops short of the slab (never over its face or number) and is dropped when the gap is too narrow
+        const xl = nL - pd[0], yl = top0 + ny[i] + ofs, xa = A[i][0] + pd[1], ya = A[i][1], k1 = xl - pd[2], k2 = xa + pd[2];
+        if (v < .002 || k1 - k2 < 6) { if (lastD[i] !== "") { leads[i].setAttribute("d", ""); dots[i].style.opacity = 0; lastD[i] = ""; } return; }
+        const d = "M" + xl.toFixed(1) + " " + yl.toFixed(1) + "H" + k1.toFixed(1) + "L" + k2.toFixed(1) + " " + ya.toFixed(1) + "H" + xa.toFixed(1);
+        if (d !== lastD[i]) { leads[i].setAttribute("d", d); dots[i].setAttribute("cx", xa.toFixed(1)); dots[i].setAttribute("cy", ya.toFixed(1)); lastD[i] = d; }
+        leads[i].style.strokeDashoffset = (1 - v).toFixed(3);
+        dots[i].style.opacity = Math.max(0, v * 2 - 1).toFixed(3);
+      });
+    };
     // the departure board
     const tiles = [];
     const flipTo = (word, instant) => {
@@ -588,48 +627,50 @@
     const cnt = { v: 9 };
     const setStage = (k, instant) => {
       if (k === stage) return; stage = k;
-      const a = KEYS[k], d = AUD[a], fit = ORDER.map((id) => !!USE[id][a]), n = fit.filter(Boolean).length;
-      // fitting products first (in their usual order), the rest sink to the bottom
-      const order = ORDER.map((_, i) => i).sort((i, j) => (fit[j] - fit[i]) || (i - j)), slot = []; order.forEach((i, r) => (slot[i] = r));
+      const a = KEYS[k], d = AUD[a];
+      fit = ORDER.map((id) => !!USE[id][a]); litN = fit.filter(Boolean).length;
       flipTo(d.name, instant);
       steps.forEach((s, i) => s.setAttribute("aria-selected", i === k));
+      slabs.forEach((s, i) => s.classList.toggle("lit", fit[i]));
       cta.textContent = d.cta;
-      nkEl.textContent = "What " + d.name.toLowerCase().replace("nbfcs", "NBFCs") + " need";
-      chipsEl.innerHTML = d.needs.map((t) => "<li>" + t + "</li>").join("");
-      const text = (i) => (fit[i] ? USE[ORDER[i]][a] : P[ORDER[i]].short);
+      notesEl.dataset.n = litN;
       if (instant || reduce) {
-        lineEl.textContent = d.h; countEl.textContent = n;
-        slabs.forEach((s, i) => { s.classList.toggle("lit", fit[i]); lines[i].textContent = text(i); pos[i].s = slot[i]; pos[i].x = fit[i] ? slideX : 0; });
-        place(); return;
+        lineEl.textContent = d.h; countEl.textContent = litN;
+        notes.forEach((n, i) => { noteT[i].textContent = fit[i] ? USE[ORDER[i]][a] : ""; n.classList.toggle("off", !fit[i]); draw[i].v = fit[i] ? 1 : 0; gsap.set(noteC[i], { opacity: fit[i] ? 1 : 0, x: 0 }); });
+        measureNotes(); return;
       }
       gsap.timeline().to(lineEl, { opacity: 0, y: -14, duration: .25, ease: "power2.in" }).add(() => (lineEl.textContent = d.h)).fromTo(lineEl, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: "expo.out" });
-      gsap.to(cnt, { v: n, duration: .8, ease: "power2.out", onUpdate: () => (countEl.textContent = Math.round(cnt.v)) });
-      gsap.fromTo(chipsEl.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, stagger: .06, ease: "expo.out", delay: .15 });
-      gsap.fromTo(nkEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .6, ease: "expo.out" });
-      // a beam of light runs down the stack; every slab tucks in, takes its new place and line, and the fitting ones slide out
-      gsap.fromTo(scan, { y: 0, opacity: 0 }, { keyframes: [{ opacity: 1, duration: .1 }, { y: stack.offsetHeight, duration: .9, ease: "power2.inOut" }, { opacity: 0, duration: .2 }] });
-      slabs.forEach((s, i) => {
-        const r = slot[i], dl = r * .045;
-        gsap.timeline({ delay: dl })
-          .to(pos[i], { x: -6, duration: .22, ease: "power2.in", onUpdate: place })
-          .add(() => s.classList.toggle("lit", fit[i]))
-          .to(lines[i], { yPercent: -110, duration: .18, ease: "power2.in" }, 0)
-          .add(() => (lines[i].textContent = text(i)))
-          .fromTo(lines[i], { yPercent: 110 }, { yPercent: 0, duration: .6, ease: "expo.out" })
-          .to(pos[i], { s: r, duration: .9, ease: "expo.inOut", onUpdate: place }, .1)
-          .to(pos[i], { x: fit[i] ? slideX : 0, duration: .8, ease: "expo.out", onUpdate: place }, .55);
+      gsap.to(cnt, { v: litN, duration: .8, ease: "power2.out", onUpdate: () => (countEl.textContent = Math.round(cnt.v)) });
+      // the stack takes a breath: lit layers rise, the rest settle
+      gsap.fromTo(stack, { "--kick": 1 }, { "--kick": 0, duration: 1.2, ease: "expo.out" });
+      // every note retracts its leader and slides out, takes this builder's line, then slides back in as its slab rises; the leader draws to the slab
+      let r = 0;
+      notes.forEach((n, i) => {
+        const on = fit[i], dl = on ? (r++) * .06 : 0;
+        if (tls[i]) tls[i].kill();
+        tls[i] = gsap.timeline()
+          .to(draw[i], { v: 0, duration: .22, ease: "power2.in" }, 0)
+          .to(noteC[i], { opacity: 0, x: 14, duration: .22, ease: "power2.in" }, 0)
+          .add(() => { noteT[i].textContent = on ? USE[ORDER[i]][a] : ""; n.classList.toggle("off", !on); measureNotes(); }, .24)
+          .fromTo(noteC[i], { opacity: 0, x: 18 }, { opacity: on ? 1 : 0, x: 0, duration: .7, ease: "expo.out", immediateRender: false }, .3 + dl)
+          .to(draw[i], { v: on ? 1 : 0, duration: .75, ease: "power2.inOut" }, .42 + dl);
       });
     };
     setStage(0, true);
-    const ast = ScrollTrigger.create({ trigger: audPin, start: "top top", end: "+=220%", pin: true, scrub: true, anticipatePin: 1, refreshPriority: 1, onRefresh: measureStack, onUpdate: (s) => {
+    const ast = ScrollTrigger.create({ trigger: audPin, start: "top top", end: "+=220%", pin: true, scrub: true, anticipatePin: 1, refreshPriority: 1, onRefresh: measureNotes, onUpdate: (s) => {
       const p = s.progress;
+      stack.style.setProperty("--spread", (.35 + .65 * Math.min(1, p * 4)).toFixed(3));
       setStage(Math.min(2, Math.floor(p * 3)));
       steps.forEach((b, i) => b.style.setProperty("--p", Math.max(0, Math.min(1, p * 3 - i)).toFixed(3)));
     } });
-    // the stack opens from a closed deck as the section comes up, and is fully open by the time it pins
-    if (reduce) { spread = 1; place(); }
-    else ScrollTrigger.create({ trigger: audPin, start: "top 85%", end: "top 5%", onUpdate: (s) => { const sp = .16 + .84 * gsap.parseEase("power2.out")(s.progress); if (Math.abs(sp - spread) > .0005) { spread = sp; place(); } } });
     steps.forEach((b, i) => b.addEventListener("click", () => { const y = ast.start + ((i + .5) / 3) * (ast.end - ast.start); lenis ? lenis.scrollTo(y, { duration: 1.2 }) : window.scrollTo({ top: y, behavior: "smooth" }); }));
+    // the leaders track the slabs every frame while the section is on screen; the scan light pauses off screen
+    let audOn = false;
+    new IntersectionObserver(([e]) => { audOn = e.isIntersecting; audPin.classList.toggle("is-on", audOn); if (audOn) measureNotes(); }).observe(audPin);
+    gsap.ticker.add(() => { if (audOn) layout(); });
+    addEventListener("resize", () => { measureNotes(); ny.fill(NaN); });
+    measureNotes(); layout();
+    if (document.fonts) document.fonts.ready.then(measureNotes);
   }
 
   /* ------------------------------------------------------------------
@@ -643,21 +684,33 @@
     const COLORS = ["#d5b354", "#6d7cff", "#19a974", "#ff6a3d"];
     // each phase: the title, its tags, and one plain line on what the scene is showing
     const WORDS = [
-      ["Shape it.", "Layout · themes · methods · offers", "Customise the layout, themes, text, payment methods and offers. Each layer of the checkout takes your settings."],
+      ["Shape it.", "Layout · themes · methods · offers", "Customise your checkout entirely: layout, themes, text, payment methods and offers. Each layer takes your settings."],
       ["Snap it in.", "Half-page checkout", "The layers lock into one half-page checkout that opens inside your app: you get paid without anyone leaving it."],
       ["Get paid.", "1-click · auto-retry · live alerts", "1-click card checkout, CVV-less for tokenised cards. Failed payments auto-retry with your own rules, and real-time alerts tell you when a payment route goes down."],
     ];
+    // ≤900px runs the scene exactly as it was in 6588f00 (client order: its 3D angle and scroll-driven turn included);
+    // its tags and title motion are the old ones, and the phase lines are hidden there
+    const mq = matchMedia("(max-width: 900px)");
+    const WORDS_M = [["Shape it.", "Layout · themes · methods · offers"], ["Snap it in.", "Half-page checkout, inside your app"], ["Get paid.", "1-click UPI · auto-retry · live alerts"]];
     const st = { p: 0 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
     let phase = -1, col = -1, state = "", on = false;
     const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
     const setPhase = (k) => {
       if (k === phase) return; phase = k;
       steps.forEach((s, i) => s.classList.toggle("on", i <= k));
+      if (mq.matches) {
+        const [w, s] = WORDS_M[k];
+        gsap.timeline().to([wEl, subEl], { yPercent: -70, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
+          .add(() => { wEl.textContent = w; subEl.textContent = s; descEl.textContent = WORDS[k][2]; nEl.textContent = "0" + (k + 1); })
+          .fromTo([wEl, subEl], { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
+        return;
+      }
       const [w, s, ds] = WORDS[k];
       gsap.timeline().to([wEl, subEl, descEl], { yPercent: -40, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
         .add(() => { wEl.textContent = w; subEl.textContent = s; descEl.textContent = ds; nEl.textContent = "0" + (k + 1); })
         .fromTo([wEl, subEl, descEl], { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
     };
+    mq.addEventListener("change", () => { const k = phase; phase = -1; setPhase(Math.max(0, k)); });
     const setCol = (k) => { if (k === col) return; col = k; xp.style.setProperty("--acc", COLORS[k]); hex.textContent = COLORS[k]; sw.forEach((s, i) => s.classList.toggle("on", i === k)); };
     const setState = (s) => { if (s === state) return; state = s; xp.dataset.state = s; };
     const render = () => {
@@ -668,7 +721,11 @@
       rig.style.setProperty("--spread", spread.toFixed(3));
       // a straight-on exploded view: the layers only move in depth, and the off-centre vanishing point fans them up and right;
       // every face stays level (no rotation); the pointer only slides the rig a few pixels
-      rig.style.transform = "translate3d(" + m.x.toFixed(2) + "px," + m.y.toFixed(2) + "px,0)";
+      if (mq.matches) {
+        // mobile: the 6588f00 rig, angled and turning with scroll (no pointer lean)
+        const ry = -34 + 16 * clamp(p / .34) + 18 * join, rx = 16 - 4 * clamp(p / .34) - 12 * join;
+        rig.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      } else rig.style.transform = "translate3d(" + m.x.toFixed(2) + "px," + m.y.toFixed(2) + "px,0)";
       setCol(p < .34 ? Math.min(3, Math.floor(p / .085)) : 0);
       setPhase(p < .36 ? 0 : p < .66 ? 1 : 2);
       const filled = p < .64 ? 0 : Math.min(4, Math.floor((p - .64) / .035) + 1);
@@ -752,16 +809,6 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && on && !beatT) beatT = gsap.delayedCall(.3, beat); });
   }
 
-  $$("[data-more]").forEach((b) => {
-    const d = document.getElementById(b.getAttribute("aria-controls"));
-    b.addEventListener("click", () => {
-      const open = b.getAttribute("aria-expanded") !== "true";
-      b.setAttribute("aria-expanded", open);
-      gsap.to(d, { height: open ? "auto" : 0, duration: .8, ease: "expo.out", onComplete: () => ScrollTrigger.refresh() });
-      if (open) gsap.from($$("li", d), { opacity: 0, y: 14, stagger: .05, duration: .7, ease: "expo.out", delay: .1 });
-    });
-  });
-
   /* ------------------------------------------------------------------
      NPCI: an LED panel, 4 roles by 20 features, lit by a sweeping beam
      ------------------------------------------------------------------ */
@@ -839,7 +886,7 @@
     if (s.progress < .9) sparked = false;
   } });
   // the wordmark rises once into place (a scrubbed reveal ending at "bottom bottom" could never finish at the page end)
-  if (!reduce) gsap.fromTo("[data-ft-word] svg", { yPercent: 135 }, { yPercent: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: "[data-ft-word]", start: "top 94%" } });
+  if (!reduce) gsap.fromTo("[data-ft-word] svg", { yPercent: 135 }, { yPercent: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: "[data-ft-word]", start: "top bottom" } });
 
   /* ------------------------------------------------------------------
      theme triggers (last, so they measure after every pin is in place)

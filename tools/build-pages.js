@@ -81,28 +81,15 @@ ${grads}
 <main id="main">
 ${bodyHTML.trim()}
 
-${opt.close ? `<!-- ============ shared closing call to action ============
-     The same closing chapter as the product pages: a gold thread enters along the opening rule, turns down the
-     margin past the closing line, and turns again along the top edge of the footer. -->
-<div class="po po-pg" data-theme="${opt.outro}" data-po>
-  <div class="po-thread" aria-hidden="true"><i class="po-thread-fill"></i><i class="po-bead"></i></div>
-  <div class="po-open-rule" aria-hidden="true"><i></i></div>
-  <div class="wrap po-open">
-    <p class="mono po-open-id"><span>${pg.kicker}</span></p>
-    <nav class="mono po-index" aria-label="Page"><a href="#top"><b>↑</b>Back to top</a></nav>
-  </div>
-  <section class="po-end pg-close" aria-labelledby="pg-close-h"><div class="wrap">
-    <h2 class="po-end-h po-end-pg" id="pg-close-h" data-lines><span class="ln"><span class="ln-in">${pg.cta[0]}</span></span> <span class="ln po-own"><span class="ln-in"><em class="serif gold-text">${pg.cta[1]}</em></span></span></h2>
-    <div class="po-end-act">
-      <p class="mono po-k" data-po-node><a href="mailto:info@techfini.com">info@techfini.com</a><i>/</i><a href="tel:+916385553706">+91 63855 53706</a></p>
-      <a class="btn btn-gold btn-lg" href="${pg.ctaBtn[1]}" data-track="${pg.ctaBtn[2]}" data-magnetic><span>${pg.ctaBtn[0]}</span>${arrow}</a>
-    </div>
-  </div></section>
-</div>` : ""}
+${opt.close ? `<!-- ============ shared closing call to action ============ -->
+<section class="po-cta pg-close" data-theme="${opt.outro}" aria-labelledby="pg-close-h">
+  <i class="po-cta-glow" aria-hidden="true"></i>
+  <h2 id="pg-close-h" data-lines><span class="ln"><span class="ln-in">${pg.cta[0]}</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">${pg.cta[1]}</em></span></span></h2>
+  <a class="btn btn-gold btn-lg" href="${pg.ctaBtn[1]}" data-track="${pg.ctaBtn[2]}" data-magnetic><span>${pg.ctaBtn[0]}</span>${arrow}</a>
+</section>` : ""}
 </main>
 
-<footer class="ft ft-join" id="about-ft" data-theme="dark">
-  <i class="ft-rule" aria-hidden="true"></i>
+<footer class="ft" id="about-ft" data-theme="dark">
   <div class="wrap ft-cols">
     <div class="ft-brand">
       <a class="hdr-logo" href="index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
@@ -114,7 +101,7 @@ ${opt.close ? `<!-- ============ shared closing call to action ============
     </div>
     <div><h4 class="mono">Payments</h4><ul>${links(PRODUCTS[0][2])}</ul><h4 class="mono">Merchants</h4><ul>${links(PRODUCTS[1][2])}</ul></div>
     <div><h4 class="mono">Intelligence &amp; Lending</h4><ul>${links(PRODUCTS[2][2])}</ul></div>
-    <div><h4 class="mono">Explore</h4><ul><li><a href="fde.html">FDE</a></li><li><a href="index.html#upi">UPI tools</a></li><li><a href="resources.html">Resources</a></li><li><a href="resources.html#newsroom">Newsroom</a></li><li><a href="index.html#partners">Referral Partners</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><h4 class="mono">Explore</h4><ul><li><a href="fde.html">FDE</a></li><li><a href="index.html#upi">UPI Plugin SDK</a></li><li><a href="index.html#recon">Reconciliation</a></li><li><a href="resources.html">Resources</a></li><li><a href="resources.html#newsroom">Newsroom</a></li><li><a href="index.html#partners">Referral Partners</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div class="ft-contact"><h4 class="mono">Contact</h4><ul><li><a href="mailto:info@techfini.com">info@techfini.com</a></li><li><a href="tel:+916385553706">+91 63855 53706</a></li></ul>
       <address>B16 &amp; B17, 2nd floor, SKCL Excellence, SIDCO Industrial Estate, Guindy, Chennai 600032</address>
       <address>F5-13, 5th floor, Pinnacle Business Park, Andheri East, Mumbai 400093</address>

@@ -43,8 +43,6 @@ const ICON = {
   audit: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0M17 4l2 2 3-3"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
-// the same icon, ready to be drawn in stroke by stroke
-const svgDraw = (k) => `<svg viewBox="0 0 24 24">${ICON[k].replace(/<(path|rect|circle)\b/g, '<$1 pathLength="1"')}</svg>`;
 const full = (p) => (p.abbr ? `${p.name} (${p.abbr})` : p.name);
 const short = (p) => p.abbr || p.name;
 const arrow = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -64,17 +62,6 @@ function page(id, src) {
   const fitsTxt = p.fits.map((a) => AUD[a]).join(", ").replace(/, ([^,]*)$/, " and $1");
   const faq = [[`Who is ${short(p)} for?`, `${fitsTxt}. ${USE1[id]}.`], p.x, ["How does it connect to our systems?", "Through APIs, SDKs and webhooks. We map your systems and agree the integration plan in the first working session."], ["How long does it take to go live?", "It depends on scope and approvals. We agree milestones together during scoping, rather than quoting a fixed date."]];
   const prodLinks = (ids) => ids.map((k) => `<li><a href="${P[k].slug}.html">${full(P[k])}</a></li>`).join("");
-  // the climax: the product's name set as large as its longest line allows (long names break onto two balanced lines)
-  const nm = short(p), words = nm.split(" ");
-  let nameLines = [nm];
-  if (nm.length > 20) {
-    let best = null;
-    for (let k = 1; k < words.length; k++) { const l = [words.slice(0, k).join(" "), words.slice(k).join(" ")], L = Math.max(l[0].length, l[1].length); if (!best || L < best.L) best = { l, L }; }
-    nameLines = best.l;
-  }
-  const nf = Math.min(14, 92 / (Math.max(...nameLines.map((x) => x.length)) * 0.54)).toFixed(2);
-  const nfm = Math.min(18, 90 / (Math.max(...words.map((x) => x.length)) * 0.56)).toFixed(2);
-  const nn = (k) => String(ORDER.indexOf(k) + 1).padStart(2, "0");
 
   return `<!doctype html>
 <html lang="en-IN" class="no-js" data-root="${R}" data-product="${id}">
@@ -128,21 +115,11 @@ ${grads}
 <main id="main">
 ${bodyHTML.trim()}
 
-<!-- ============ shared ending ============
-     One closing chapter. A gold thread enters along the opening rule, turns down the margin through
-     01 integration, 02 works with, 03 questions and 04 the demo spread (CTA fused with the next product),
-     then turns again along the top edge of the footer. -->
-<div class="po" data-theme="${opt.outro}" data-po>
-  <div class="po-thread" aria-hidden="true"><i class="po-thread-fill"></i><i class="po-bead"></i></div>
-  <div class="po-open-rule" aria-hidden="true"><i></i></div>
-  <div class="wrap po-open">
-    <p class="mono po-open-id"><span class="po-ic">${svg(p.k)}</span><span>${esc(full(p))}</span><i>/</i><span>${esc(p.cat)}</span></p>
-    <nav class="mono po-index" aria-label="The essentials"><a href="#po-int"><b>01</b>Integration</a><a href="#po-with"><b>02</b>Works with</a><a href="#po-faq"><b>03</b>Questions</a><a href="#po-demo"><b>04</b>Demo</a></nav>
-  </div>
-
-  <section class="po-sec" id="po-int" aria-labelledby="po-int-h"><div class="wrap po-grid">
-    <div class="po-side"><p class="mono po-k" data-po-node><b>01</b>Integration and security</p><h2 class="po-h" id="po-int-h"><span class="ln"><span class="ln-in">Fits your systems.</span></span> <span class="ln"><span class="ln-in"><em class="serif gold-text">Meets your controls.</em></span></span></h2></div>
-    <div class="po-main po-int-grid" data-stagger>
+<!-- ============ shared outro ============ -->
+<div class="po" data-theme="${opt.outro}">
+  <section class="po-sec" aria-labelledby="po-int-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Integration and security</p><h2 class="po-h" id="po-int-h"><span class="ln"><span class="ln-in">Fits your systems.</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">Meets your controls.</em></span></span></h2></div>
+    <div class="po-int-grid" data-stagger>
       <div><i>${svg("api")}</i><b>APIs and SDKs</b><span>Documented endpoints and SDKs for your apps, core banking, LOS/LMS and merchant platforms.</span></div>
       <div><i>${svg("hook")}</i><b>Webhooks</b><span>Signed event notifications with retries, so your systems stay in step.</span></div>
       <div><i>${svg("audit")}</i><b>Access and audit</b><span>Role-based access, maker-checker where it matters, and a full audit trail.</span></div>
@@ -150,37 +127,32 @@ ${bodyHTML.trim()}
     </div>
   </div></section>
 
-  <section class="po-sec" id="po-with" aria-labelledby="po-with-h"><div class="wrap po-grid">
-    <div class="po-side"><p class="mono po-k" data-po-node><b>02</b>Works with</p><h2 class="po-h" id="po-with-h"><span class="ln"><span class="ln-in">Better <em class="serif gold-text">together.</em></span></span></h2></div>
-    <div class="po-main po-with" data-stagger>${p.with.map((w) => `<a href="${P[w].slug}.html" data-cursor="Open"><span class="pw-ic">${svg(P[w].k)}</span><span class="pw-t"><b>${full(P[w])}</b><small>${P[w].short}</small></span><span class="pw-go">${arrow}</span></a>`).join("")}</div>
+  <section class="po-sec" aria-labelledby="po-with-h"><div class="wrap">
+    <p class="mono kicker"><i></i>Works with</p><h2 class="po-h" id="po-with-h"><span class="ln"><span class="ln-in">Better <em class="serif gold-text">together.</em></span></span></h2>
+    <div class="po-with" data-stagger>${p.with.map((w) => `<a href="${P[w].slug}.html" data-cursor="Open"><span class="pw-ic">${svg(P[w].k)}</span><span><b>${full(P[w])}</b><small>${P[w].short}</small></span><span class="pw-go">${arrow}</span></a>`).join("")}</div>
   </div></section>
 
-  <section class="po-sec" id="po-faq" aria-labelledby="po-faq-h"><div class="wrap po-grid">
-    <div class="po-side"><p class="mono po-k" data-po-node><b>03</b>Questions</p><h2 class="po-h" id="po-faq-h"><span class="ln"><span class="ln-in">Asked before</span></span> <span class="ln"><span class="ln-in"><em class="serif gold-text">every demo.</em></span></span></h2></div>
-    <div class="po-main po-faq">${faq.map(([q, a], n) => `<details${n ? "" : " open"}><summary>${q}<i></i></summary><div class="pf-a"><p>${a}</p></div></details>`).join("")}</div>
+  <section class="po-sec" aria-labelledby="po-faq-h"><div class="wrap po-head">
+    <div><p class="mono kicker"><i></i>Questions</p><h2 class="po-h" id="po-faq-h"><span class="ln"><span class="ln-in">Asked before</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">every demo.</em></span></span></h2></div>
+    <div class="po-faq">${faq.map(([q, a], n) => `<details${n ? "" : " open"}><summary>${q}<i></i></summary><div class="pf-a"><p>${a}</p></div></details>`).join("")}</div>
   </div></section>
 
-  <section class="po-end" id="po-demo" aria-labelledby="po-cta-h"><div class="wrap">
-    <div class="po-end-top">
-      <p class="mono po-k" data-po-node><b>04</b>Demo</p>
-      <p class="mono po-end-id"><span class="po-ic po-ic-lg" data-po-draw>${svgDraw(p.k)}</span><span>${esc(p.cat)}<small>For ${fitsTxt}</small></span></p>
-    </div>
-    <h2 class="po-end-h" id="po-cta-h" data-lines style="--nf:${nf};--nfm:${nfm}"><span class="ln po-see"><span class="ln-in">See</span></span> ${nameLines.map((l) => `<span class="ln po-name"><span class="ln-in">${esc(l)}</span></span>`).join(" ")} <span class="ln po-own"><span class="ln-in"><em class="serif gold-text">with your own data.</em></span></span></h2>
-    <div class="po-end-act">
-      <p>A 30-minute walkthrough, shaped around your team and your systems.</p>
-      <a class="btn btn-gold btn-lg" href="${demo}" data-track="pp_demo_${id}" data-magnetic><span>Book a demo</span>${arrow}</a>
-    </div>
-    <nav class="po-next" aria-label="More products">
-      <a class="pn-prev" href="${P[prev].slug}.html"><span class="mono">← Previous</span><b>${full(P[prev])}</b></a>
-      <a class="pn-all" href="${R}index.html#products"><span class="mono">All products</span><b>9</b></a>
-      <a class="pn-next" href="${P[next].slug}.html" data-cursor="Next"><i class="pn-fill" aria-hidden="true"></i><span class="mono pn-lab">Next product <em>${nn(next)} / 09</em></span><b><span class="po-ic">${svg(P[next].k)}</span>${full(P[next])}</b><small class="mono">${P[next].short}</small><span class="pn-go" aria-hidden="true">${arrow}</span></a>
-    </nav>
-  </div></section>
+  <section class="po-cta" aria-labelledby="po-cta-h">
+    <i class="po-cta-glow" aria-hidden="true"></i>
+    <h2 id="po-cta-h" data-lines><span class="ln"><span class="ln-in">See ${esc(short(p))}</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">with your own data.</em></span></span></h2>
+    <p>A 30-minute walkthrough, shaped around your team and your systems.</p>
+    <a class="btn btn-gold btn-lg" href="${demo}" data-track="pp_demo_${id}" data-magnetic><span>Book a demo</span>${arrow}</a>
+  </section>
+
+  <nav class="po-next" aria-label="More products">
+    <a class="pn-prev" href="${P[prev].slug}.html">← Previous<b>${full(P[prev])}</b></a>
+    <a class="pn-all" href="${R}index.html#products">All products<b>9</b></a>
+    <a class="pn-next" href="${P[next].slug}.html" data-cursor="Next"><span class="mono">Next product</span><b>${full(P[next])} <i>→</i></b></a>
+  </nav>
 </div>
 </main>
 
-<footer class="ft ft-join" id="about" data-theme="dark">
-  <i class="ft-rule" aria-hidden="true"></i>
+<footer class="ft" id="about" data-theme="dark">
   <div class="wrap ft-cols">
     <div class="ft-brand">
       <a class="hdr-logo" href="${R}index.html" aria-label="TechFini home"><svg viewBox="0 0 126 24"><use href="#tf-logo"/></svg></a>
@@ -192,7 +164,7 @@ ${bodyHTML.trim()}
     </div>
     <div><h4 class="mono">Payments</h4><ul>${prodLinks(["acq", "tpap", "ap"])}</ul><h4 class="mono">Merchants</h4><ul>${prodLinks(["umm", "mrr"])}</ul></div>
     <div><h4 class="mono">Intelligence &amp; Lending</h4><ul>${prodLinks(["fim", "bsa", "pfm", "ca"])}</ul></div>
-    <div><h4 class="mono">Explore</h4><ul><li><a href="${R}fde.html">FDE</a></li><li><a href="${R}index.html#upi">UPI tools</a></li><li><a href="${R}resources.html">Resources</a></li><li><a href="${R}resources.html#newsroom">Newsroom</a></li><li><a href="${R}index.html#partners">Referral Partners</a></li><li><a href="${R}about.html">About</a></li><li><a href="${R}contact.html">Contact</a></li></ul></div>
+    <div><h4 class="mono">Explore</h4><ul><li><a href="${R}fde.html">FDE</a></li><li><a href="${R}index.html#upi">UPI Plugin SDK</a></li><li><a href="${R}index.html#recon">Reconciliation</a></li><li><a href="${R}resources.html">Resources</a></li><li><a href="${R}resources.html#newsroom">Newsroom</a></li><li><a href="${R}index.html#partners">Referral Partners</a></li><li><a href="${R}about.html">About</a></li><li><a href="${R}contact.html">Contact</a></li></ul></div>
     <div class="ft-contact"><h4 class="mono">Contact</h4><ul><li><a href="mailto:info@techfini.com">info@techfini.com</a></li><li><a href="tel:+916385553706">+91 63855 53706</a></li></ul>
       <address>B16 &amp; B17, 2nd floor, SKCL Excellence, SIDCO Industrial Estate, Guindy, Chennai 600032</address>
       <address>F5-13, 5th floor, Pinnacle Business Park, Andheri East, Mumbai 400093</address>
