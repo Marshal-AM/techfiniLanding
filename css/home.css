@@ -1393,3 +1393,16 @@ body.t-dark .mf-text .mw { color: rgba(243, 239, 230, .13); }
 /* SDK: one explanatory line under each phase title (desktop; hidden on phones, where the scene is unchanged) */
 .xp-desc { margin-top: 16px; max-width: 30em; min-height: 4.65em; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.55; color: rgba(246, 242, 233, .72); }
 @media (max-width: 900px) { .xp-desc { display: none; } }
+
+/* One payment, on ivory: the node labels carry no box, so nothing blocks the digits; a soft letter-shaped ivory halo keeps
+   them readable where they cross the ink numerals */
+.jr-pin.is-lit .jr-node b, .jr-pin.is-lit .jr-node em { background: transparent; text-shadow: 0 0 2px var(--ivory), 0 0 6px var(--ivory), 0 0 12px var(--ivory); }
+/* the rolling digit columns clip only top and bottom, so the tight tracking never shaves the side of a glyph (the final 0) */
+.jr-col { overflow: visible; overflow-y: clip; overflow-x: visible; }
+/* the UPI switch sits under the "1": its label drops lower, clear of the numeral */
+.jr-node[data-x="600"] b { top: 92px; }
+.jr-node[data-x="600"] em { top: 118px; }
+@media (max-width: 900px) {
+  .jr-node[data-x="600"] b { top: 58px; }
+  .jr-node[data-x="600"] em { top: 78px; }
+}
