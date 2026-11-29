@@ -1,14 +1,16 @@
 /* UPI Acquiring · "The switch, on its own ledger"
    Hero: a raw-WebGL glass switch ring inside giant type; payments stream in as light and leave as one ledger tape.
-   Underwrite: a field photo examined by a glass lens, five verdicts, a stamp. Protect: payment tokens through a scanning
-   gate, one shattered into its signals. Merchant app: the spoken announcement as kinetic type. Secure: a lattice lock
-   that re-forms its crystal while the acquiring beam runs straight through. The other sections are the control room.
+   Underwrite: a field photo examined by a glass lens, five verdicts, then the print dims under a straight verdict band.
+   Protect: payment tokens through a scanning gate, one broken into its signals. Settle: a pinned three-chapter walk along
+   the ledger. Merchant app: six pinned chapters, the words and the phone screen driven by one index. Secure: a lattice lock
+   that assembles, closes, locks ring by ring, re-crystallises from Algorithm A into B and takes a key, while the acquiring
+   beam runs straight through. Nothing tilts and nothing follows the pointer with rotation (client's no-tilt rule).
    Every loop runs only while its element is on screen. Illustrative data; banks, payer apps and aggregators are placeholders. */
 (() => {
   "use strict";
   const TF = window.TF;
   if (!TF || !TF.gsap) return;
-  const { gsap, $, $$, reduce, fine } = TF;
+  const { gsap, $, $$, reduce } = TF;
 
   const isM = () => innerWidth < 761;
   const dprCap = () => Math.min(window.devicePixelRatio || 1, isM() ? 1.5 : 1.75);
@@ -239,7 +241,7 @@ void main() {
     const gl = glCtx(cv, { antialias: true, alpha: true, premultipliedAlpha: true, depth: true, stencil: false, powerPreference: "high-performance" });
     const pRing = gl && glProg(gl, RING_VS, RING_FS), pFlow = gl && glProg(gl, FLOW_VS, FLOW_FS);
     const st = { intro: reduce ? 1 : 0, fly: 0 };
-    let T = 0, pulse = 0, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0;
+    let T = 0, pulse = 0;
     const COM = [];
     if (gl && pRing && pFlow) {
       // torus mesh as (u, v) pairs; the shader bends it into a ring
@@ -294,9 +296,9 @@ void main() {
         draw() {
           const f = clamp(st.fly / .42, 0, 1), e = f * f * (3 - 2 * f), ring = Math.min(1, st.intro * 1.4) * (1 - sstep(clamp((f - .35) / .6, 0, 1)));
           const out = 1 - sstep(clamp(f / .6, 0, 1));
-          // the glass ring: tilted, breathing, steered by the cursor; flying in it turns to face the camera
-          setRx(MA, (PITCH + pitch + Math.sin(T * .37) * .035) * (1 - e));
-          setRy(MB, (yaw + Math.sin(T * .23) * .09) * (1 - e));
+          // the glass ring: seen at an angle and breathing; flying in it turns to face the camera (no pointer steering)
+          setRx(MA, (PITCH + Math.sin(T * .37) * .035) * (1 - e));
+          setRy(MB, Math.sin(T * .23) * .09 * (1 - e));
           mul3(MR, MB, MA);
           // the gold gimbal inside it sweeps round the ring's axis
           setRz(MT, T * .55); setRx(MT2, 1.32); mul3(MA, MT, MT2); mul3(MG, MR, MA);
@@ -327,7 +329,6 @@ void main() {
     let count = 341218, tps = 392, txtT = 0, tpsT = 0;
     const frame = (time, dt) => {
       T += dt; pulse = Math.max(0, pulse - dt * 1.5);
-      yaw += (tyaw - yaw) * .05; pitch += (tpitch - pitch) * .05;
       // a payment lands in the switch: the ring pulses
       for (let i = 0; i < COM.length; i++) { const c = COM[i], t = (c.t0 + T * c.sp) % 1; if (t < c.prev) pulse = 1; c.prev = t; }
       if (G) G.draw();
@@ -337,10 +338,6 @@ void main() {
         if (tpsT > 1.6) { tpsT = 0; tps = clamp(tps + (Math.random() - .5) * 24, 380, 410); tEl.textContent = Math.round(tps); loadEl.textContent = (5 + Math.round(Math.random() * 2)) + "%"; }
       }
     };
-    if (fine) {
-      stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); tyaw = ((e.clientX - r.left) / r.width - .5) * .7; tpitch = ((e.clientY - r.top) / r.height - .5) * -.36; }, { passive: true });
-      stage.addEventListener("pointerleave", () => { tyaw = 0; tpitch = 0; });
-    }
 
     let ready = false, vis = true, rq = 0;
     const sync = () => { if (reduce || !G) return; ready && vis ? loops.add(frame) : loops.delete(frame); };
@@ -436,7 +433,6 @@ void main() {
     const shades = faces.map((f) => $(".acq-shade", f));
     const morph = qrMorph($("[data-acq-mqr]", pin));
     let fw = faces[0].offsetWidth, pos = 0, cur = -1;
-    const tilt = { x: 0, y: 0 };
     const pv0 = $("[data-acq-prism-v]", pin);
     pv0.insertAdjacentHTML("afterbegin", '<p class="acq-acc-bg" aria-hidden="true"></p>');
     const bg = $(".acq-acc-bg", pv0), NAMES = btns.map((b) => b.lastChild.textContent.trim());
@@ -446,7 +442,7 @@ void main() {
       if (!reduce) gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .8, ease: "expo.out", overwrite: true });
     };
     const render = () => {
-      prism.style.transform = `translateZ(${(-fw * .866).toFixed(1)}px) rotateX(${(-5 + tilt.x).toFixed(2)}deg) rotateY(${(-pos * 60 + tilt.y).toFixed(2)}deg)`;
+      prism.style.transform = `translateZ(${(-fw * .866).toFixed(1)}px) rotateY(${(-pos * 60).toFixed(2)}deg)`;
       for (let i = 0; i < 6; i++) { let d = Math.abs(pos - i); d = Math.min(d, 6 - d); shades[i].style.opacity = Math.min(.82, d * .62).toFixed(3); }
       const idx = Math.round(pos) % 6; if (idx !== cur) setMode(idx);
     };
@@ -470,11 +466,6 @@ void main() {
     const st = tw.scrollTrigger;
     btns.forEach((b, i) => b.addEventListener("click", () => TF.scrollTo(Math.round(st.start + (st.end - st.start) * (i / 5 + (i ? .012 : 0))))));
 
-    if (fine) {
-      const pv = $("[data-acq-prism-v]", pin);
-      pv.addEventListener("pointermove", (e) => { const r = pv.getBoundingClientRect(); gsap.to(tilt, { x: ((e.clientY - r.top) / r.height - .5) * -8, y: ((e.clientX - r.left) / r.width - .5) * 16, duration: .9, ease: "power3.out", overwrite: true, onUpdate: render }); }, { passive: true });
-      pv.addEventListener("pointerleave", () => gsap.to(tilt, { x: 0, y: 0, duration: 1.2, ease: "power3.out", overwrite: true, onUpdate: render }));
-    }
   }
 
   /* ======================= 03 · authorise: the millisecond ruler ======================= */
@@ -572,8 +563,9 @@ void main() {
 
   function underwrite() {
     const pin = $("[data-acq-uw]"); if (!pin) return;
-    const paper = $("[data-acq-paper]", pin), img = $(".acq-print-i", pin), loupe = $("[data-acq-loupe]", pin), zoom = $("[data-acq-zoom]", pin);
-    const ais = $$("[data-acq-ai] li", pin), stamp = $("[data-acq-stamp]", pin), doms = $$("[data-acq-dm] > li", pin), rec = $("[data-acq-rec]", pin);
+    const img = $(".acq-print-i", pin), loupe = $("[data-acq-loupe]", pin), zoom = $("[data-acq-zoom]", pin);
+    const ais = $$("[data-acq-ai] li", pin), doms = $$("[data-acq-dm] > li", pin), rec = $("[data-acq-rec]", pin);
+    const vbg = $("[data-acq-vb-bg]", pin), vk = $("[data-acq-vb-k]", pin), vh = $("[data-acq-vb-h]", pin), vs = $("[data-acq-vb-s]", pin);
     if (reduce) { pin.classList.add("is-static"); return; }
     // where each lens settles on the photo (fractions of the image): the sign, the licence frame, the shelves, the calendar, the street
     const F = [[.5, .155], [.875, .43], [.42, .5], [.13, .43], [.86, .8]], Z = 2.2, S0 = .1, BW = .14;
@@ -604,11 +596,13 @@ void main() {
         li.style.transform = `translate3d(0,${((1 - a) * 44 - d * 44).toFixed(1)}px,0)`;
         li.style.visibility = o > .001 ? "visible" : "hidden";
       });
-      // the stamp: falls fast, lands, the photo takes the hit
-      const q = win(p, .82, .045), slam = q * q * q, r = win(p, .865, .03), shake = Math.sin(r * Math.PI);
-      stamp.style.opacity = Math.min(1, q * 3).toFixed(3);
-      stamp.style.transform = `translate(-50%,-50%) rotate(${(-8 - (1 - slam) * 7).toFixed(2)}deg) scale(${((2.5 - 1.5 * slam) * (1 - .05 * shake)).toFixed(4)})`;
-      paper.style.transform = `rotate(${(-1.4 + shake * .5).toFixed(3)}deg) translate3d(0,${(shake * 7).toFixed(2)}px,0)`;
+      // the verdict: the print dims, a straight band draws across it from the left, then the words rise into it
+      const vd = win(p, .8, .06), vb = eio(win(p, .815, .05)), w1 = eout(win(p, .85, .045)), w2 = eout(win(p, .875, .04));
+      img.style.opacity = (1 - vd * .58).toFixed(3);
+      vbg.style.transform = `scaleX(${vb.toFixed(4)})`;
+      vk.style.opacity = w2.toFixed(3);
+      vh.style.transform = `translate3d(0,${((1 - w1) * 105).toFixed(1)}%,0)`;
+      vs.style.transform = `translate3d(0,${((1 - w2) * 110).toFixed(1)}%,0)`;
       const ra = win(p, .87, .05);
       rec.style.opacity = ra.toFixed(3); rec.style.transform = `translate3d(0,${((1 - ra) * 40).toFixed(1)}px,0)`;
     };
@@ -671,7 +665,7 @@ void main() {
       shards.forEach((d, k) => {
         const m = isM(), v = (m ? VM : VD)[k];
         d.style.opacity = broken ? (1 - win(s, m ? .2 : .5, m ? .3 : .45)).toFixed(3) : "0";
-        d.style.transform = `translate3d(${(sx + v[0] * s * (m ? 150 : 230)).toFixed(1)}px,${(v[1] * s * 170 + s * s * (m ? 60 : 460)).toFixed(1)}px,0) rotate(${(v[2] * s).toFixed(1)}deg)`;
+        d.style.transform = `translate3d(${(sx + v[0] * s * (m ? 150 : 230)).toFixed(1)}px,${(v[1] * s * 170 + s * s * (m ? 60 : 460)).toFixed(1)}px,0)`;
       });
       // the gate slams
       const q = win(p, .55, .045);
@@ -693,7 +687,7 @@ void main() {
       cap.style.opacity = (fin ? 1 : win(p, .72, .05)).toFixed(3);
       const bq = fin ? 1 : win(p, .9, .035);
       bw.style.opacity = bq.toFixed(3);
-      bw.style.transform = `scale(${(1.9 - .9 * bq * bq * bq).toFixed(4)}) rotate(${((1 - bq) * -6).toFixed(2)}deg)`;
+      bw.style.transform = `translate3d(${((1 - bq) * 40).toFixed(1)}px,0,0)`;
     };
     size();
     if (reduce) { pin.classList.add("is-static"); render(.66, true); addEventListener("resize", () => { size(); render(.66, true); }); return; }
@@ -756,70 +750,108 @@ void main() {
     if (!reduce) watch(por, (v) => (v ? loops.add(frame) : loops.delete(frame)));
   }
 
-  /* ======================= 08 · settle: the ledger tape ======================= */
+  /* ======================= 08 · settle: a pinned walk along the ledger, in three chapters ======================= */
   function settle() {
-    const tape = $("[data-acq-set]"); if (!tape) return;
-    const rows = $$("[data-acq-rows-t] tr", tape), printer = $(".acq-printer", tape);
-    let tl = null, vis = false;
+    const pin = $("[data-acq-set]"); if (!pin) return;
+    const tape = $("[data-acq-tape]", pin), views = $$("[data-acq-v]", pin), chs = $$("[data-acq-set-ch] > article", pin);
+    const btns = $$("[data-acq-set-prog] button", pin), fills = $$("[data-acq-set-prog] s", pin);
+    const rows = $$("[data-acq-rows-t] tr", pin), printer = $(".acq-printer", pin);
+    // every beat of the walk: [chapter, point within the chapter, element]
+    const BEATS = [];
+    rows.forEach((r, i) => BEATS.push([0, .03 + i * .13, r]));
+    BEATS.push([0, .62, $("[data-acq-tf]", pin)]);
+    $$(".acq-rg tbody tr", pin).forEach((r, i) => BEATS.push([1, .03 + i * .07, r]));
+    $$(".acq-exq p", pin).forEach((e, i) => BEATS.push([1, .4 + i * .1, e]));
+    $$(".acq-dsp li", pin).forEach((d, i) => BEATS.push([2, .03 + i * .13, d]));
+    BEATS.push([2, .58, $(".acq-dsp > .acq-chip", pin)]);
+    BEATS.forEach((b) => b[2].classList.add("acq-bt"));
+    const on = BEATS.map(() => false), NR = rows.length;
     const scr = (el) => {
-      const f = el.dataset.f || (el.dataset.f = el.textContent), o = { p: 0 };
-      gsap.to(o, { p: 1, duration: .6, ease: "none", onUpdate: () => { let s = ""; for (let i = 0; i < f.length; i++) s += f[i] === " " || i / f.length < o.p ? f[i] : (Math.random() * 10) | 0; el.textContent = s; }, onComplete: () => (el.textContent = f) });
-    };
-    const stop = () => { if (tl) tl.kill(); tl = null; tape.classList.remove("printing"); rows.forEach((r) => r.classList.remove("p")); gsap.set(printer, { opacity: 0 }); };
-    const print = () => {
       if (reduce) return;
-      stop(); tape.classList.add("printing");
-      const tb = tape.getBoundingClientRect();
-      tl = gsap.timeline({ delay: .35, onComplete: () => { tape.classList.remove("printing"); rows.forEach((r) => r.classList.remove("p")); } });
-      rows.forEach((r) => {
-        const y = r.getBoundingClientRect().bottom - tb.top + 6;
-        tl.to(printer, { y, opacity: 1, duration: .5, ease: "power2.inOut" }).add(() => { r.classList.add("p"); const u = $("[data-utr]", r); if (u) scr(u); }).to({}, { duration: .3 });
-      });
-      tl.to(printer, { opacity: 0, duration: .5 });
+      const f = el.dataset.f || (el.dataset.f = el.textContent), o = { p: 0 };
+      gsap.to(o, { p: 1, duration: .6, ease: "none", overwrite: true, onUpdate: () => { let s = ""; for (let i = 0; i < f.length; i++) s += f[i] === " " || i / f.length < o.p ? f[i] : (Math.random() * 10) | 0; el.textContent = s; }, onComplete: () => (el.textContent = f) });
     };
-    tabs($("[data-acq-tabs]", tape), (k) => (k === 0 && vis ? print() : stop()));
-    watch(tape, (v) => { const was = vis; vis = v; if (v && !was) print(); }, .35);
+    let cur = -1, rowY = [0], y0 = 0, lastN = -1, lastPr = "";
+    const measure = () => {
+      const tb = tape.getBoundingClientRect();
+      rowY = rows.map((r) => r.getBoundingClientRect().bottom - tb.top);
+      y0 = rows[0].getBoundingClientRect().top - tb.top;
+      lastN = -1;
+    };
+    const render = (p) => {
+      const x = clamp(p, 0, .9999) * 3, c = Math.floor(x), f = x - c;
+      if (c !== cur) {
+        cur = c;
+        views.forEach((v, i) => v.classList.toggle("on", i === c));
+        chs.forEach((a, i) => { a.classList.toggle("on", i === c); a.classList.toggle("past", i < c); });
+        btns.forEach((b, i) => (i === c ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      }
+      for (let i = 0; i < 3; i++) fills[i].style.transform = `scaleX(${clamp(x - i, 0, 1).toFixed(4)})`;
+      for (let i = 0; i < BEATS.length; i++) {
+        const b = BEATS[i], v = b[0] < c || (b[0] === c && f >= b[1]);
+        if (v === on[i]) continue;
+        on[i] = v; b[2].classList.toggle("in", v);
+        if (v && i < NR && c === 0) { const u = $("[data-utr]", b[2]); if (u) scr(u); }
+      }
+      // the print head rides under the newest payout
+      let n = 0; for (let i = 0; i < NR; i++) if (on[i]) n++;
+      const pr = c === 0 && f < .66 && n < NR + 1 ? "1" : "0";
+      if (pr !== lastPr) { lastPr = pr; printer.style.opacity = pr; }
+      if (n !== lastN) { lastN = n; printer.style.transform = `translate3d(0,${(n ? rowY[n - 1] : y0).toFixed(1)}px,0)`; }
+    };
+    measure();
+    if (reduce) {
+      pin.classList.add("is-static");
+      btns.forEach((b, i) => b.addEventListener("click", () => render((i + .99) / 3)));
+      render(.99 / 3); addEventListener("resize", measure);
+      return;
+    }
+    const proxy = { p: 0 };
+    const tw = gsap.to(proxy, {
+      p: 1, ease: "none", onUpdate: () => render(proxy.p),
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 2.4 : 2.7)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true, onRefresh: () => { measure(); render(proxy.p); } },
+    });
+    const st = tw.scrollTrigger;
+    btns.forEach((b, i) => b.addEventListener("click", () => TF.scrollTo(Math.round(st.start + (st.end - st.start) * (i + .8) / 3))));
+    render(0);
   }
 
-  /* ======================= 09 · merchant app: the announcement is the waveform ======================= */
+  /* ======================= 09 · merchant app: six chapters, the text and the screen driven by one index ======================= */
   function merchantApp() {
-    const root = $("[data-acq-mapp]"); if (!root) return;
-    const say = $("[data-acq-say]", root), toast = $("[data-acq-toast]", root), trk = $("[data-acq-trk]", root), nav = $$("[data-acq-nav] span", root), caps = $$("[data-acq-caps] li");
-    const lines = $$(".acq-say-a, .acq-say-b", say);
-    lines.forEach((s) => { s.setAttribute("aria-hidden", "true"); s.innerHTML = [...s.textContent].map((c) => `<span class="acq-lt">${c}</span>`).join(""); });
-    say.insertAdjacentHTML("afterbegin", '<span class="sr">“₹240 received”</span>');
-    const LA = $$(".acq-say-a .acq-lt", say), LB = $$(".acq-say-b .acq-lt", say), LT = [...LA, ...LB];
-    // the top line grows up and the bottom line grows down: together they are one waveform about the gap between them
-    LA.forEach((l) => (l.style.transformOrigin = "50% 92%"));
-    LB.forEach((l) => (l.style.transformOrigin = "50% 14%"));
-    // syllables of the spoken announcement
-    const SY = [0, .17, .31, .47, .63, .8, .95, 1.12, 1.29, 1.45, 1.62, 1.79, 1.96], HY = SY.map((_, i) => .5 + .5 * Math.abs(Math.sin(i * 2.3 + 1)));
-    const env = (t) => { let v = 0; for (let k = 0; k < SY.length; k++) { const d = (t - SY[k]) / .08; if (d > -3 && d < 3) v += HY[k] * Math.exp(-d * d); } return v > 1.15 ? 1.15 : v; };
-    const PER = 14, SCR = [0, 4.4, 7.8, 11.2];
-    let lt = 0, cur = -1, speaking = false, toastOn = false;
+    const pin = $("[data-acq-mapp]"); if (!pin) return;
+    const chs = $$("[data-acq-app-ch] > article", pin), bars = $$("[data-acq-app-bars] i", pin), num = $("[data-acq-app-n]", pin);
+    const box = $("[data-acq-phbox]", pin), ph = $("[data-acq-ph]", pin), trk = $("[data-acq-trk]", pin), toast = $("[data-acq-toast]", pin), nav = $$("[data-acq-nav] span", pin);
+    // chapter → phone screen, and → the tab lit in the phone's nav
+    const VIEW = [0, 0, 1, 2, 3, 4], NAV = [0, 0, 1, 2, 3, 0], N = chs.length;
+    const PW = 330, PH = 676;
+    const fit = () => {
+      const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+      const s = Math.min(1, h / PH, w / PW);
+      ph.style.transform = `translate3d(${((w - PW * s) / 2).toFixed(1)}px,${((h - PH * s) / 2).toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+    };
+    let cur = -1;
+    // the one place the chapter changes: text, screen, nav and toast all follow it, so they can never come apart
     const show = (k) => {
-      cur = k; trk.style.transform = `translate3d(${-k * 25}%,0,0)`;
-      nav.forEach((e, i) => e.classList.toggle("on", i === k));
-      caps.forEach((c, i) => c.classList.toggle("on", i === k));
+      cur = k;
+      chs.forEach((a, i) => { a.classList.toggle("on", i === k); a.classList.toggle("past", i < k); });
+      trk.style.transform = `translate3d(${-VIEW[k] * 20}%,0,0)`;
+      nav.forEach((e, i) => e.classList.toggle("on", i === NAV[k]));
+      toast.classList.toggle("on", k === 0);
+      ph.dataset.ch = k; num.textContent = String(k + 1).padStart(2, "0");
     };
-    if (caps[4]) caps[4].classList.add("al");
-    if (reduce) { show(0); toast.classList.add("on"); caps.forEach((c) => c.classList.add("on")); return; }
-    const frame = (time, dt) => {
-      lt = (lt + dt) % PER;
-      let k = 0; for (let i = 1; i < 4; i++) if (lt >= SCR[i]) k = i;
+    const render = (p) => {
+      const x = clamp(p, 0, .9999) * N, k = Math.floor(x);
       if (k !== cur) show(k);
-      const tOn = lt > .3 && lt < 3.9; if (tOn !== toastOn) { toastOn = tOn; toast.classList.toggle("on", tOn); }
-      const s = lt - .5;
-      if (s > -.25 && s < 2.5) {
-        speaking = true;
-        for (let i = 0; i < LT.length; i++) {
-          const a = env(s - i * .055), w = .7 + .3 * Math.sin(i * 1.9 + 0.6);
-          LT[i].style.transform = `scale(${(1 + .05 * a).toFixed(3)},${(1 + .52 * a * w).toFixed(3)})`;
-        }
-      } else if (speaking) { speaking = false; LT.forEach((l) => (l.style.transform = "")); }
+      for (let i = 0; i < N; i++) bars[i].style.transform = `scaleX(${clamp(x - i, 0, 1).toFixed(4)})`;
     };
-    show(0);
-    watch(root.closest(".acq-sec") || root, (v) => (v ? loops.add(frame) : loops.delete(frame)), 0);
+    new ResizeObserver(fit).observe(box); fit();
+    if (reduce) { pin.classList.add("is-static"); show(0); bars.forEach((b) => (b.style.transform = "none")); chs.forEach((a) => a.classList.add("on")); return; }
+    const proxy = { p: 0 };
+    gsap.to(proxy, {
+      p: 1, ease: "none", onUpdate: () => render(proxy.p),
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 3.9 : 4.3)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true, onRefresh: () => { fit(); render(proxy.p); } },
+    });
+    render(0);
   }
 
   /* ======================= 10 · autopay: the orbit ======================= */
@@ -842,49 +874,73 @@ void main() {
     once(race, () => race.classList.add("go"), .5);
   }
 
-  /* ======================= 11 · secure: a lattice lock that re-forms, rings of the four layers, a beam that never bends ======================= */
+  /* ======================= 11 · secure: the lattice lock, choreographed by scroll =======================
+     assemble from scattered points → the shackle drops shut → each layer ring sweeps round and locks in turn →
+     the lattice dissolves and re-crystallises from Algorithm A into Algorithm B on a wave of light → a key slides in and turns.
+     The acquiring beam is drawn in screen space and never bends. The lock rests straight-on; nothing follows the pointer. */
   const LOCK_VS = `
 precision highp float;
 attribute vec3 aA;
 attribute vec3 aB;
 attribute vec4 aC;
-uniform mat3 uM, uRm;
+uniform mat3 uM, uRm, uKm;
 uniform vec2 uC, uRes;
-uniform float uS, uCam, uMorph, uTime, uPx, uKey, uLine, uLA;
-uniform vec4 uL, uSpin;
+uniform vec3 uKo;
+uniform float uS, uCam, uTime, uPx, uAsm, uMorph, uShk, uHole, uWave, uKeyA, uLine, uLA, uClick;
+uniform vec4 uSw, uFl, uSpin;
 varying vec3 vCol;
 varying float vA;
+float pick(vec4 v, float i) { return i < 0.5 ? v.x : (i < 1.5 ? v.y : (i < 2.5 ? v.z : v.w)); }
 void main() {
-  float kind = aC.x, a = 1.0, sz = 3.0, w = 1.0;
+  float kind = aC.x, r = aC.y, a = 1.0, sz = 3.0, w = 1.0;
   vec3 p = vec3(0.0), col = vec3(1.0);
   vec2 s = vec2(0.0);
   if (kind < 1.5) {
-    float m = clamp(uMorph * 1.6 - (aA.x + 1.0) * 0.3, 0.0, 1.0);
+    // the crystal: dissolves left to right on the wave and re-forms as the other lattice
+    float m = clamp(uMorph * 1.7 - (aA.x + 1.1) * 0.32, 0.0, 1.0);
     m = m * m * (3.0 - 2.0 * m);
     float lift = sin(m * 3.14159265);
+    vec3 jit = vec3(sin(r * 91.7 + 1.3), cos(r * 47.3), sin(r * 13.1 + 2.0));
     p = mix(aA, aB, m);
-    p += normalize(p + vec3(0.0001, 0.0, 0.0)) * lift * 0.16 * (0.6 + aC.y * 0.8);
+    p += (normalize(p + vec3(0.0001, 0.0, 0.0)) * 0.5 + jit * 0.42) * lift * (0.55 + r * 0.6);
+    float shk = aC.z > 0.5 ? 1.0 : 0.0;
+    p.y += uShk * shk;
     p = uM * p;
-    col = mix(vec3(0.80, 0.86, 0.97), vec3(1.0, 0.85, 0.50), clamp(lift * 1.3 + (kind > 0.5 ? uKey : 0.0), 0.0, 1.0));
-    a = kind > 0.5 ? 0.3 + uKey * 0.7 : 0.92;
-    sz = kind > 0.5 ? 3.0 + uKey * 6.0 : 4.6;
+    // assembly: every point flies in from a cloud scattered across the whole view, a little out of step with its neighbours
+    float t = clamp(uAsm * 1.9 - r * 0.9, 0.0, 1.0);
+    t = 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t);
+    vec3 cloud = vec3(jit.x * 3.3, jit.y * 2.1, jit.z * 1.6) * (0.55 + r * 0.6);
+    p = mix(cloud, p, t);
+    float wv = exp(-(aA.x - uWave) * (aA.x - uWave) * 6.0);
+    col = mix(vec3(0.76, 0.83, 0.98), vec3(1.0, 0.84, 0.5), m) + vec3(1.0, 0.92, 0.72) * (lift * 1.1 + wv * 0.9 + shk * uClick * 1.2);
+    a = 0.2 + 0.8 * t;
+    sz = 4.3 + lift * 3.2 + wv * 2.4 + shk * uClick * 3.0;
+    if (kind > 0.5) { col = mix(col, vec3(1.0, 0.78, 0.36), uHole); a *= 0.32 + uHole * 0.68; sz = 3.2 + uHole * 7.0; }
   } else if (kind < 2.5) {
-    float ri = aC.z;
-    float L = ri < 0.5 ? uL.x : (ri < 1.5 ? uL.y : (ri < 2.5 ? uL.z : uL.w));
-    float sp = ri < 0.5 ? uSpin.x : (ri < 1.5 ? uSpin.y : (ri < 2.5 ? uSpin.z : uSpin.w));
-    float th = aC.w * 6.2831853 + sp;
+    // a layer ring: its arc sweeps round, the head bright, then it locks with a flash and stays lit
+    float ri = aC.z, sw = pick(uSw, ri), fl = pick(uFl, ri);
+    float vis = step(aC.w, sw);
+    float d = (sw - aC.w) * 26.0;
+    float head = vis * (1.0 - step(0.999, sw)) * exp(-d * d);
+    float th = aC.w * 6.2831853 + pick(uSpin, ri);
     p = uRm * vec3(cos(th) * aA.x, sin(th) * aA.x, 0.0);
-    col = mix(vec3(0.42, 0.44, 0.52), aB, L);
-    a = (0.12 + 0.88 * L) * aA.y;
-    sz = 1.5 + L * 1.5 + aA.z * L;
-  } else {
+    col = aB + vec3(1.0, 0.9, 0.7) * (head * 1.6 + fl * 0.7);
+    a = vis * aA.y * (0.42 + 0.4 * fl + head);
+    sz = 1.5 + aA.z * (0.4 + fl * 0.3) + head * 6.0 + fl * 1.2;
+  } else if (kind < 4.5) {
     float x = kind < 3.5 ? aA.x : fract(aA.x + uTime * aA.y);
     s = vec2(mix(-0.02, 1.02, x) * uRes.x, uC.y);
     col = kind < 3.5 ? vec3(1.0, 0.95, 0.84) : vec3(1.0, 0.86, 0.5);
     a = (kind < 3.5 ? 0.85 : 1.0) * smoothstep(0.0, 0.1, x) * (1.0 - smoothstep(0.9, 1.0, x));
     sz = kind < 3.5 ? 2.6 : 9.0;
+  } else {
+    // the key, in the lock's own space
+    p = uM * (uKo + uKm * aA);
+    col = vec3(1.0, 0.9, 0.62) * 1.25;
+    a = uKeyA;
+    sz = 5.6;
   }
-  if (kind < 2.5) {
+  if (kind < 2.5 || kind > 4.5) {
     w = uCam / (uCam - p.z);
     s = uC + vec2(p.x, -p.y) * uS * w;
     a *= clamp(0.6 + p.z * 0.28, 0.22, 1.0);
@@ -892,7 +948,7 @@ void main() {
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
   gl_PointSize = sz * w * uPx;
   vCol = col;
-  vA = uLine > 0.5 ? uLA * clamp(0.6 + p.z * 0.28, 0.2, 1.0) : a;
+  vA = uLine > 0.5 ? uLA * clamp(0.6 + p.z * 0.28, 0.2, 1.0) * (1.0 + 2.0 * exp(-(aA.x - uWave) * (aA.x - uWave) * 6.0)) : a;
 }`;
   const LOCK_FS = `
 precision highp float;
@@ -909,29 +965,35 @@ void main() {
   function secure() {
     const pin = $("[data-acq-pq]"); if (!pin) return;
     const view = $("[data-acq-pqv]", pin), cv = $("[data-acq-lock]", pin), ab = $("[data-acq-ab]", pin), lys = $$("[data-acq-lys] li", pin);
+    const phEl = $("[data-acq-pqph]", pin), phBar = $("[data-acq-pqbar]", pin);
     const rd = $("[data-acq-rd]"), steps = rd ? $$(".acq-rd-l li", rd) : [];
     steps.forEach((li) => li.insertAdjacentHTML("afterbegin", '<span class="acq-rd-bar" aria-hidden="true"></span>'));
     const bars = steps.map((li) => $(".acq-rd-bar", li));
 
     // ---- geometry: a padlock built as a crystal lattice, in two bases ----
+    // lattice A is cubic (squares and verticals); lattice B is a staggered triangular crystal (diagonals, no verticals)
     const P = [], EA = [], EB = [];
     const add = (a, b, kind, ring, ph) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], kind, Math.random(), ring, ph); return P.length / 10 - 1; };
     const NX = 9, NY = 6, NZ = 3, s = .25, cyo = .345;
     const id = (i, j, k) => (j * NX + i) * NZ + k;
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) {
       const A = [(i - 4) * s, -.1 - j * s + cyo, (k - 1) * s];
-      const B = [(i - 4 + (j % 2) * .5 - .25) * s, -.1 - j * s * .97 + cyo, (k - 1) * s * 1.08 + (((i + j) % 2) ? .045 : -.045)];
+      const B = [(i - 4 + (j % 2) * .5 - .25) * s * 1.02, -.1 - j * s * .9 + cyo - .02, (k - 1) * s * 1.2 + (((i + j) % 2) ? .07 : -.07)];
       add(A, B, 0, 0, 0);
     }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) {
       const q = id(i, j, k);
       if (i < NX - 1) { EA.push(q, id(i + 1, j, k)); EB.push(q, id(i + 1, j, k)); }
-      if (j < NY - 1) { EA.push(q, id(i, j + 1, k)); EB.push(q, id(i, j + 1, k)); const di = j % 2 ? i + 1 : i - 1; if (di >= 0 && di < NX) EB.push(q, id(di, j + 1, k)); }
+      if (j < NY - 1) {
+        EA.push(q, id(i, j + 1, k));
+        const d1 = j % 2 ? i + 1 : i - 1;
+        EB.push(q, id(i, j + 1, k)); if (d1 >= 0 && d1 < NX) EB.push(q, id(d1, j + 1, k));
+      }
       if (k < NZ - 1) { EA.push(q, id(i, j, k + 1)); if ((i + j) % 2 === 0) EB.push(q, id(i, j, k + 1)); }
     }
-    // the shackle: legs and an arch, a tube of lattice points
+    // the shackle: legs and an arch, a tube of lattice points (ring = 1 marks it, so it can drop shut)
     const path = [], R0 = .62, top = -.1 + cyo;
-    [-1, 1].forEach((sd, si) => { if (!si) for (let m = 0; m < 3; m++) path.push([sd * R0, top + m * .07, -1, 0]); });
+    for (let m = 0; m < 3; m++) path.push([-R0, top + m * .07, -1, 0]);
     for (let m = 0; m <= 14; m++) { const th = Math.PI - m / 14 * Math.PI; path.push([Math.cos(th) * R0, top + .14 + Math.sin(th) * R0, Math.cos(th), Math.sin(th)]); }
     for (let m = 2; m >= 0; m--) path.push([R0, top + m * .07, 1, 0]);
     const sh0 = P.length / 10, CS = 4, rr = .09;
@@ -939,99 +1001,126 @@ void main() {
       const nx = pt[2], ny = pt[3];
       for (let c = 0; c < CS; c++) {
         const fa = c / CS * 6.2832, fb = fa + .785 + (m % 2) * .39;
-        const A = [pt[0] + nx * Math.cos(fa) * rr, pt[1] + ny * Math.cos(fa) * rr, Math.sin(fa) * rr];
-        const B = [pt[0] + nx * Math.cos(fb) * rr * 1.15, pt[1] + ny * Math.cos(fb) * rr * 1.15, Math.sin(fb) * rr * 1.15];
-        add(A, B, 0, 0, 0);
+        add([pt[0] + nx * Math.cos(fa) * rr, pt[1] + ny * Math.cos(fa) * rr, Math.sin(fa) * rr], [pt[0] + nx * Math.cos(fb) * rr * 1.18, pt[1] + ny * Math.cos(fb) * rr * 1.18, Math.sin(fb) * rr * 1.18], 0, 1, 0);
       }
     });
     path.forEach((_, m) => { for (let c = 0; c < CS; c++) { const q = sh0 + m * CS + c, nc = sh0 + m * CS + (c + 1) % CS; EA.push(q, nc); EB.push(q, nc); if (m < path.length - 1) { EA.push(q, q + CS); EB.push(q, sh0 + (m + 1) * CS + (c + 1) % CS); } } });
     // the keyhole, on the front face
-    for (let c = 0; c < 10; c++) { const a = c / 10 * 6.2832, v = [Math.cos(a) * .09, top - .55 + Math.sin(a) * .09, .3]; add(v, v, 1, 0, 0); }
-    for (let c = 1; c <= 3; c++) { const v = [0, top - .55 - .07 - c * .065, .3]; add(v, v, 1, 0, 0); }
-    const NL = P.length / 10;
-    // four rings, outermost first: NPCI, internal channels, crypto agility, bank-held keys
-    const RG = [[2.3, 340, [.96, .94, .88]], [1.98, 300, null], [1.66, 250, [1, .86, .5]], [1.36, 200, [1, .78, .36]]];
+    const HOLE = [0, top - .55, .3];
+    for (let c = 0; c < 10; c++) { const a = c / 10 * 6.2832, v = [Math.cos(a) * .09, HOLE[1] + Math.sin(a) * .09, .3]; add(v, v, 1, 0, 0); }
+    for (let c = 1; c <= 3; c++) { const v = [0, HOLE[1] - .07 - c * .065, .3]; add(v, v, 1, 0, 0); }
+    // four rings, outermost first: NPCI, internal channels (classical and post-quantum, two-tone), crypto agility, bank-held keys (six key marks)
+    const RG = [[2.02, 340, [.96, .94, .88]], [1.78, 300, null], [1.54, 252, [1, .86, .5]], [1.3, 240, [1, .78, .36]]];
     RG.forEach(([r, n, col], ri) => {
       for (let i = 0; i < n; i++) {
-        let mask = 1, c = col, big = 0;
+        let c = col, big = 0;
         if (ri === 1) c = Math.floor(i / 10) % 2 ? [1, .78, .35] : [.92, .94, 1];
-        if (ri === 2) mask = i % 14 < 9 ? 1 : 0;
-        if (ri === 3 && i % 60 === 0) big = 6;
-        if (!mask) continue;
+        if (ri === 2 && i % 14 >= 9) continue;
+        if (ri === 3 && i % 40 === 0) big = 7;
         add([r, 1, big], c, 2, ri, i / n);
       }
     });
-    const NR = P.length / 10;
+    // the beam: a straight line of light across the whole view, and the payments riding it
     for (let i = 0; i < 520; i++) add([i / 520, 0, 0], [0, 0, 0], 3, 0, 0);
     for (let i = 0; i < 14; i++) add([i / 14, .07 + (i % 3) * .015, 0], [0, 0, 0], 4, 0, 0);
+    // the key: tip at the origin, shaft along +x, teeth below, a bow at the end
+    for (let x = 0; x <= .9; x += .03) { add([x, .0, 0], [0, 0, 0], 5, 0, 0); add([x, .045, 0], [0, 0, 0], 5, 0, 0); }
+    [[.06, 2], [.14, 3], [.22, 1], [.3, 2]].forEach(([x, n]) => { for (let k = 1; k <= n; k++) add([x, -k * .04, 0], [0, 0, 0], 5, 0, 0); });
+    for (let c = 0; c < 34; c++) { const a = c / 34 * 6.2832; add([1.1 + Math.cos(a) * .2, .022 + Math.sin(a) * .2, 0], [0, 0, 0], 5, 0, 0); }
+    for (let c = 0; c < 10; c++) { const a = c / 10 * 6.2832; add([1.1 + Math.cos(a) * .075, .022 + Math.sin(a) * .075, 0], [0, 0, 0], 5, 0, 0); }
     const NP = P.length / 10;
 
+    // ---- the score: every value below is a pure function of scroll progress ----
+    const bounceOut = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+    const SW = [[.2, .1], [.36, .1], [.52, .08], [.78, .08]];   // each ring: sweep start, length
+    const PH = [[.14, "Assembling the lock"], [.2, "Closing the shackle"], [.34, "01 · NPCI network locked"], [.5, "02 · Internal channels locked"], [.6, "03 · Crypto agility"], [.76, "Algorithm A → Algorithm B"], [.93, "04 · Bank-held keys"], [2, "Keys turned · all four layers locked"]];
     const st = { p: reduce ? 1 : 0 };
+    const sw4 = [0, 0, 0, 0], fl4 = [0, 0, 0, 0], sp4 = [0, 0, 0, 0];
+    const V = { asm: 0, yaw: 0, shk: 0, click: 0, morph: 0, wave: -9, keyA: 0, keyX: 0, keyZ: 0, turn: 0, hole: 0 };
+    const score = (p) => {
+      V.asm = eout(win(p, 0, .15));
+      V.yaw = -1.15 * (1 - eio(win(p, 0, .19)));
+      V.shk = .44 * (1 - bounceOut(win(p, .145, .065)));
+      V.click = win(p, .175, .008) * (1 - win(p, .185, .05));
+      for (let i = 0; i < 4; i++) {
+        const [a, d] = SW[i], e = eio(win(p, a, d));
+        sw4[i] = e;
+        fl4[i] = p >= a + d ? .35 + .65 * (1 - win(p, a + d, .05)) : 0;
+        sp4[i] = -(1 - e) * 2.4;
+      }
+      // the bank-held keys ring then turns two notches, one key mark to the next: controlled rotation
+      const ks = win(p, .93, .06) * 2, kf = ks - Math.floor(ks);
+      sp4[3] += (Math.floor(ks) + eio(clamp(kf / .7, 0, 1))) * (Math.PI / 3);
+      V.morph = win(p, .6, .16);
+      V.wave = p > .58 && p < .8 ? -1.7 + 3.4 * win(p, .59, .18) : -9;
+      V.keyA = win(p, .78, .03);
+      const e = eio(win(p, .79, .09));
+      V.keyX = 2.7 * (1 - e); V.keyZ = .9 * (1 - e) + .04;
+      V.turn = eio(win(p, .885, .05)) * Math.PI / 2;
+      V.hole = win(p, .915, .03);
+    };
+    let act = -2, swapped = false, phI = -1;
+    const dom = (p) => {
+      const a = p < .18 ? -1 : p < .34 ? 0 : p < .5 ? 1 : p < .76 ? 2 : 3, all = p > .97;
+      if (a !== act || all) { act = a; lys.forEach((li, i) => { li.classList.toggle("on", i === a || all); li.classList.toggle("past", i < a); }); }
+      const sw = p > .68;
+      if (sw !== swapped) { swapped = sw; ab.classList.toggle("sw", sw); }
+      let k = 0; while (p >= PH[k][0]) k++;
+      if (k !== phI) { phI = k; phEl.textContent = PH[k][1]; }
+      phBar.style.transform = `scaleX(${p.toFixed(4)})`;
+    };
+
     const gl = glCtx(cv, { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "high-performance" });
     const pr = gl && glProg(gl, LOCK_VS, LOCK_FS);
-    let W = 1, H = 1, dpr = 1, T = 0, yaw = 0, tyaw = 0, tilt = 0, ttilt = 0;
-    const L4 = [0, 0, 0, 0], SP4 = [0, 0, 0, 0];
-    let act = -1, swapped = false;
-    const dom = (p) => {
-      const a = p < .25 ? 0 : p < .5 ? 1 : p < .75 ? 2 : 3;
-      if (a !== act) { act = a; lys.forEach((li, i) => { li.classList.toggle("on", i === a || p > .97); li.classList.toggle("past", i < a); }); }
-      if (p > .97) lys.forEach((li) => li.classList.add("on"));
-      const sw = sstep(clamp((p - .52) / .18, 0, 1)) > .5;
-      if (sw !== swapped) { swapped = sw; ab.classList.toggle("sw", sw); }
-    };
-    if (!gl || !pr) { view.classList.add("no-gl"); }
+    let W = 1, H = 1, dpr = 1, T = 0;
+    if (!gl || !pr) view.classList.add("no-gl");
     let draw = () => {};
     if (gl && pr) {
       const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
       const ea = gl.createBuffer(), eb = gl.createBuffer(), IA = new Uint16Array(EA), IB = new Uint16Array(EB);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ea); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IA, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IB, gl.STATIC_DRAW);
-      const M = m3(), MA = m3(), MB = m3(), RM = m3(), RA = m3(), RB = m3();
+      const M = m3(), RM = m3(), KM = m3();
+      setRx(RM, 1.2);   // the ring plane: seen from just above, level with the beam
       draw = () => {
-        const p = st.p, U = pr.U, morph = sstep(clamp((p - .52) / .18, 0, 1));
-        // each ring lights in turn; the current layer brightest, the ones passed stay warm
-        const a = p < .25 ? 0 : p < .5 ? 1 : p < .75 ? 2 : 3;
-        for (let i = 0; i < 4; i++) { const tgt = p > .96 ? 1 : i === a ? 1 : i < a ? .42 : .1; L4[i] += (tgt - L4[i]) * .08; }
-        const ks = clamp((p - .75) / .25, 0, 1) * 4, kf = ks - Math.floor(ks);
-        SP4[0] = 0; SP4[1] = T * .05; SP4[2] = T * .08 + morph * 1.6; SP4[3] = (Math.floor(ks) + eio(clamp(kf / .5, 0, 1))) * .9;
-        setRy(MA, -.5 + p * .95 + Math.sin(T * .21) * .12 + yaw); setRx(MB, -.22 + tilt); mul3(M, MB, MA);
-        setRz(RA, -.1); setRx(RB, 1.2 + tilt * .5); mul3(RM, RA, RB);
+        const p = st.p, U = pr.U;
+        score(p);
+        setRy(M, V.yaw); setRx(KM, V.turn);
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
         glUse(gl, pr, vb, [["aA", 3], ["aB", 3], ["aC", 4]], 10);
-        const S = Math.min(W * .5 / 2.4, H * .5 / 1.5);
-        gl.uniformMatrix3fv(U.uM, false, M); gl.uniformMatrix3fv(U.uRm, false, RM);
-        gl.uniform2f(U.uC, W * .5, H * .5); gl.uniform2f(U.uRes, W, H);
-        gl.uniform1f(U.uS, S); gl.uniform1f(U.uCam, 6); gl.uniform1f(U.uMorph, morph); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uPx, dpr);
-        gl.uniform1f(U.uKey, clamp((p - .76) / .08, 0, 1)); gl.uniform4f(U.uL, L4[0], L4[1], L4[2], L4[3]); gl.uniform4f(U.uSpin, SP4[0], SP4[1], SP4[2], SP4[3]);
-        // the bonds: lattice A fades out as lattice B forms
+        const S = Math.min(W * .5 / 2.1, H * .5 / 1.32);
+        gl.uniformMatrix3fv(U.uM, false, M); gl.uniformMatrix3fv(U.uRm, false, RM); gl.uniformMatrix3fv(U.uKm, false, KM);
+        gl.uniform2f(U.uC, W * .5, H * .5); gl.uniform2f(U.uRes, W, H); gl.uniform3f(U.uKo, HOLE[0] + V.keyX, HOLE[1], HOLE[2] + V.keyZ);
+        gl.uniform1f(U.uS, S); gl.uniform1f(U.uCam, 6); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uPx, dpr);
+        gl.uniform1f(U.uAsm, V.asm); gl.uniform1f(U.uMorph, V.morph); gl.uniform1f(U.uShk, V.shk); gl.uniform1f(U.uClick, V.click);
+        gl.uniform1f(U.uHole, V.hole); gl.uniform1f(U.uWave, V.wave); gl.uniform1f(U.uKeyA, V.keyA);
+        gl.uniform4f(U.uSw, sw4[0], sw4[1], sw4[2], sw4[3]); gl.uniform4f(U.uFl, fl4[0], fl4[1], fl4[2], fl4[3]); gl.uniform4f(U.uSpin, sp4[0], sp4[1], sp4[2], sp4[3]);
+        // the bonds appear once the points have landed; lattice A's fade as lattice B's form
+        const la = .34 * win(V.asm, .82, .18), dip = 1 - .7 * Math.sin(sstep(V.morph) * Math.PI), mo = sstep(V.morph);
         gl.uniform1f(U.uLine, 1);
-        gl.uniform1f(U.uLA, .34 * (1 - morph) * (1 - .6 * Math.sin(morph * Math.PI)));
+        gl.uniform1f(U.uLA, la * (1 - mo) * dip);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ea); gl.drawElements(gl.LINES, IA.length, gl.UNSIGNED_SHORT, 0);
-        gl.uniform1f(U.uLA, .34 * morph * (1 - .6 * Math.sin(morph * Math.PI)));
+        gl.uniform1f(U.uLA, la * mo * dip);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.drawElements(gl.LINES, IB.length, gl.UNSIGNED_SHORT, 0);
         gl.uniform1f(U.uLine, 0);
         gl.drawArrays(gl.POINTS, 0, NP);
       };
-      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); draw = () => {}; loops.delete(frame); });
+      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); draw = () => {}; loops.delete(frame); view.classList.add("no-gl"); });
     }
     const size = () => { W = view.clientWidth || 1; H = view.clientHeight || 1; dpr = dprCap(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
-    const frame = (time, dt) => { T += dt; yaw += (tyaw - yaw) * .05; tilt += (ttilt - tilt) * .05; draw(); };
-    if (fine) {
-      view.addEventListener("pointermove", (e) => { const r = view.getBoundingClientRect(); tyaw = ((e.clientX - r.left) / r.width - .5) * .6; ttilt = ((e.clientY - r.top) / r.height - .5) * .3; }, { passive: true });
-      view.addEventListener("pointerleave", () => { tyaw = 0; ttilt = 0; });
-    }
+    const frame = (time, dt) => { T += dt; draw(); };
     size();
-    new ResizeObserver(() => { size(); if (!loops.has(frame)) { if (reduce) for (let i = 0; i < 60; i++) frame(0, 0); else frame(0, 0); } }).observe(view);
+    new ResizeObserver(() => { size(); if (!loops.has(frame)) frame(0, 0); }).observe(view);
     if (reduce) {
       pin.classList.add("is-static"); dom(1); bars.forEach((b) => (b.style.transform = "none"));
-      for (let i = 0; i < 60; i++) frame(0, 0);
+      frame(0, 0);
       return;
     }
     watch(view, (v) => (v ? loops.add(frame) : loops.delete(frame)));
     gsap.to(st, {
       p: 1, ease: "none", onUpdate: () => dom(st.p),
-      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 3 : 3.4)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * (isM() ? 4 : 4.6)), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true },
     });
     dom(0);
     if (rd) TF.ScrollTrigger.create({ trigger: rd, start: "top 85%", end: "bottom 55%", scrub: .8, onUpdate: (s) => bars.forEach((b, i) => (b.style.transform = `scaleX(${clamp(s.progress * 6 - i, 0, 1).toFixed(3)})`)) });

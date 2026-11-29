@@ -1,6 +1,6 @@
 /* TechFini · Bank Statement Analysis · "The reading machine"
    hero: an endless statement streams up under a gold scan head; each row it passes is ticked and tagged
-   read: a 38-page stack fans out, rows are pulled into labelled lanes, the report prints (pinned, scrubbed)
+   read: a 38-page stack spreads apart (straight, no fan), rows are pulled into labelled lanes, the report prints (pinned, scrubbed)
    formats: two-way marquee + Account Aggregator consent flow (CSS, paused off screen)
    protect: a lens (cursor-driven; auto on touch) reads page 14 in machine view and finds three tamper flags
    understand: month bars draw, 36 scenarios light with the rows behind them
@@ -137,6 +137,12 @@
     gsap.ticker.add((t, dt) => { if (running) { s += speed() * Math.min(dt, 50) / 1000; render(); } });
 
     if (reduce) return;
+    // the sheet sits square-on; the pointer slides it a few pixels (translate parallax, never a tilt)
+    if (TF.fine) {
+      const px = gsap.quickTo(paper, "x", { duration: 1.1, ease: "power3" }), py = gsap.quickTo(paper, "y", { duration: 1.1, ease: "power3" });
+      sec.addEventListener("pointermove", (e) => { const r = sec.getBoundingClientRect(); px(((e.clientX - r.left) / r.width - .5) * -22); py(((e.clientY - r.top) / r.height - .5) * -16); }, { passive: true });
+      sec.addEventListener("pointerleave", () => { px(0); py(0); });
+    }
     // the intro, from the curtain lift
     const lines = $$(".bsa-h1 .ln-in", sec), his = $$("[data-bsa-hi]", sec), crumb = $(".pp-crumb", sec), hud = $("[data-bsa-hud]", sec), ex = $("[data-bsa-ex]", sec), stamp = $(".bsa-ex-stamp", sec);
     gsap.set(lines, { yPercent: 112 });
@@ -144,7 +150,7 @@
     gsap.set(machine, { opacity: 0, y: 120 });
     gsap.set(head, { scaleX: 0, transformOrigin: "0% 50%" });
     gsap.set([hud, ex], { opacity: 0, y: 30 });
-    gsap.set(stamp, { opacity: 0, scale: 2.2, rotation: -24 });
+    gsap.set(stamp, { opacity: 0, scale: 2.2 });
     TF.ready.then(() => {
       gsap.timeline({ defaults: { ease: "expo.out" } })
         .to(machine, { opacity: 1, y: 0, duration: 1.6 }, 0)
@@ -155,7 +161,7 @@
         .add(() => { started = true; sync(); }, .9)
         .to(hud, { opacity: 1, y: 0, duration: 1.1 }, .8)
         .to(ex, { opacity: 1, y: 0, duration: 1.1 }, 1.05)
-        .to(stamp, { opacity: 1, scale: 1, rotation: -8, duration: .55, ease: "back.out(2.6)" }, 1.5);
+        .to(stamp, { opacity: 1, scale: 1, duration: .55, ease: "back.out(2.6)" }, 1.5);
     });
   })();
 
@@ -241,11 +247,11 @@
 
     let last = -1;
     const render = (p) => {
-      // 1 · the stack fans out while the scan reads the front page
+      // 1 · the stack spreads apart (pages slide straight out, no fan) while the scan reads the front page
       const f = eio(seg(p, .02, .16));
       backs.forEach((b) => {
         const k = +b.style.getPropertyValue("--k"), side = k % 2 ? 1 : -1, n = Math.ceil(k / 2);
-        b.style.transform = `translate3d(${(side * n * 9 * f).toFixed(1)}px,${(-n * 5 * f).toFixed(1)}px,0) rotate(${(side * n * 2.6 * f).toFixed(2)}deg)`;
+        b.style.transform = `translate3d(${(side * n * 16 * f).toFixed(1)}px,${(-n * 9 * f).toFixed(1)}px,0)`;
       });
       const sy = seg(p, .01, .17);
       scan.style.transform = `translate3d(0,${(sy * 792).toFixed(1)}px,0)`;
@@ -276,7 +282,7 @@
       rcpt.style.transform = `translate3d(0,${((1 - r) * 105).toFixed(2)}%,0)`;
       const st = seg(p, .92, .96);
       rStamp.style.opacity = st > 0 ? 1 : 0;
-      rStamp.style.transform = `rotate(-12deg) scale(${(1.8 - .8 * eo(st)).toFixed(3)})`;
+      rStamp.style.transform = `scale(${(1.8 - .8 * eo(st)).toFixed(3)})`;
 
       setText(tEl, clock(p * 21));
       const c = pick(CAPS, p);
@@ -424,13 +430,12 @@
     const st = $("[data-bsa-vol]"); if (!st) return;
     const cards = $$(".bsa-vol-card", st), ghosts = $$(".bsa-vol-ghosts i", st), rows = $$(".bsa-vol-row", st), lns = $$(".bsa-vol-ln", st);
     const cells = rows.map((r) => $$(".bsa-vol-cells i:not(.z)", r)), oneL = $(".bsa-vol-onel", st);
-    const ROT = [-8, 5, -4];
     let D = [];
     const measure = () => { D = cards.map((c, i) => { const a = off(ghosts[i], st), b = off(c, st); return { x: a.x - b.x, y: a.y - b.y }; }); };
     const render = (p) => {
       cards.forEach((c, i) => {
         const t = eio(seg(p, .04 + i * .07, .46 + i * .07)), d = D[i]; if (!d) return;
-        c.style.transform = `translate3d(${(d.x * (1 - t)).toFixed(1)}px,${(d.y * (1 - t)).toFixed(1)}px,0) rotate(${(ROT[i] * (1 - t)).toFixed(2)}deg) scale(${(1 + .08 * (1 - t)).toFixed(3)})`;
+        c.style.transform = `translate3d(${(d.x * (1 - t)).toFixed(1)}px,${(d.y * (1 - t)).toFixed(1)}px,0) scale(${(1 + .08 * (1 - t)).toFixed(3)})`;
       });
       const l = eo(seg(p, .02, .42)); lns.forEach((e) => (e.style.transform = `scaleX(${l.toFixed(4)})`));
       cells.forEach((row, i) => row.forEach((c, j) => {
@@ -457,14 +462,14 @@
       const s = $(".bsa-num-s", li), o = $(".bsa-num-o", li), stp = $(".bsa-fr-st", li), l = $(".bsa-fr-l", li);
       gsap.set(s, { opacity: 0, scale: 1.28, transformOrigin: "0% 100%" });
       gsap.set(o, { opacity: 0, x: 70, y: -40 });
-      gsap.set(stp, { opacity: 0, scale: 2.4, rotation: -26 });
+      gsap.set(stp, { opacity: 0, scale: 2.4 });
       gsap.set(l, { opacity: 0, y: 16 });
       gsap.timeline({ scrollTrigger: { trigger: li, start: "top 82%", once: true } })
         .to(s, { opacity: 1, scale: 1, duration: .42, ease: "power4.in" })
         .fromTo(li, { y: 0 }, { y: 7, duration: .07, yoyo: true, repeat: 1, ease: "power1.out" })
         .to(o, { opacity: 1, x: 0, y: 0, duration: 1.3, ease: "expo.out" }, .3)
         .to(l, { opacity: 1, y: 0, duration: .9, ease: "expo.out" }, .4)
-        .to(stp, { opacity: 1, scale: 1, rotation: -7, duration: .5, ease: "back.out(2.4)" }, .62);
+        .to(stp, { opacity: 1, scale: 1, duration: .5, ease: "back.out(2.4)" }, .62);
     });
   })();
 })();

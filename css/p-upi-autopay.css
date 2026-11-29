@@ -37,9 +37,9 @@ body.pp-ap .ap-ticks li::before { content: ""; position: absolute; left: 0; top:
 body.pp-ap .ap-fl {
   --fw: 60px; --fh: 84px; --ff: 64px; --fr: 8px;
   position: relative; display: inline-block; flex: none; width: var(--fw); height: var(--fh);
-  perspective: calc(var(--fh) * 5); font: 600 var(--ff)/1 var(--f-sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #f3efe6;
+  font: 600 var(--ff)/1 var(--f-sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #f3efe6;
 }
-body.pp-ap .ap-fl-h { position: absolute; left: 0; right: 0; height: calc(50% - .5px); overflow: hidden; background: linear-gradient(180deg, #1b1e29, var(--ap-tile)); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+body.pp-ap .ap-fl-h { position: absolute; left: 0; right: 0; height: calc(50% - .5px); overflow: hidden; background: linear-gradient(180deg, #1b1e29, var(--ap-tile)); }
 body.pp-ap .ap-fl-h.ap-fl-b, body.pp-ap .ap-fl-h.ap-fl-c { background: linear-gradient(180deg, var(--ap-tile), var(--ap-tile-2)); }
 body.pp-ap .ap-fl-t { top: 0; border-radius: var(--fr) var(--fr) 0 0; transform-origin: 50% 100%; }
 body.pp-ap .ap-fl-b { bottom: 0; border-radius: 0 0 var(--fr) var(--fr); transform-origin: 50% 0; }
@@ -47,7 +47,7 @@ body.pp-ap .ap-fl-h b { position: absolute; left: 0; right: 0; height: calc(200%
 body.pp-ap .ap-fl-t b { top: 0; }
 body.pp-ap .ap-fl-b b { bottom: 0; }
 body.pp-ap .ap-fl-a, body.pp-ap .ap-fl-c { z-index: 2; }
-body.pp-ap .ap-fl-c { transform: rotateX(90deg); }
+body.pp-ap .ap-fl-c { transform: scaleY(0); }
 body.pp-ap .ap-fl-h i { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 body.pp-ap .ap-fl::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; background: rgba(0, 0, 0, .75); z-index: 3; }
 body.pp-ap .ap-fl::after { content: ""; position: absolute; top: 50%; left: -2px; width: 3px; height: 9%; margin-top: -4.5%; border-radius: 2px; background: #2a2d38; box-shadow: calc(var(--fw) + 1px) 0 0 #2a2d38; z-index: 4; }
@@ -101,7 +101,7 @@ body.pp-ap .ap-aud li { padding: 7px 12px; border-radius: 999px; border: 1px sol
 body.pp-ap .ap-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
 /* the calendar machine */
-body.pp-ap .ap-scene { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; perspective: 1700px; --u: clamp(64px, min(9.4vw, 15.5svh), 138px); }
+body.pp-ap .ap-scene { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; --u: clamp(64px, min(9.4vw, 15.5svh), 138px); }
 body.pp-ap .ap-rig { position: relative; }
 body.pp-ap .ap-cal { position: relative; z-index: 2; padding: calc(var(--u) * .3) calc(var(--u) * .26) calc(var(--u) * .22); border-radius: calc(var(--u) * .2); color: var(--ap-navy);
   box-shadow: 0 50px 90px -30px rgba(0, 0, 0, .85); }
@@ -396,7 +396,7 @@ body.pp-ap .ap-rc { position: relative; display: inline-grid; place-items: cente
 body.pp-ap .ap-rc::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .55); }
 body.pp-ap .ap-rc.is-raw { color: var(--gold); }
 body.pp-ap .ap-rc.is-set { animation: ap-flick .32s var(--e-out); }
-@keyframes ap-flick { 0% { transform: perspective(120px) rotateX(-80deg); } 100% { transform: none; } }
+@keyframes ap-flick { 0% { transform: scaleY(.12); } 100% { transform: none; } }
 
 /* =====================================================================
    6 · report (the movement)

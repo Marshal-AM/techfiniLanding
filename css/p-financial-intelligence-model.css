@@ -111,13 +111,12 @@ html.js .pp-fim [data-fim-ro], html.js .pp-fim .fim-verdict span { opacity: 0; }
    STATS · numbers on glass
    ===================================================================== */
 .pp-fim .fim-stats { position: relative; padding: clamp(40px, 8vh, 90px) 0 0; }
-.pp-fim .fim-stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; perspective: 1200px; }
+.pp-fim .fim-stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .pp-fim .fim-stat {
   --mx: 50%; --my: 0%;
   position: relative; display: flex; flex-direction: column; min-height: 260px; padding: 26px 26px 28px; border-radius: 26px; overflow: hidden;
   background: radial-gradient(320px circle at var(--mx) var(--my), rgba(244, 224, 122, .13), transparent 65%), var(--fim-glass);
   box-shadow: inset 0 0 0 1px var(--fim-edge), inset 0 1px 0 rgba(255, 255, 255, .12), 0 40px 80px -50px rgba(0, 0, 0, .8);
-  transform-style: preserve-3d;
 }
 .pp-fim .fim-stat::after { content: ""; position: absolute; inset: -40% -60%; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .07) 48%, rgba(244, 224, 122, .08) 51%, transparent 57%); transform: translateX(var(--fim-sh, -60%)); transition: transform 1.4s var(--e-out); }
 .pp-fim .fim-stat:hover::after { --fim-sh: 60%; }
@@ -333,7 +332,7 @@ html.js .pp-fim [data-fim-ro], html.js .pp-fim .fim-verdict span { opacity: 0; }
 .pp-fim .fim-pdf { stroke: rgba(243, 239, 230, .6); stroke-width: 1.6; }
 .pp-fim .fim-lock rect { fill: var(--gold); }
 .pp-fim .fim-shackle { stroke: var(--gold); stroke-width: 2.2; transform-origin: 25px 25px; transition: transform .8s var(--e-out) .4s; }
-.pp-fim .fim-ch.is-on .fim-shackle { transform: translate(4px, -3px) rotate(28deg); }
+.pp-fim .fim-ch.is-on .fim-shackle { transform: translateY(-5px); }
 .pp-fim .fim-ok-p { stroke: var(--fim-ok); stroke-width: 2.4; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .8s var(--e-out) .6s; }
 .pp-fim .fim-ch.is-on .fim-ok-p { stroke-dashoffset: 0; }
 .pp-fim .fim-v1-w { width: 100%; height: 44px; fill: none; }
@@ -530,8 +529,8 @@ html.js .pp-fim [data-fim-ro], html.js .pp-fim .fim-verdict span { opacity: 0; }
   .pp-fim .fim-ch.is-on .fim-ch-tx > :nth-child(2) { transition-delay: .06s; }
   .pp-fim .fim-ch.is-on .fim-ch-tx > :nth-child(3) { transition-delay: .12s; }
   .pp-fim .fim-ch.is-on .fim-ch-tx > :nth-child(4) { transition-delay: .18s; }
-  .pp-fim .fim-ch-vis > * { opacity: 0; transform: perspective(1400px) translateY(60px) rotateX(10deg) scale(.94); }
-  .pp-fim .fim-ch.is-past .fim-ch-vis > * { transform: perspective(1400px) translateY(-60px) rotateX(-8deg) scale(.96); }
+  .pp-fim .fim-ch-vis > * { opacity: 0; transform: translateY(70px) scale(.94); }
+  .pp-fim .fim-ch.is-past .fim-ch-vis > * { transform: translateY(-70px) scale(.96); }
   .pp-fim .fim-ch.is-on .fim-ch-vis > * { opacity: 1; transform: none; transition-delay: .08s; }
 }
 @media (min-width: 1000px) and (min-height: 620px) and (max-height: 860px) and (prefers-reduced-motion: no-preference) {

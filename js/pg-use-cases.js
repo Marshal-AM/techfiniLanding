@@ -1,8 +1,8 @@
 /* TechFini · Use Cases · "Ten problems. Ten screens."
    Hero: a 3D index drum of the ten use-case titles (CSS 3D, one transform per frame). Scroll turns it through a pinned
-   run with a soft detent on each title, the cursor tilts and nudges it, the focused title turns solid gold serif and
+   run with a soft detent on each title, the cursor drifts it a few pixels (straight parallax, never a lean), the focused title turns solid gold serif and
    clicking any title jumps to its spread. Then ten spreads that slide over one another (pinSpacing:false pins, each
-   covered spread sinks, lifts or tilts away under a veil), each with a drawn screen whose three numbered callouts
+   covered spread sinks, lifts or drifts back under a veil), each with a drawn screen whose three numbered callouts
    draw leader lines to the parts they name and take turns lighting up; a different entrance per screen; a dark FOR
    NBFCS interlude between the halves; and a mini index that follows the current case. Transforms and opacity only;
    loops and timers pause off screen; reduced motion gets a flat index and screens at rest. */
@@ -39,7 +39,7 @@
      ===================================================================== */
   const drum = $("[data-uc-drum]"), rot = $("[data-uc-rot]"), its = $$(".uc-dr-it", rot);
   const chipN = $("[data-uc-chip-n]"), chipI = $$("[data-uc-chip-i]"), aud = $("[data-uc-aud]"), legendA = $$(".uc-legend a");
-  let A = 19, R = 260, cur = 0, target = 0, nud = 0, nudT = 0, tilt = 0, tiltT = 0, focus = -1, heroVis = true, dirty = true;
+  let A = 19, R = 260, cur = 0, target = 0, nud = 0, nudT = 0, px = 0, pxT = 0, py = 0, pyT = 0, focus = -1, heroVis = true, dirty = true;
   const fitDrum = () => {
     if (reduce) return;
     const mob = !desk();
@@ -70,7 +70,7 @@
   };
   const render = () => {
     const p = cur + nud;
-    rot.style.transform = `translateZ(${(-R).toFixed(1)}px) rotateY(${tilt.toFixed(2)}deg) rotateX(${(p * A).toFixed(3)}deg)`;
+    rot.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,${(-R).toFixed(1)}px) rotateX(${(p * A).toFixed(3)}deg)`;
     for (let i = 0; i < its.length; i++) {
       const it = its[i], d = Math.abs((p - i) * A);
       const o = d >= 80 ? 0 : Math.pow(Math.cos((d * Math.PI) / 180), 2.6);
@@ -89,20 +89,21 @@
     fitTitles(); fitDrum();
     gsap.ticker.add(() => {
       if (!heroVis) return;
-      const dc = target - cur, dn = nudT - nud, dt = tiltT - tilt;
-      if (!dirty && Math.abs(dc) < 2e-4 && Math.abs(dn) < 2e-4 && Math.abs(dt) < 2e-3) return;
+      const dc = target - cur, dn = nudT - nud, dx = pxT - px, dy = pyT - py;
+      if (!dirty && Math.abs(dc) < 2e-4 && Math.abs(dn) < 2e-4 && Math.abs(dx) < .02 && Math.abs(dy) < .02) return;
       dirty = false;
-      cur += dc * .085; nud += dn * .07; tilt += dt * .07;
+      cur += dc * .085; nud += dn * .07; px += dx * .07; py += dy * .07;
       render();
     });
     if (fine) {
       hero.addEventListener("pointermove", (e) => {
         if (e.target.closest(".uc-legend")) return;
         const r = hero.getBoundingClientRect();
-        tiltT = ((e.clientX - r.left) / r.width - .6) * -9;
-        nudT = (.5 - (e.clientY - r.top) / r.height) * 1.1;
+        // the drum never leans with the pointer: it only drifts a few pixels (straight parallax)
+        pxT = ((e.clientX - r.left) / r.width - .6) * -22;
+        pyT = ((e.clientY - r.top) / r.height - .5) * -14;
       }, { passive: true });
-      hero.addEventListener("pointerleave", () => { tiltT = 0; nudT = 0; });
+      hero.addEventListener("pointerleave", () => { pxT = 0; pyT = 0; });
     }
     // hovering a legend number turns the drum to it
     legendA.forEach((a) => a.addEventListener("pointerenter", () => { if (fine) nudT = +a.dataset.ucGo - target; }));
@@ -118,12 +119,12 @@
   /* hero intro, once the entry curtain lifts */
   if (!reduce) {
     const words = $$(".uc-h1-w"), chip = $(".uc-chip-hero"), rest = [$(".uc-hero-k"), $(".uc-hero-st"), $(".uc-hero-lede"), ...$$(".uc-lg-g")];
-    gsap.set(words, { yPercent: 110 }); gsap.set(chip, { scale: 0, rotation: -25 }); gsap.set(rest, { opacity: 0, y: 22 });
+    gsap.set(words, { yPercent: 110 }); gsap.set(chip, { scale: 0 }); gsap.set(rest, { opacity: 0, y: 22 });
     gsap.set([$$(".uc-x"), $(".uc-drum-win"), $(".uc-hero-hint")], { opacity: 0 }); gsap.set(rot, { opacity: 0 });
     TF.ready.then(() => {
       gsap.timeline({ defaults: { ease: "expo.out" } })
         .to(words, { yPercent: 0, duration: 1.3, stagger: .1 }, 0)
-        .to(chip, { scale: 1, rotation: 0, duration: 1, ease: "back.out(2)" }, .45)
+        .to(chip, { scale: 1, duration: 1, ease: "back.out(2)" }, .45)
         .to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .25)
         .to(rot, { opacity: 1, duration: 1.2, ease: "power2.out" }, .1)
         .to([$$(".uc-x"), $(".uc-drum-win"), $(".uc-hero-hint")], { opacity: 1, duration: .8, stagger: .05 }, .7);
@@ -286,7 +287,7 @@
     },
     rise(s) {
       return gsap.timeline()
-        .from(s, { y: 170, rotationY: -36, rotationX: 18, rotationZ: -5, opacity: 0, transformPerspective: 1400, duration: 1.6, ease: "expo.out" })
+        .from(s, { y: 190, scale: .9, opacity: 0, duration: 1.6, ease: "expo.out" })
         .from($$(".s-tp-home .s-tile, .s-lite, .s-mh", s), { opacity: 0, scale: .5, duration: .7, stagger: .035, ease: "back.out(2)" }, .45);
     },
     slide(s) {
@@ -301,16 +302,16 @@
     },
     flip(s) {
       return gsap.timeline()
-        .from(s, { rotationX: -72, transformOrigin: "50% 0%", transformPerspective: 1300, y: 30, opacity: 0, duration: 1.4, ease: "expo.out" })
+        .fromTo(s, { clipPath: "inset(0% 0% 100% 0%)", y: 40, opacity: 0 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, opacity: 1, duration: 1.4, ease: "expo.out", clearProps: "clipPath" })
         .from($(".s-ring .v", s), { strokeDashoffset: 100, duration: 1.4, ease: "expo.out" }, .5)
         .add(count($(".s-ring b", s), 35, (v) => Math.round(v), 1.3), .5)
-        .from($(".s-stamp", s), { scale: 2.6, rotation: -45, opacity: 0, duration: .8, ease: "back.out(2.2)" }, 1.15)
+        .from($(".s-stamp", s), { scale: 2.6, opacity: 0, duration: .8, ease: "back.out(2.2)" }, 1.15)
         .from($$(".s-stats > div, .s-why", s), { y: 18, opacity: 0, duration: .8, stagger: .08, ease: "power3.out" }, .8);
     },
     drop(s) {
       const sp = $(".s-pf-sp path", s), L = sp.getTotalLength();
       return gsap.timeline()
-        .from(s, { y: -230, rotation: -9, opacity: 0, duration: 1.5, ease: "back.out(1.25)" })
+        .from(s, { y: -230, opacity: 0, duration: 1.5, ease: "back.out(1.25)" })
         .fromTo(sp, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" }, .6)
         .from($$(".s-pf-acts > span, .s-pf-bill, .s-pf-ideas > *, .s-pf-c", s), { y: 22, opacity: 0, duration: .7, stagger: .06, ease: "power3.out" }, .7)
         .from($(".s-pf-ring .v", s), { strokeDashoffset: 100, duration: 1.2, ease: "expo.out" }, 1);
@@ -318,7 +319,7 @@
     stamp(s) {
       return gsap.timeline()
         .from(s, { scale: 1.07, opacity: 0, duration: 1.1, ease: "expo.out" })
-        .from($(".s-dec-v", s), { scale: 2, rotation: -12, opacity: 0, duration: .75, ease: "back.out(2.4)" }, .35)
+        .from($(".s-dec-v", s), { scale: 2, opacity: 0, duration: .75, ease: "back.out(2.4)" }, .35)
         .from($(".s-gauge path.v", s), { strokeDashoffset: 100, duration: 1.4, ease: "expo.out" }, .4)
         .fromTo($(".s-needle", s), { rotation: -90, svgOrigin: "60 62" }, { rotation: 41, svgOrigin: "60 62", duration: 1.6, ease: "elastic.out(1, .55)" }, .4)
         .add(count($(".s-gauge > b", s), 730, (v) => Math.round(v), 1.3), .4)
@@ -353,8 +354,8 @@
       const rs = $$(".s-ca-r", s), top0 = rs[0].offsetTop;
       return gsap.timeline()
         .from(s, { y: 40, opacity: 0, duration: .8, ease: "expo.out" })
-        .from(rs, { y: (k) => -(rs[k].offsetTop - top0) + k * 5, rotation: (k) => (k % 2 ? 3 : -3.5), opacity: 0, duration: 1, ease: "power3.out", stagger: { each: .14, from: "end" } }, .3)
-        .from($$(".s-ca-r .s-chip", s), { scale: 1.9, rotation: -8, opacity: 0, duration: .6, stagger: .12, ease: "back.out(2.6)" }, 1.2)
+        .from(rs, { y: (k) => -(rs[k].offsetTop - top0) + k * 5, opacity: 0, duration: 1, ease: "power3.out", stagger: { each: .14, from: "end" } }, .3)
+        .from($$(".s-ca-r .s-chip", s), { scale: 1.9, opacity: 0, duration: .6, stagger: .12, ease: "back.out(2.6)" }, 1.2)
         .from($$(".s-dpd i", s), { scaleX: 0, duration: 1, stagger: .1, ease: "expo.out" }, 1.1);
     },
   };
@@ -376,7 +377,7 @@
     const tl = gsap.timeline({ paused: true });
     tl.from($(".uc-meta", c), { opacity: 0, y: 14, duration: .7, ease: "power3.out" }, 0)
       .from($$(".uc-tl-in", c), { yPercent: 112, duration: 1.15, stagger: .09, ease: "expo.out" }, .05)
-      .from($$(".uc-t .uc-chip", c), { scale: 0, rotation: -24, duration: .9, ease: "back.out(2.2)" }, .5)
+      .from($$(".uc-t .uc-chip", c), { scale: 0, duration: .9, ease: "back.out(2.2)" }, .5)
       .from($(".uc-sub", c), { opacity: 0, y: 18, duration: .9, ease: "expo.out" }, .35)
       .from([...$(".uc-more", c).children, $(".uc-act", c)], { opacity: 0, y: 26, duration: .9, stagger: .07, ease: "expo.out" }, .5)
       .from($(".uc-ill", c), { opacity: 0, duration: .6 }, .3)
@@ -409,7 +410,7 @@
         const orig = () => `50% ${Math.round(Math.max(innerHeight / 2, p.offsetHeight - innerHeight / 2))}px`;
         const tl = gsap.timeline({ defaults: { ease: "none" } });
         if (kind === "lift") tl.fromTo(inn, { y: 0 }, { y: () => -innerHeight * .2 }, 0);
-        else if (kind === "tilt") tl.fromTo(inn, { rotationX: 0, scale: 1, transformPerspective: 1600, transformOrigin: orig }, { rotationX: 9, scale: .92, transformPerspective: 1600, transformOrigin: orig }, 0);
+        else if (kind === "drift") tl.fromTo(inn, { y: 0, scale: 1, transformOrigin: orig }, { y: () => -innerHeight * .07, scale: .93, transformOrigin: orig }, 0);
         else tl.fromTo(inn, { scale: 1, transformOrigin: orig }, { scale: .9, transformOrigin: orig }, 0);
         tl.fromTo(veil, { opacity: 0 }, { opacity: .5 }, 0);
         ST.create({

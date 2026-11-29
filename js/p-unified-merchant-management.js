@@ -254,11 +254,12 @@
   }
   if (apr) $$(".umm-slip", apr).forEach((sl, i, a) => { if (i < a.length - 1) sl.insertAdjacentHTML("beforeend", '<i class="umm-slip-arw" aria-hidden="true"></i>'); $(".umm-stamp", sl).insertAdjacentHTML("beforeend", '<i class="umm-ring" aria-hidden="true"></i>'); });
   if (anim && apr) {
-    const slips = $$(".umm-slip", apr), ROT = [-14, 9, -6, 12];
+    const slips = $$(".umm-slip", apr);
     const stampT = slips.map((sl, i) => {
       const st = $(".umm-stamp", sl), ring = $(".umm-ring", sl), solid = $(".umm-slip-solid", sl), rec = $$(".umm-rec i", sl), arw = $(".umm-slip-arw", sl);
       const t = gsap.timeline({ paused: true });
-      t.fromTo(st, { opacity: 0, scale: 2.7, rotation: ROT[i] - 30 }, { opacity: 1, scale: 1, rotation: ROT[i], duration: .3, ease: "power4.in" })
+      // the stamp slams straight down: scale and opacity only, it lands level
+      t.fromTo(st, { opacity: 0, scale: 2.7 }, { opacity: 1, scale: 1, duration: .3, ease: "power4.in" })
         .fromTo(sl, { y: 0 }, { y: 7, duration: .07, ease: "power2.out", yoyo: true, repeat: 1 }, .3)
         .fromTo(ring, { opacity: .8, scale: .95 }, { opacity: 0, scale: 1.75, duration: .6, ease: "expo.out" }, .3)
         .fromTo(solid, { opacity: 0 }, { opacity: 1, duration: .3 }, .3)
@@ -294,15 +295,15 @@
   if (hub) $$(".umm-mod", hub).forEach((m) => { m.insertAdjacentHTML("afterbegin", '<i class="umm-mod-s" aria-hidden="true"></i>'); $(".umm-mod-w", m).insertAdjacentHTML("afterbegin", '<i class="umm-mod-r"></i>'); });
   if (anim && hub) {
     const mods = $$(".umm-mod", hub), cons = $$(".umm-con", hub), ring = $(".umm-core-ring", hub), core = $$(".umm-core > *", hub);
-    const FROM = [[-250, -150, -16], [150, -250, 14], [-300, 120, 10], [-200, -260, -12]];
+    const FROM = [[-250, -150], [150, -250], [-300, 120], [-200, -260]];
     const k = () => hub.offsetWidth / 560;
     prep([...cons, ring]);
     const tl = gsap.timeline({ paused: true });
     tl.to(ring, { strokeDashoffset: 0, duration: 1, ease: "power2.inOut" }, 0)
       .fromTo(core, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, stagger: .12 }, .45);
     mods.forEach((m, i) => {
-      const at = 1.1 + i * .7, [fx, fy, fr] = FROM[i];
-      tl.fromTo(m, { x: () => fx * k(), y: () => fy * k(), rotation: fr, scale: .84, opacity: .45 }, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1, ease: "back.out(1.25)" }, at)
+      const at = 1.1 + i * .7, [fx, fy] = FROM[i];
+      tl.fromTo(m, { x: () => fx * k(), y: () => fy * k(), scale: .84, opacity: .45 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1, ease: "back.out(1.25)" }, at)
         .fromTo($(".umm-mod-s", m), { opacity: 0 }, { opacity: 1, duration: .3 }, at + .8)
         .fromTo($(".umm-mod-r", m), { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.2)" }, at + .85)
         .to(cons[i], { strokeDashoffset: 0, duration: .35, ease: "power2.out" }, at + .85);
@@ -454,7 +455,9 @@
      ===================================================================== */
   const ctl = $(".umm-ctl"), chain = ctl && $("[data-umm-chain]", ctl);
   offWatch(ctl);
-  const LINK = '<svg viewBox="0 0 46 24" focusable="false"><rect class="lk" pathLength="1" x="1" y="7" width="26" height="10" rx="5"/><rect class="lk" pathLength="1" x="19" y="7" width="26" height="10" rx="5"/><rect class="fl" pathLength="1" x="1" y="7" width="26" height="10" rx="5"/><rect class="fl" pathLength="1" x="19" y="7" width="26" height="10" rx="5"/></svg>';
+  // two drawings of the chain link: across for wide screens, down for phones (drawn upright, never rotated)
+  const LINK = '<svg class="umm-lk-h" viewBox="0 0 46 24" focusable="false"><rect class="lk" pathLength="1" x="1" y="7" width="26" height="10" rx="5"/><rect class="lk" pathLength="1" x="19" y="7" width="26" height="10" rx="5"/><rect class="fl" pathLength="1" x="1" y="7" width="26" height="10" rx="5"/><rect class="fl" pathLength="1" x="19" y="7" width="26" height="10" rx="5"/></svg>'
+    + '<svg class="umm-lk-v" viewBox="0 0 24 46" focusable="false"><rect class="lk" pathLength="1" x="7" y="1" width="10" height="26" rx="5"/><rect class="lk" pathLength="1" x="7" y="19" width="10" height="26" rx="5"/><rect class="fl" pathLength="1" x="7" y="1" width="10" height="26" rx="5"/><rect class="fl" pathLength="1" x="7" y="19" width="10" height="26" rx="5"/></svg>';
   if (chain) $$(".umm-blk", chain).forEach((b, i, a) => { b.insertAdjacentHTML("afterbegin", '<i class="umm-blk-d" aria-hidden="true"></i><i class="umm-blk-f" aria-hidden="true"></i>'); if (i < a.length - 1) b.insertAdjacentHTML("beforeend", `<span class="umm-link" aria-hidden="true">${LINK}</span>`); });
   if (anim && chain) {
     const blks = $$(".umm-blk", chain), GL = "0123456789abcdef";

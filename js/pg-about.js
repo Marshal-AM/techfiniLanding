@@ -2,7 +2,7 @@
    hero: the team photo opens as a panoramic pill, then flies into its slot between the words; the caps rise around it
    values: each line fills word by word with ink as it scrolls through, then its sticker pops on
    investors: the angels are halftone prints on canvas (redrawn only while animating) that develop into the photo
-              through a loupe that grows from the pointer (transform-only); the gallery plane un-tilts on scroll
+              through a loupe that grows from the pointer (transform-only); the prints rise into a level grid on scroll, columns at different speeds
    join: big role rows with a photo that follows the pointer */
 (() => {
   "use strict";
@@ -28,9 +28,9 @@
   if (!reduce) {
     gsap.set(words, { yPercent: 120 });
     gsap.set(chips[0], { opacity: 0 });
-    gsap.set(chips.slice(1), { scale: 0, rotate: -24 });
+    gsap.set(chips.slice(1), { scale: 0 });
     gsap.set(fades, { opacity: 0, y: 16 });
-    gsap.set(hire, { scale: 0, rotate: -50 });
+    gsap.set(hire, { scale: 0, y: 24 });
   }
 
   const heroIntro = () => {
@@ -51,9 +51,9 @@
       .to(words, { yPercent: 0, duration: 1.3, stagger: .05, ease: "expo.out" }, 1.4)
       .set(chips[0], { opacity: 1 }, 2.2)
       .set(fly, { display: "none" }, 2.24)
-      .to(chips.slice(1), { scale: 1, rotate: 0, duration: 1.05, stagger: .13, ease: "back.out(1.9)" }, 1.85)
+      .to(chips.slice(1), { scale: 1, duration: 1.05, stagger: .13, ease: "back.out(1.9)" }, 1.85)
       .to(fades, { opacity: 1, y: 0, duration: 1, stagger: .12, ease: "expo.out" }, 2.1)
-      .to(hire, { scale: 1, rotate: 8, duration: 1, ease: "back.out(2.2)" }, 2.45);
+      .to(hire, { scale: 1, y: 0, duration: 1, ease: "back.out(2.2)" }, 2.45);
   };
   TF.ready.then(heroIntro);
 
@@ -196,11 +196,9 @@
     };
 
     if (fine) {
-      const rx = gsap.quickTo(fig, "rotationX", { duration: .7, ease: "power3" }), ry = gsap.quickTo(fig, "rotationY", { duration: .7, ease: "power3" });
-      gsap.set(fig, { transformPerspective: 900 });
+      // the print stays level: the pointer only opens the loupe (and the card lifts a few px in CSS)
       hit.addEventListener("pointerenter", (e) => open(e.offsetX, e.offsetY));
-      hit.addEventListener("pointerleave", (e) => { close(e.offsetX, e.offsetY); if (!reduce) { rx(0); ry(0); } });
-      if (!reduce) hit.addEventListener("pointermove", (e) => { rx((e.offsetY / H - .5) * -10); ry((e.offsetX / W - .5) * 12); }, { passive: true });
+      hit.addEventListener("pointerleave", (e) => close(e.offsetX, e.offsetY));
     } else {
       // touch: a portrait develops while it crosses the middle of the screen
       new IntersectionObserver(([e]) => (e.isIntersecting ? open(W / 2, H / 2) : close(W / 2, H / 2)), { rootMargin: "-38% 0px -38% 0px" }).observe(ph);
@@ -222,33 +220,33 @@
   let rzT, lastW = innerWidth;
   addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; prints.forEach((p) => p.resize()); }, 180); });
 
-  // the gallery plane lies tilted back and stands up as it scrolls in; the stamp lands when it is flat
-  const plane = $(".ab-plane", gal), stamp = $(".ab-stamp", gal);
+  // the prints rise straight into a level grid, each column at its own speed, and settle from a slight zoom; the stamp lands when they are home
+  const stamp = $(".ab-stamp", gal);
   if (!reduce) {
-    const k = isPhone() ? .45 : 1, zs = [170, 40, 230, 90, 60, 210, 20, 150];
+    const k = isPhone() ? .45 : 1, ys = [190, 60, 260, 120, 90, 240, 40, 170];
     const range = { trigger: gal, start: "top 98%", end: "top 30%", scrub: 1 };
-    gsap.fromTo(plane, { rotateX: 34 * k, rotateZ: -7 * k, y: 70 * k }, { rotateX: 0, rotateZ: 0, y: 0, ease: "none", scrollTrigger: range });
-    gsap.fromTo(cardEls, { z: (i) => zs[i] * k }, { z: 0, ease: "none", scrollTrigger: { ...range } });
+    gsap.fromTo(cardEls, { y: (i) => ys[i % ys.length] * k, opacity: .25 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: range });
+    gsap.fromTo(cardEls.map((c) => $(".ab-ph", c)), { scale: .86 }, { scale: 1, ease: "none", scrollTrigger: { ...range } });
     gsap.set(stamp, { opacity: 0 });
     ST.create({ trigger: gal, start: "top 34%", once: true, onEnter: () => {
       gsap.timeline()
-        .fromTo(stamp, { scale: 2.8, opacity: 0, rotate: -60 }, { scale: 1, opacity: 1, rotate: -14, duration: .5, ease: "power4.in" })
+        .fromTo(stamp, { scale: 2.8, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: "power4.in" })
         .fromTo(gal, { y: 7 }, { y: 0, duration: .7, ease: "elastic.out(1, .3)" });
     } });
-  } else gsap.set(stamp, { rotate: -14 });
+  }
 
   /* ================= join: the photo that follows the pointer ================= */
   const rw = $("[data-ab-roles]"), flt = $(".ab-float", rw), fimgs = $$("img", flt);
   if (fine && !reduce) {
     fimgs.forEach((im) => gsap.set(im, { scale: 2.5, transformOrigin: `${im.style.getPropertyValue("--ox")} ${im.style.getPropertyValue("--oy")}` }));
-    gsap.set(flt, { xPercent: 12, yPercent: -55, scale: .3, opacity: 0, rotate: -8, autoAlpha: 0 });
-    const qx = gsap.quickTo(flt, "x", { duration: .65, ease: "power3" }), qy = gsap.quickTo(flt, "y", { duration: .65, ease: "power3" }), qr = gsap.quickTo(flt, "rotate", { duration: .9, ease: "power3" });
-    const settle = gsap.delayedCall(.12, () => qr(-4)).pause();
+    // the photo stays level: it only glides after the pointer
+    gsap.set(flt, { xPercent: 12, yPercent: -55, scale: .3, opacity: 0, autoAlpha: 0 });
+    const qx = gsap.quickTo(flt, "x", { duration: .65, ease: "power3" }), qy = gsap.quickTo(flt, "y", { duration: .65, ease: "power3" });
     let lx = null, cur = 0;
     rw.addEventListener("pointermove", (e) => {
       const r = rw.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       if (lx === null) { gsap.set(flt, { x, y }); lx = x; }
-      qx(x); qy(y); qr(clamp((x - lx) * .8, -16, 16)); lx = x; settle.restart(true);
+      qx(x); qy(y); lx = x;
     }, { passive: true });
     $$(".ab-role", rw).forEach((a) => a.addEventListener("pointerenter", () => {
       const k = +a.dataset.crop;

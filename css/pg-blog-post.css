@@ -127,7 +127,7 @@ body.pg-blog-post {
 .pg-blog-post .bp-sub { padding: 0 0 clamp(70px, 10vh, 120px); }
 .pg-blog-post .bp-coupon { position: relative; padding: 14px; border: 2px dashed rgba(11, 15, 26, .45); border-radius: 10px; max-width: 1180px; margin: 0 auto; }
 .pg-blog-post .bp-scis { position: absolute; top: -15px; left: 48px; width: 28px; height: 28px; padding: 3px; background: var(--bp-paper); color: var(--bp-gold-ink); }
-.pg-blog-post .bp-scis svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; transform: rotate(-90deg); }
+.pg-blog-post .bp-scis svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .pg-blog-post .bp-coupon-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px clamp(24px, 4vw, 70px); align-items: end; padding: clamp(28px, 4vw, 56px); border-radius: 4px; background: var(--bp-ink); color: #f3efe6; }
 .pg-blog-post .bp-coupon-h { font: 500 clamp(30px, 3.4vw, 54px)/1 var(--f-sans); letter-spacing: -.045em; }
 .pg-blog-post .bp-coupon-h em { display: block; margin-top: 10px; font-size: .62em; line-height: 1.12; color: var(--gold); letter-spacing: -.01em; }
@@ -140,7 +140,7 @@ body.pg-blog-post {
 .pg-blog-post .bp-field .btn { flex: none; }
 .pg-blog-post .bp-err { min-height: 1.4em; margin-top: 10px; color: #f08a70; text-transform: none; letter-spacing: .04em; }
 .pg-blog-post .bp-done { display: flex; align-items: center; gap: 16px; font: 400 clamp(22px, 2vw, 30px)/1.2 var(--f-serif); }
-.pg-blog-post .bp-done i { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); font: 500 10px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; font-style: normal; transform: rotate(-10deg); }
+.pg-blog-post .bp-done i { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); font: 500 10px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
 
 /* =====================================================================
    responsive

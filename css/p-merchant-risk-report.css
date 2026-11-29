@@ -10,7 +10,7 @@ body.pp-mrr {
   --mrr-glow: rgba(213, 179, 84, .18);
   --mrr-hair: rgba(213, 179, 84, .22);
 }
-body.pp-mrr.t-light { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr-hair: rgba(168, 120, 28, .28); }
+body.pp-mrr [data-theme="light"] { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr-hair: rgba(168, 120, 28, .28); }
 
 /* shared bits */
 .pp-mrr .mrr-c { position: absolute; width: 14px; height: 14px; pointer-events: none; }
@@ -71,7 +71,7 @@ body.pp-mrr.t-light { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr-hair: rgba(1
 .pp-mrr .mrr-core span { font-size: max(10px, calc(var(--R) * .036)); color: rgba(243, 239, 230, .8); letter-spacing: -.01em; }
 .pp-mrr .mrr-core em { font-style: normal; margin-top: calc(var(--R) * .03); font-size: max(8px, calc(var(--R) * .024)); color: var(--mrr-amb); padding: .55em .9em; border: 1px solid rgba(234, 163, 60, .45); border-radius: 99px; }
 
-.pp-mrr .mrr-stamp, .pp-mrr .mrr-cstamp { display: inline-flex; align-items: center; gap: .45em; padding: .38em .6em .38em .4em; border: 2px solid var(--mrr-amb); border-radius: .3em; color: var(--mrr-amb); transform: rotate(-12deg); }
+.pp-mrr .mrr-stamp, .pp-mrr .mrr-cstamp { display: inline-flex; align-items: center; gap: .45em; padding: .38em .6em .38em .4em; border: 2px solid var(--mrr-amb); border-radius: .3em; color: var(--mrr-amb); }
 .pp-mrr .mrr-stamp { position: absolute; left: 63%; top: 12%; font-size: max(11px, calc(var(--R) * .055)); background: rgba(7, 8, 13, .55); }
 .pp-mrr .mrr-stamp i, .pp-mrr .mrr-cstamp i { font: 600 .8em/1 var(--f-sans); font-style: normal; width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; }
 .pp-mrr .mrr-stamp b, .pp-mrr .mrr-cstamp b { font: 600 1em/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; }
@@ -116,7 +116,7 @@ body.pp-mrr.t-light { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr-hair: rgba(1
 .pp-mrr .mrr-pains b { font-weight: 500; font-size: 18px; letter-spacing: -.02em; }
 .pp-mrr .mrr-pains small { margin-top: 4px; font-size: 14px; color: var(--fg-2); }
 
-.pp-mrr .mrr-card-stage { perspective: 1400px; }
+.pp-mrr .mrr-card-stage { position: relative; }
 .pp-mrr .mrr-card { position: relative; padding: clamp(20px, 2.2vw, 32px); border-radius: 22px; overflow: hidden; color: #f3efe6;
   background: radial-gradient(120% 70% at 100% 0%, rgba(213, 179, 84, .12), transparent 60%), linear-gradient(180deg, #10121b, #0a0b11);
   box-shadow: 0 0 0 1px var(--mrr-hair), 0 50px 100px -40px rgba(0, 0, 0, .8); transform-origin: 50% 100%; }
@@ -229,12 +229,11 @@ body.pp-mrr.t-light { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr-hair: rgba(1
 .pp-mrr .mrr-legend .pass i { background: var(--mrr-gold); }
 .pp-mrr .mrr-legend .flag i { background: var(--mrr-amb); }
 .pp-mrr .mrr-legend .miss i { border: 1.5px dashed var(--mrr-red); }
-.pp-mrr .mrr-tiles { display: grid; grid-template-columns: repeat(11, 1fr); gap: clamp(4px, .5vw, 8px); margin-top: 18px; perspective: 900px; }
+.pp-mrr .mrr-tiles { display: grid; grid-template-columns: repeat(11, 1fr); gap: clamp(4px, .5vw, 8px); margin-top: 18px; }
 .pp-mrr .mrr-tile { position: relative; aspect-ratio: 1; }
-.pp-mrr .mrr-tile-in { position: absolute; inset: 0; transform-style: preserve-3d; }
-.pp-mrr .mrr-tile-in > * { position: absolute; inset: 0; border-radius: 22%; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pp-mrr .mrr-tile-in { position: absolute; inset: 0; }
+.pp-mrr .mrr-tile-in > * { position: absolute; inset: 0; border-radius: 22%; display: grid; place-items: center; }
 .pp-mrr .mrr-tf { border: 1px dashed color-mix(in srgb, var(--fg) 22%, transparent); font: 500 9px/1 var(--f-mono); color: var(--fg-3); }
-.pp-mrr .mrr-tb { transform: rotateY(180deg); }
 .pp-mrr .mrr-tile.pass .mrr-tb { background: linear-gradient(145deg, #f0d982, #c9a240); }
 .pp-mrr .mrr-tile.flag .mrr-tb { background: var(--mrr-amb); color: #07080d; font: 600 15px/1 var(--f-sans); }
 .pp-mrr .mrr-tile.miss .mrr-tb { border: 1.5px dashed var(--mrr-red); color: var(--mrr-red); font: 500 13px/1 var(--f-mono); }

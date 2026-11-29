@@ -27,7 +27,7 @@
       done.innerHTML = `<i aria-hidden="true">Filed</i><span></span>`;
       $("span", done).textContent = `Thank you. We’ll write to ${v.replace(/[<>&"]/g, "")} when there’s something new.`;
       f.replaceWith(done);
-      if (gsap && !reduce) { gsap.from($("i", done), { scale: 2.2, rotate: -40, opacity: 0, duration: .7, ease: "back.out(2.2)" }); gsap.from($("span", done), { opacity: 0, y: 14, duration: .8, ease: "expo.out", delay: .1 }); }
+      if (gsap && !reduce) { gsap.from($("i", done), { scale: 2.2, opacity: 0, duration: .7, ease: "back.out(2.2)" }); gsap.from($("span", done), { opacity: 0, y: 14, duration: .8, ease: "expo.out", delay: .1 }); }
       ST?.refresh();
     });
   });
@@ -91,7 +91,7 @@
     gsap.set(words, { yPercent: 115 });
     gsap.set(rule, { scaleX: 0 });
     gsap.set([dl, bar2], { opacity: 0, y: 12 });
-    gsap.set(dial, { opacity: 0 }); gsap.set(dialW, { scale: .86, rotate: -30 });
+    gsap.set(dial, { opacity: 0 }); gsap.set(dialW, { scale: .86 });
   }
   TF.ready.then(() => {
     if (reduce) return;
@@ -101,7 +101,7 @@
       .to(dl, { opacity: 1, y: 0, duration: .8 }, .3)
       .to(words, { yPercent: 0, duration: 1.3, stagger: .05 }, .35)
       .to(dial, { opacity: 1, duration: 1.2 }, .4)
-      .to(dialW, { scale: 1, rotate: 0, duration: 2, ease: "expo.out" }, .4);
+      .to(dialW, { scale: 1, duration: 2, ease: "expo.out" }, .4);
   });
   // the rings turn with the reading, each at its own rate
   if (!reduce) {
@@ -119,6 +119,6 @@
     });
     $$(".bp-pq", prose).forEach((q) => gsap.from(q, { opacity: 0, x: 40, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: q, start: "top 85%" } }));
     $$(".bp-ol li, .bp-ul li", prose).forEach((li, i) => gsap.from(li, { opacity: 0, x: -20, duration: .9, ease: "expo.out", scrollTrigger: { trigger: li, start: "top 90%" } }));
-    gsap.from(".bp-coupon", { y: 50, rotate: -1, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".bp-coupon", start: "top 88%" } });
+    gsap.from(".bp-coupon", { y: 50, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".bp-coupon", start: "top 88%" } });
   }
 })();

@@ -1,6 +1,6 @@
 /* TechFini · Contact · "Every channel, one conversation."
    hero:    a dot field on canvas; each channel card sends a ripple through it in turn (and when you hover it), so the
-            four ways in visibly become one conversation. Cards tilt toward the pointer; each has its own small loop.
+            four ways in visibly become one conversation. Cards stay level: they lift, a spotlight and their art follow the pointer; each has its own small loop.
    write:   one form, three routes (the original TOPIC config). Switching topic slides the pill, redraws the route to the
             team, and morphs the form with FLIP (transforms only). Floating labels, drawn focus lines, a field-by-field
             progress bar and checklist, inline validation, the company_website honeypot, the dataLayer push, and a
@@ -120,7 +120,7 @@
   const fades = $$(".ct-fade", hero);
   if (anim) {
     gsap.set([...chA, ...chB], { yPercent: 115 });
-    gsap.set(cards, { opacity: 0, y: 70, rotateX: -28, transformOrigin: "50% 100%" });
+    gsap.set(cards, { opacity: 0, y: 70, scale: .96, transformOrigin: "50% 100%" });
   }
   const heroIntro = () => {
     if (!anim) return;
@@ -128,16 +128,19 @@
     tl.to([...chA, ...chB], { yPercent: 0, duration: 1.3, stagger: .028, ease: "expo.out" }, 0)
       .add(() => { const h = hero.getBoundingClientRect(), b = h1.getBoundingClientRect(); emit(b.left - h.left + b.width * .35, b.top - h.top + b.height * .5, 1.2); lastEmit = now; }, .25)
       .fromTo(fades, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1, stagger: .08, ease: "power3.out" }, .45)
-      .to(cards, { opacity: 1, y: 0, rotateX: 0, duration: 1.3, stagger: .09, ease: "expo.out", clearProps: "transform" }, .5)
+      .to(cards, { opacity: 1, y: 0, scale: 1, duration: 1.3, stagger: .09, ease: "expo.out", clearProps: "transform" }, .5)
       .add(() => { started = true; lastEmit = now - 1200; }, 1.4);
   };
   (TF.ready || Promise.resolve()).then(heroIntro);
 
-  /* ---- cards lean toward the pointer ---- */
+  /* ---- cards stay level: they lift a few px, the spotlight follows the pointer (data-spot) and the art drifts (straight parallax) ---- */
   if (anim && fine) cards.forEach((c) => {
-    const rx = gsap.quickTo(c, "rotationX", { duration: .8, ease: "power3" }), ry = gsap.quickTo(c, "rotationY", { duration: .8, ease: "power3" });
-    c.addEventListener("pointermove", (e) => { const b = c.getBoundingClientRect(); ry(((e.clientX - b.left) / b.width - .5) * 9); rx(-((e.clientY - b.top) / b.height - .5) * 9); });
-    c.addEventListener("pointerleave", () => { rx(0); ry(0); });
+    const art = $(".ct-art", c);
+    const cy = gsap.quickTo(c, "y", { duration: .8, ease: "power3" });
+    const ax = art && gsap.quickTo(art, "x", { duration: .9, ease: "power3" }), ay = art && gsap.quickTo(art, "y", { duration: .9, ease: "power3" });
+    c.addEventListener("pointerenter", () => cy(-6));
+    c.addEventListener("pointermove", (e) => { if (!art) return; const b = c.getBoundingClientRect(); ax(((e.clientX - b.left) / b.width - .5) * 14); ay(((e.clientY - b.top) / b.height - .5) * 8); });
+    c.addEventListener("pointerleave", () => { cy(0); if (art) { ax(0); ay(0); } });
   });
 
   /* ---- copy the email address or the phone number ---- */
@@ -343,7 +346,7 @@
     if (!anim) { $(".ct-sent-tick", sent).style.strokeDashoffset = 0; return; }
     const tl = gsap.timeline();
     tl.fromTo(cardBg, { scaleY: h0 / h1n }, { scaleY: 1, duration: 1, ease: "expo.out", clearProps: "transform" }, 0)
-      .fromTo($("svg", sent), { scale: 0, rotate: -40 }, { scale: 1, rotate: 0, duration: .9, ease: "back.out(1.8)" }, .15)
+      .fromTo($("svg", sent), { scale: 0 }, { scale: 1, duration: .9, ease: "back.out(1.8)" }, .15)
       .fromTo($(".ct-sent-tick", sent), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .6, ease: "power2.out" }, .45)
       .fromTo($$(".ct-ring", sent), { scale: 1, opacity: .9 }, { scale: 3.2, opacity: 0, duration: 1.8, stagger: .28, ease: "expo.out" }, .4)
       .fromTo([$(".ct-sent-k", sent), $(".ct-sent-t", sent), $(".ct-sent-p", sent)], { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out" }, .5);

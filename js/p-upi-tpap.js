@@ -1,6 +1,6 @@
 /* UPI TPAP · "Everything UPI, orbiting your app."
-   Hero: a phone paying Meena Stores while nine UPI features orbit it on a tilted 3D ellipse (CSS 3D, billboarded, depth-sorted
-   by the browser in one preserve-3d context, cursor tilts the orbit). Then: one phone morphing Pay / Collect / AutoPay,
+   Hero: a phone paying Meena Stores while nine UPI features orbit it on a 3D ellipse (CSS 3D, billboarded, depth-sorted
+   by the browser in one preserve-3d context; the cursor only slides near cards further than far ones, a straight parallax). Then: one phone morphing Pay / Collect / AutoPay,
    a pinned sticker reel with a micro-animation per feature, a pinned onboarding stepper, UPI ID minting and a
    three-way bank split, and a support trace console. Transforms and opacity only; everything pauses off screen. */
 (() => {
@@ -43,10 +43,8 @@
   // stickers stamp onto the page as they scroll in
   const stamp = (scope) => {
     $$(".tpap-stk:not(.tpap-float)", scope).forEach((el) => {
-      const r = parseFloat(getComputedStyle(el).getPropertyValue("--r")) || -5;
-      gsap.set(el, { rotation: r });
       if (reduce) return;
-      gsap.fromTo(el, { scale: 2.1, rotation: r - 16, opacity: 0 }, { scale: 1, rotation: r, opacity: 1, duration: .7, ease: "back.out(2.4)", scrollTrigger: { trigger: el, start: "top 88%" } });
+      gsap.fromTo(el, { scale: 2.1, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: "back.out(2.4)", scrollTrigger: { trigger: el, start: "top 88%" } });
     });
   };
 
@@ -60,7 +58,7 @@
   const N = cards.length;
   const cst = cards.map((c) => c.style), hst = hph.style;
   const S = { spread: reduce ? 1 : 0, lift: reduce ? 1 : 0 };
-  const tilt = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+  const par = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
   let Rx = 480, Rz = 300, ang = .5, heroOn = true, vel = 0, clock = 0, mobO = false;
   const measure = () => {
     const w = orbit.clientWidth;
@@ -71,19 +69,20 @@
   measure();
   addEventListener("resize", () => { measure(); if (reduce) render(); });
   const render = () => {
-    const sp = S.spread, a = (mobO ? .62 : .4) + tilt.y * .16, b = -.07 + tilt.x * .09;
-    const sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b);
+    // a fixed, level 3D ellipse (no roll, no pointer lean); the pointer shifts each card by its depth, translate only
+    const sp = S.spread, a = mobO ? .62 : .4;
+    const sa = Math.sin(a), ca = Math.cos(a);
     const fade = Math.min(1, sp * 1.5);
     for (let i = 0; i < N; i++) {
       const th = ang + i * TAU / N, s = Math.sin(th);
       const x0 = Math.cos(th) * Rx * sp, z0 = s * Rz * sp;
-      const y = z0 * sa, z = z0 * ca;
-      const X = x0 * cb - y * sb, Y = x0 * sb + y * cb;
+      const y = z0 * sa, z = z0 * ca, d = .5 + (s + 1) * .5;
+      const X = x0 + par.x * 22 * d, Y = y + par.y * 14 * d;
       cst[i].transform = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${z.toFixed(1)}px) translate(-50%,-50%)`;
       cst[i].opacity = ((.52 + (s + 1) * .24) * fade).toFixed(3);
     }
     const l = 1 - S.lift;
-    hst.transform = `translate(-50%,-50%) translate3d(0,${(l * 260).toFixed(1)}px,0) rotateX(${(-tilt.y * 5 + l * 28).toFixed(2)}deg) rotateY(${(tilt.x * 8).toFixed(2)}deg)`;
+    hst.transform = `translate(-50%,-50%) translate3d(${(par.x * 8).toFixed(1)}px,${(l * 260 + par.y * 6).toFixed(1)}px,0) scale(${(1 - l * .12).toFixed(3)})`;
     hst.opacity = Math.min(1, S.lift * 2).toFixed(3);
   };
   render();
@@ -98,8 +97,8 @@
       const f = Math.min(dt, 50);
       clock += f;
       if (!fine) { aim.x = Math.sin(clock * .00035) * .35; aim.y = Math.sin(clock * .00027) * .25; }
-      tilt.x += (aim.x - tilt.x) * .05; tilt.y += (aim.y - tilt.y) * .05;
-      ang += f * (.00017 + Math.min(Math.abs(vel), 60) * .00002) + (aim.x - tilt.x) * .004;
+      par.x += (aim.x - par.x) * .05; par.y += (aim.y - par.y) * .05;
+      ang += f * (.00017 + Math.min(Math.abs(vel), 60) * .00002);
       render();
     });
   }
@@ -108,20 +107,20 @@
   const btn = $("[data-tpap-paybtn]", hph), pbar = $(".tpap-paybar", hph), done = $("[data-tpap-done]", hph), disc = $(".tpap-hp-disc", hph), tickP = $(".tpap-hp-tick path", hph), tickC = $(".tpap-hp-tick", hph);
   const coins = $$("[data-tpap-coins] i", hph), result = $("[data-tpap-result]");
   const pay = gsap.timeline({ repeat: -1, repeatDelay: .6, paused: true });
-  pay.set(done, { opacity: 0 }).set(disc, { yPercent: -50, scale: 0 }).set(pbar, { scaleX: 0 }).set(tickP, { strokeDashoffset: 1 }).set(tickC, { scale: .4, rotation: -30 })
+  pay.set(done, { opacity: 0 }).set(disc, { yPercent: -50, scale: 0 }).set(pbar, { scaleX: 0 }).set(tickP, { strokeDashoffset: 1 }).set(tickC, { scale: .4 })
     .to(btn, { scale: .93, duration: .14, ease: "power2.in" }, 1.4)
     .to(btn, { scale: 1, duration: .6, ease: "elastic.out(1, .45)" })
     .to(pbar, { scaleX: 1, duration: 1.4, ease: "none" }, "<")
     .to(disc, { scale: 1, duration: .7, ease: "expo.out" })
     .to(done, { opacity: 1, duration: .25 }, "<")
-    .to(tickC, { scale: 1, rotation: 0, duration: .8, ease: "back.out(2.4)" }, "<")
+    .to(tickC, { scale: 1, duration: .8, ease: "back.out(2.4)" }, "<")
     .to(tickP, { strokeDashoffset: 0, duration: .45, ease: "power2.out" }, "<.12")
     .add("burst", "<");
   coins.forEach((c, i) => {
     const a = -Math.PI / 2 + (i - (coins.length - 1) / 2) * .42, d = 150 + (i % 3) * 40;
-    pay.fromTo(c, { x: 0, y: 0, scale: .3, opacity: 0, rotation: 0 }, { keyframes: [{ x: Math.cos(a) * d * .7, y: Math.sin(a) * d * .7 - 30, scale: 1, opacity: 1, rotation: 90 + i * 30, duration: .55, ease: "power2.out" }, { x: Math.cos(a) * d, y: Math.sin(a) * d + 120, opacity: 0, rotation: 200 + i * 40, duration: .7, ease: "power1.in" }] }, "burst+=" + i * .03);
+    pay.fromTo(c, { x: 0, y: 0, scale: .3, opacity: 0 }, { keyframes: [{ x: Math.cos(a) * d * .7, y: Math.sin(a) * d * .7 - 30, scale: 1, opacity: 1, duration: .55, ease: "power2.out" }, { x: Math.cos(a) * d, y: Math.sin(a) * d + 120, opacity: 0, scale: .8, duration: .7, ease: "power1.in" }] }, "burst+=" + i * .03);
   });
-  pay.fromTo(result, { rotation: -2, scale: 1 }, { keyframes: [{ rotation: 2, scale: 1.06, duration: .2 }, { rotation: -2, scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, "burst+=.3")
+  pay.fromTo(result, { y: 0, scale: 1 }, { keyframes: [{ y: -6, scale: 1.05, duration: .2 }, { y: 0, scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, "burst+=.3")
     .to({}, { duration: 2.4 })
     .to(done, { opacity: 0, duration: .35 })
     .to(pbar, { scaleX: 0, duration: .01 });
@@ -130,11 +129,11 @@
   const chars = $$(".tpap-h1 > span > span");
   const foot = $$(".tpap-hero-foot > *, .tpap-hero-top > *");
   if (!reduce) {
-    gsap.set(chars, { yPercent: 115, rotation: (i) => [-16, 10, -7, 14, -10, 8, -12][i % 7], opacity: 0 });
+    gsap.set(chars, { yPercent: 115, opacity: 0 });
     gsap.set(foot, { y: 30, opacity: 0 });
     TF.ready.then(() => {
       const tl = gsap.timeline();
-      tl.to(chars, { yPercent: 0, rotation: 0, opacity: 1, duration: 1.2, stagger: .055, ease: "back.out(1.5)" }, 0)
+      tl.to(chars, { yPercent: 0, opacity: 1, duration: 1.2, stagger: .055, ease: "back.out(1.5)" }, 0)
         .to(S, { lift: 1, duration: 1.5, ease: "expo.out" }, .15)
         .to(S, { spread: 1, duration: 2.2, ease: "expo.out" }, .45)
         .to(foot, { y: 0, opacity: 1, duration: 1, stagger: .07, ease: "expo.out" }, .6)
@@ -172,8 +171,8 @@
   stamp(morph);
   const ms = $$(".tpap-ms", morph), jr = $$(".tpap-jr button", morph), jbars = $$(".tpap-jr-bar", morph), bigw = $$(".tpap-bigw span", morph), blobs = $$(".tpap-blob i", morph);
   const mph = $("[data-tpap-mphone]"), mprog = $(".tpap-ms-prog i", morph);
-  const BLOB = [{ x: -60, y: -40, rotation: 0, scale: 1 }, { x: 70, y: 30, rotation: 60, scale: 1.15 }, { x: -20, y: 70, rotation: 140, scale: .95 }];
-  gsap.set(bigw, { rotation: -6, opacity: (i) => (i ? 0 : 1) });
+  const BLOB = [{ x: -60, y: -40, scale: 1 }, { x: 70, y: 30, scale: 1.15 }, { x: -20, y: 70, scale: .95 }];
+  gsap.set(bigw, { opacity: (i) => (i ? 0 : 1) });
   gsap.set(blobs, { ...BLOB[0], opacity: (i) => (i ? 0 : 1) });
   let cur = 0;
   const show = (i, instant) => {
@@ -186,9 +185,10 @@
     gsap.to(prev, { opacity: 0, y: -46 * dir, scale: .94, duration: .4, ease: "power2.in", overwrite: true });
     gsap.fromTo(next, { opacity: 0, y: 56 * dir, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .85, delay: .22, ease: "expo.out", overwrite: true });
     gsap.fromTo(next.children, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .75, stagger: .06, delay: .28, ease: "expo.out", overwrite: true });
-    gsap.fromTo(mph, { rotationY: -18 * dir, rotationZ: 3 * dir }, { rotationY: 0, rotationZ: 0, duration: 1.5, ease: "elastic.out(1, .42)", overwrite: true });
-    gsap.to(pw, { opacity: 0, yPercent: -24 * dir, rotation: -14, duration: .5, ease: "power2.in", overwrite: true });
-    gsap.fromTo(nw, { opacity: 0, yPercent: 26 * dir, rotation: 4 }, { opacity: 1, yPercent: 0, rotation: -6, duration: 1, ease: "expo.out", overwrite: true });
+    // the phone takes a straight bounce (rises and settles), the big word slides through level
+    gsap.fromTo(mph, { y: 22 * dir, scale: .965 }, { y: 0, scale: 1, duration: 1.4, ease: "elastic.out(1, .5)", overwrite: true });
+    gsap.to(pw, { opacity: 0, yPercent: -24 * dir, duration: .5, ease: "power2.in", overwrite: true });
+    gsap.fromTo(nw, { opacity: 0, yPercent: 26 * dir }, { opacity: 1, yPercent: 0, duration: 1, ease: "expo.out", overwrite: true });
     gsap.to(blobs, { ...BLOB[i], duration: 1.4, ease: "expo.out" });
     cur = i;
   };
@@ -237,7 +237,7 @@
         const at = .5 + k * 1.05;
         pop(tl, r, at, { x: 40 });
         tl.add(() => { bal.textContent = inr(v[k + 1]); }, at + .25)
-          .fromTo(bal, { scale: 1.12, rotation: -3 }, { scale: 1, rotation: 0, duration: .5, ease: "back.out(3)" }, at + .25)
+          .fromTo(bal, { scale: 1.12 }, { scale: 1, duration: .5, ease: "back.out(3)" }, at + .25)
           .to(bar, { scaleX: v[k + 1] / v[0], duration: .5, ease: "power2.out" }, at + .25);
       });
       tl.to({}, { duration: 1.8 }).to(rows, { opacity: 0, x: -20, duration: .3, stagger: .05 }).add(() => { bal.textContent = inr(v[0]); }).to(bar, { scaleX: 1, duration: .4 });
@@ -249,7 +249,7 @@
       tl.set(bar, { scaleX: 0 }).set(line, { scaleY: 0 }).set(coin, { opacity: 0, y: 0 });
       pop(tl, ppl[0], 0, { x: -30 }); pop(tl, ppl[1], .25, { x: 30 });
       tl.to(line, { scaleY: 1, duration: .5, ease: "power2.out" }, .6)
-        .fromTo(coin, { opacity: 0, y: -4, scale: .4 }, { opacity: 1, y: () => link.clientHeight - 14, scale: 1, rotation: 360, duration: 1, ease: "power2.inOut" }, 1)
+        .fromTo(coin, { opacity: 0, y: -4, scale: .4 }, { opacity: 1, y: () => link.clientHeight - 14, scale: 1, duration: 1, ease: "power2.inOut" }, 1)
         .to(coin, { opacity: 0, scale: .4, duration: .2 })
         .fromTo(ppl[1], { scale: 1 }, { scale: 1.05, duration: .15, yoyo: true, repeat: 1 }, "<")
         .to(bar, { scaleX: .37, duration: 1.1, ease: "expo.out" }, "<")
@@ -260,7 +260,7 @@
       const big = $(".tpap-vbig", c), bar = $(".tpap-meter i", c), row = $(".tpap-vrows li", c), chip = $(".tpap-chip", c);
       const tl = loop();
       tl.set(bar, { scaleX: 0 }).set(row, { opacity: 0 });
-      tl.fromTo(chip, { scale: 2, rotation: -20, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .6, ease: "back.out(2.5)" }, .2)
+      tl.fromTo(chip, { scale: 2, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: "back.out(2.5)" }, .2)
         .fromTo(big, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "expo.out" }, .3)
         .to(bar, { scaleX: .764, duration: 1.3, ease: "expo.out" }, .7);
       pop(tl, row, 1.6, { y: 30 });
@@ -268,11 +268,15 @@
       return tl;
     },
     rupay(c) {
-      const flip = $(".tpap-flip", c);
+      // the card swaps to its UPI side: the front lifts away straight, the back rises into place (no flip)
+      const f = $(".tpap-cc-f", c), b = $(".tpap-cc-b", c);
+      const off = { yPercent: -14, scale: .92, opacity: 0 }, under = { yPercent: 16, scale: .9, opacity: 0 }, on = { yPercent: 0, scale: 1, opacity: 1 };
       const tl = loop({ repeatDelay: 0 });
-      tl.set(flip, { rotationY: 0 })
-        .to(flip, { rotationY: 180, duration: 1.1, ease: "back.inOut(1.6)" }, 1.4)
-        .to(flip, { rotationY: 360, duration: 1.1, ease: "back.inOut(1.6)" }, 4.4)
+      tl.set(f, on).set(b, under)
+        .to(f, { ...off, duration: .55, ease: "power2.in" }, 1.4)
+        .to(b, { ...on, duration: .8, ease: "back.out(1.7)" }, 1.75)
+        .to(b, { ...off, duration: .55, ease: "power2.in" }, 4.4)
+        .fromTo(f, under, { ...on, duration: .8, ease: "back.out(1.7)" }, 4.75)
         .to({}, { duration: 1 });
       return tl;
     },
@@ -280,11 +284,11 @@
       const out = $(".tpap-wl-out", c), inn = $(".tpap-wl-in", c), rows = $$(".tpap-vrows li", c), big = $(".tpap-vbig", c), wl = $(".tpap-wl", c);
       const tl = loop();
       tl.set(rows, { opacity: 0 })
-        .fromTo(out, { y: 20, x: 0, opacity: 0, rotation: 0 }, { keyframes: [{ y: -26, opacity: 1, rotation: -8, duration: .45, ease: "power2.out" }, { y: -40, x: 60, opacity: 0, rotation: 14, duration: .55, ease: "power1.in" }] }, .4)
-        .fromTo(wl, { rotation: 0 }, { rotation: -6, duration: .15, yoyo: true, repeat: 1 }, .4)
+        .fromTo(out, { y: 20, x: 0, opacity: 0 }, { keyframes: [{ y: -26, opacity: 1, duration: .45, ease: "power2.out" }, { y: -40, x: 60, opacity: 0, duration: .55, ease: "power1.in" }] }, .4)
+        .fromTo(wl, { y: 0 }, { y: -6, duration: .15, yoyo: true, repeat: 1 }, .4)
         .fromTo(big, { x: 0 }, { x: -4, duration: .06, yoyo: true, repeat: 3 }, .5);
       pop(tl, rows[0], .8, { x: -30 });
-      tl.fromTo(inn, { y: -50, x: -50, opacity: 0, rotation: -12 }, { keyframes: [{ y: -24, x: -10, opacity: 1, rotation: 4, duration: .5, ease: "power2.out" }, { y: 22, x: 0, opacity: 0, rotation: 0, duration: .4, ease: "power2.in" }] }, 1.7)
+      tl.fromTo(inn, { y: -50, x: -50, opacity: 0 }, { keyframes: [{ y: -24, x: -10, opacity: 1, duration: .5, ease: "power2.out" }, { y: 22, x: 0, opacity: 0, duration: .4, ease: "power2.in" }] }, 1.7)
         .fromTo(wl, { scale: 1 }, { scale: 1.1, duration: .16, yoyo: true, repeat: 1 }, 2.5);
       pop(tl, rows[1], 2.4, { x: -30 });
       tl.to({}, { duration: 2.2 });
@@ -306,11 +310,11 @@
       const tap = $(".tpap-tap", c), opts = $$(".tpap-opt", c), vb = $(".tpap-vbtn", c), a = $(".tpap-vbtn-a", c), b = $(".tpap-vbtn-b", c), chip = $(".tpap-opt-on .tpap-chip", c), dot = $(".tpap-opt-on > i", c);
       const at = (el) => { const r = el.getBoundingClientRect(), p = c.querySelector(".tpap-rc-vis").getBoundingClientRect(); return { x: r.left - p.left + r.width * .3, y: r.top - p.top + r.height / 2 }; };
       const tl = loop();
-      tl.set([a, b], { yPercent: 0 }).set(b, { yPercent: 100 }).set(chip, { scale: 0, rotation: -20 })
+      tl.set([a, b], { yPercent: 0 }).set(b, { yPercent: 100 }).set(chip, { scale: 0 })
         .fromTo(tap, { x: () => at(opts[1]).x, y: () => at(opts[1]).y + 40, opacity: 0, scale: .6 }, { x: () => at(opts[0]).x, y: () => at(opts[0]).y, opacity: 1, scale: 1, duration: .8, ease: "power3.inOut" }, .3)
         .to(tap, { scale: .7, duration: .12, yoyo: true, repeat: 1 })
         .fromTo(dot, { scale: .4 }, { scale: 1, duration: .5, ease: "back.out(3)" }, "<")
-        .to(chip, { scale: 1, rotation: -4, duration: .5, ease: "back.out(2.6)" }, "<.1")
+        .to(chip, { scale: 1, duration: .5, ease: "back.out(2.6)" }, "<.1")
         .to(tap, { x: () => at(vb).x + 60, y: () => at(vb).y, duration: .7, ease: "power3.inOut" }, "+=.3")
         .to(tap, { scale: .7, duration: .12, yoyo: true, repeat: 1 })
         .to(vb, { scale: .95, duration: .12, yoyo: true, repeat: 1 }, "<")
@@ -323,22 +327,22 @@
     ppi(c) {
       const card = $(".tpap-slot .tpap-cc", c), li = $$(".tpap-ksteps li", c);
       const tl = loop();
-      tl.set(li, { opacity: 0 }).fromTo(card, { yPercent: 105, rotation: 0 }, { yPercent: 50, duration: .8, ease: "power3.out" }, .2);
+      tl.set(li, { opacity: 0 }).fromTo(card, { yPercent: 105, scale: 1 }, { yPercent: 50, duration: .8, ease: "power3.out" }, .2);
       li.forEach((l, k) => {
         pop(tl, l, .9 + k * .7, { x: 26 });
-        tl.fromTo($(".tpap-ic", l), { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: .5, ease: "back.out(3)" }, .95 + k * .7);
+        tl.fromTo($(".tpap-ic", l), { scale: 0 }, { scale: 1, duration: .5, ease: "back.out(3)" }, .95 + k * .7);
         if (k < 2) tl.to(card, { yPercent: 50 - (k + 1) * 25, duration: .6, ease: "back.out(1.6)" }, 1 + k * .7);
       });
-      tl.to(card, { yPercent: 0, rotation: -4, duration: .8, ease: "back.out(2)" }, 2.5).to(card, { rotation: 0, duration: .6 }, "+=.6").to({}, { duration: 1.6 });
+      tl.to(card, { yPercent: 0, scale: 1.04, duration: .8, ease: "back.out(2)" }, 2.5).to(card, { scale: 1, duration: .6 }, "+=.6").to({}, { duration: 1.6 });
       return tl;
     },
     meal(c) {
       const bar = $(".tpap-meter i", c), rows = $$(".tpap-vrows li", c), chip = $(".tpap-chip", c), ics = $$(".tpap-vrows .tpap-ic", c);
       const tl = loop();
       tl.set(bar, { scaleX: 0 }).set(rows, { opacity: 0 })
-        .fromTo(chip, { rotation: 0 }, { keyframes: [{ rotation: -10, scale: 1.15, duration: .2 }, { rotation: 6, duration: .2 }, { rotation: 0, scale: 1, duration: .4, ease: "elastic.out(1, .4)" }] }, .2)
+        .fromTo(chip, { y: 0, scale: 1 }, { keyframes: [{ y: -6, scale: 1.15, duration: .2 }, { y: 0, scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, .2)
         .to(bar, { scaleX: .55, duration: 1.2, ease: "expo.out" }, .4);
-      rows.forEach((r, k) => { pop(tl, r, 1 + k * .55, { y: 24 }); tl.fromTo(ics[k], { rotation: -30, scale: .5 }, { rotation: 0, scale: 1, duration: .7, ease: "elastic.out(1, .4)" }, 1.1 + k * .55); });
+      rows.forEach((r, k) => { pop(tl, r, 1 + k * .55, { y: 24 }); tl.fromTo(ics[k], { scale: .5 }, { scale: 1, duration: .7, ease: "elastic.out(1, .4)" }, 1.1 + k * .55); });
       tl.to({}, { duration: 2.4 });
       return tl;
     },
@@ -348,7 +352,8 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { const f = films[rcs.indexOf(e.target)]; if (f) e.isIntersecting ? f.play() : f.pause(); }), { threshold: .4 });
     rcs.forEach((c) => io.observe(c));
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const skew = gsap.quickTo(track, "skewX", { duration: .6, ease: "power3" });
+    // speed response without skew: the cards ease back a touch while the reel moves fast
+    const sc = gsap.quickTo(rcs, "scale", { duration: .6, ease: "power3" });
     let calm = 0;
     ST.create({
       trigger: reelPin, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
@@ -356,8 +361,8 @@
       onUpdate: (s) => {
         rn.textContent = String(1 + Math.round(s.progress * (rcs.length - 1))).padStart(2, "0");
         rbar.style.transform = `scaleX(${s.progress.toFixed(4)})`;
-        skew(Math.max(-5, Math.min(5, -s.getVelocity() / 400)));
-        clearTimeout(calm); calm = setTimeout(() => skew(0), 140);
+        sc(1 - Math.min(.045, Math.abs(s.getVelocity()) / 60000));
+        clearTimeout(calm); calm = setTimeout(() => sc(1), 140);
       },
     });
   }
@@ -371,10 +376,10 @@
   const os = $$(".tpap-os", onb), steps = $$(".tpap-steps4 li", onb), onN = $("[data-tpap-onb-n]"), onArc = $("[data-tpap-onb-arc]");
   const pins = $$(".tpap-pin i", onb), keys = $$(".tpap-keys i", onb), conf = $$(".tpap-confetti i", onb);
   const ENTER = [
-    (s) => gsap.fromTo($(".tpap-sig-c", s), { scale: .5, rotation: -20 }, { scale: 1, rotation: 0, duration: .9, ease: "elastic.out(1, .45)" }),
+    (s) => gsap.fromTo($(".tpap-sig-c", s), { scale: .5 }, { scale: 1, duration: .9, ease: "elastic.out(1, .45)" }),
     (s) => gsap.fromTo($$(".tpap-acc", s), { x: 60, opacity: 0 }, { x: 0, opacity: (i) => (i ? .5 : 1), duration: .7, stagger: .14, ease: "back.out(1.8)" }),
     (s) => {
-      gsap.fromTo($(".tpap-dc", s), { y: -30, rotation: -8, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .8, ease: "back.out(2)" });
+      gsap.fromTo($(".tpap-dc", s), { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: "back.out(2)" });
       pins.forEach((p) => p.classList.remove("on"));
       const tl = gsap.timeline({ delay: .5 });
       pins.forEach((p, k) => {
@@ -386,12 +391,12 @@
     (s) => {
       const svg = $(".tpap-ready svg", s);
       const tl = gsap.timeline();
-      tl.fromTo(svg, { scale: .3, rotation: -40 }, { scale: 1, rotation: 0, duration: 1, ease: "back.out(2.4)" })
+      tl.fromTo(svg, { scale: .3 }, { scale: 1, duration: 1, ease: "back.out(2.4)" })
         .fromTo($(".tpap-ready path", s), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5, ease: "power2.out" }, .2)
-        .fromTo($$(".tpap-pp span", s), { scale: 0, rotation: -20 }, { scale: 1, rotation: (i) => (i ? 4 : -4), duration: .6, stagger: .1, ease: "back.out(2.6)" }, .4);
+        .fromTo($$(".tpap-pp span", s), { scale: 0 }, { scale: 1, duration: .6, stagger: .1, ease: "back.out(2.6)" }, .4);
       conf.forEach((c, i) => {
         const a = (i / conf.length) * TAU + .3, d = 90 + (i % 4) * 26;
-        tl.fromTo(c, { x: 0, y: 0, opacity: 1, rotation: 0, scale: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d + 30, rotation: 260 + i * 35, opacity: 0, duration: 1.3, ease: "power3.out" }, .15);
+        tl.fromTo(c, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d + 30, scale: .5, opacity: 0, duration: 1.3, ease: "power3.out" }, .15);
       });
       return tl;
     },
@@ -434,8 +439,8 @@
     [...A].forEach((_, k) => mintTl.add(() => { ma.textContent = A.slice(0, k + 1); }, .5 + k * .11));
     [...B].forEach((_, k) => mintTl.add(() => { mb.textContent = B.slice(0, k + 1); }, 1.15 + k * .06));
     mintTl.to(mrows, { opacity: 1, y: 0, duration: .6, stagger: .22, ease: "back.out(2)" }, 1.9)
-      .fromTo(mstamp, { opacity: 0, scale: 2.6, rotation: -34 }, { opacity: 1, scale: 1, rotation: -10, duration: .38, ease: "power4.in" }, 2.8)
-      .fromTo(mcard, { x: 0, rotation: 0 }, { keyframes: [{ x: -6, rotation: -1, duration: .06 }, { x: 5, rotation: .8, duration: .06 }, { x: -3, duration: .06 }, { x: 0, rotation: 0, duration: .2 }] }, 3.18)
+      .fromTo(mstamp, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .38, ease: "power4.in" }, 2.8)
+      .fromTo(mcard, { x: 0, y: 0 }, { keyframes: [{ x: -6, y: 2, duration: .06 }, { x: 5, y: -1, duration: .06 }, { x: -3, y: 0, duration: .06 }, { x: 0, duration: .2 }] }, 3.18)
       .to({}, { duration: 2.6 })
       .to([mrows, mstamp], { opacity: 0, duration: .35 });
     watch(mint, (v) => (v ? mintTl.play() : mintTl.pause()), "0px");
@@ -463,7 +468,7 @@
         { opacity: 0, scale: .5, duration: .1 },
       ] }, t)
         .to(jf[k], { scaleY: lvl, duration: .45, ease: "back.out(2.2)" }, t + .78)
-        .fromTo(jars[k], { rotation: 0 }, { keyframes: [{ rotation: k === 1 ? 4 : -4, duration: .08 }, { rotation: 0, duration: .4, ease: "elastic.out(1, .3)" }] }, t + .78);
+        .fromTo(jars[k], { y: 0 }, { keyframes: [{ y: 5, duration: .08 }, { y: 0, duration: .4, ease: "elastic.out(1, .3)" }] }, t + .78);
     });
     splitTl.to({}, { duration: 2.2 }).to(jf, { scaleY: 0, duration: .5, ease: "power2.in" });
     watch(split, (v) => { if (v) { G = geo(); splitTl.invalidate(); splitTl.play(); } else splitTl.pause(); }, "0px");
@@ -489,10 +494,10 @@
       .to(rows, { opacity: 0, y: -8, duration: .3, stagger: .04 });
     watch(con, (v) => (v ? tr.play() : tr.pause()), "0px");
     if (fine) {
-      const rx = gsap.quickTo(con, "rotationX", { duration: .8, ease: "power3" }), ry = gsap.quickTo(con, "rotationY", { duration: .8, ease: "power3" });
-      gsap.set(con, { transformPerspective: 1200, rotation: 1.4 });
-      con.addEventListener("pointermove", (e) => { const r = con.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 8); rx(-((e.clientY - r.top) / r.height - .5) * 6); }, { passive: true });
-      con.addEventListener("pointerleave", () => { rx(0); ry(0); });
+      // the console sits level: a spotlight follows the pointer (data-spot) and the panel drifts a few pixels toward it
+      const qx = gsap.quickTo(con, "x", { duration: .9, ease: "power3" }), qy = gsap.quickTo(con, "y", { duration: .9, ease: "power3" });
+      con.addEventListener("pointermove", (e) => { const r = con.getBoundingClientRect(); qx(((e.clientX - r.left) / r.width - .5) * 10); qy(((e.clientY - r.top) / r.height - .5) * 8); }, { passive: true });
+      con.addEventListener("pointerleave", () => { qx(0); qy(0); });
     }
   }
   watch(ops);

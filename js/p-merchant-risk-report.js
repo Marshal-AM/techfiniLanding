@@ -161,7 +161,6 @@ void main(){
     const lines = $$(".mrr-h1 .ln-in", sec);
     const fades = [$(".pp-crumb", sec), $(".mrr-value", sec), $(".mrr-aud", sec), $(".mrr-ctas", sec), $(".mrr-ex", sec), $(".mrr-hud", sec)];
     const ringC = $$(".mrr-rings circle", scope), cross = $(".mrr-cross", scope);
-    gsap.set(stamp, { rotation: -12 });
     if (reduce) {
       hv.forEach((o) => (o.v = 1)); drawPoly();
       sweep.style.transform = `rotate(${(ang * 57.29578 + 90).toFixed(2)}deg)`;
@@ -174,8 +173,8 @@ void main(){
     gsap.set([lock, ...labs, sweep, cross, stamp], { opacity: 0 });
     gsap.set(Array.from(core.children), { opacity: 0, y: 10 });
     gsap.set(ringC, { opacity: 0, scale: 0.5, svgOrigin: "0 0" });
-    gsap.set(tg, { opacity: 0, rotation: -40, svgOrigin: "0 0" });
-    gsap.set(hg, { opacity: 0, scale: 0, rotation: -50, svgOrigin: "0 0" });
+    gsap.set(tg, { opacity: 0, scale: 0.86, svgOrigin: "0 0" });
+    gsap.set(hg, { opacity: 0, scale: 0, svgOrigin: "0 0" });
     drawPoly();
     const num = { v: 0 };
     const tl = gsap.timeline({ paused: true });
@@ -183,16 +182,16 @@ void main(){
       .to(lines, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" }, 0.1)
       .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out" }, 0.35)
       .to(ringC, { opacity: 1, scale: 1, duration: 1.5, stagger: 0.1, ease: "expo.out" }, 0.2)
-      .to(tg, { opacity: 1, rotation: 0, duration: 2, ease: "expo.out" }, 0.3)
+      .to(tg, { opacity: 1, scale: 1, duration: 2, ease: "expo.out" }, 0.3)
       .to([cross, sweep], { opacity: 1, duration: 1.2, ease: "power1.out" }, 0.5)
       .fromTo(lock, { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 1.3)
       .to(S, { hold: 1, duration: 0.5 }, 1.3)
-      .to(hg, { opacity: 1, scale: 1, rotation: 0, duration: 1.5, ease: "expo.out" }, 1.8)
+      .to(hg, { opacity: 1, scale: 1, duration: 1.5, ease: "expo.out" }, 1.8)
       .to(labs, { opacity: 1, duration: 0.6, stagger: 0.06 }, 2.0)
       .to(hv, { v: 1, duration: 1.2, stagger: 0.08, ease: "expo.out", onUpdate: drawPoly }, 2.0)
       .to(Array.from(core.children), { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "expo.out" }, 2.6)
       .to(num, { v: 35, duration: 1.1, ease: "power2.out", onUpdate: () => { coreB.textContent = Math.round(num.v); } }, 2.6)
-      .fromTo(stamp, { opacity: 0, scale: 2.8, rotation: -34 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.42, ease: "power4.in" }, 3.4)
+      .fromTo(stamp, { opacity: 0, scale: 2.8 }, { opacity: 1, scale: 1, duration: 0.42, ease: "power4.in" }, 3.4)
       .fromTo(S, { shock: 0.001 }, { shock: 1, duration: 1.7, ease: "power1.out" }, 3.82)
       .to(radar, { keyframes: { x: [0, -5, 4, -2, 1, 0], y: [0, 3, -3, 2, -1, 0] }, duration: 0.36, ease: "none" }, 3.82)
       .set(S, { shock: 0 });
@@ -208,7 +207,8 @@ void main(){
     const sec = $(".mrr-case"); if (!sec) return;
     const card = $(".mrr-card", sec), stage = $(".mrr-card-stage", sec);
     if (reduce) return;
-    gsap.fromTo(card, { rotateX: 24, y: 90, scale: 0.94 }, { rotateX: 0, y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 100%", end: "top 30%", scrub: 1 } });
+    // the card rises straight up the page and settles to full size (no tilt)
+    gsap.fromTo(card, { y: 120, scale: 0.9, opacity: 0.35 }, { y: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 100%", end: "top 30%", scrub: 1 } });
     const mods = $$(".mrr-m", card), scan = $(".mrr-scan", card), dial = $(".mrr-dial .vl", card), dialB = $(".mrr-dial b", card);
     const kpis = $$(".mrr-kpis dd b", card), stamp = $(".mrr-cstamp", card), why = $$(".mrr-why li", card);
     gsap.set(mods, { opacity: 0, y: 16 });
@@ -222,7 +222,7 @@ void main(){
       .to(dial, { strokeDasharray: "35 100", duration: 1.4, ease: "expo.out" }, 0.5)
       .fromTo({ v: 0 }, { v: 0 }, { v: 35, duration: 1.4, ease: "expo.out", onUpdate() { dialB.textContent = Math.round(this.targets()[0].v); } }, 0.5)
       .fromTo(why, { x: -12, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.12, duration: 0.7, ease: "expo.out" }, 1.0)
-      .fromTo(stamp, { opacity: 0, scale: 2.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.4, ease: "power4.in" }, 1.25);
+      .fromTo(stamp, { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power4.in" }, 1.25);
     kpis.forEach((b, i) => { const o = { v: 0 }; tl.to(o, { v: kv[i], duration: 1.1, ease: "power2.out", onUpdate: () => { b.textContent = Math.round(o.v); } }, 0.6 + i * 0.1); });
     ST.create({ trigger: card, start: "top 62%", once: true, onEnter: () => tl.play() });
   }
@@ -291,10 +291,10 @@ void main(){
 
     if (reduce) { BASE.forEach((v, k) => (cur[k] = v)); draw(); return; }
     draw();
-    gsap.set(grid, { opacity: 0, rotation: -40, scale: 0.6, svgOrigin: "0 0" });
+    gsap.set(grid, { opacity: 0, scale: 0.6, svgOrigin: "0 0" });
     gsap.set(segs, { opacity: 0 });
     ST.create({ trigger: hept, start: "top 72%", once: true, onEnter: () => {
-      gsap.to(grid, { opacity: 1, rotation: 0, scale: 1, duration: 1.6, ease: "expo.out" });
+      gsap.to(grid, { opacity: 1, scale: 1, duration: 1.6, ease: "expo.out" });
       gsap.to(segs, { opacity: 1, duration: 0.6, stagger: 0.08, ease: "power1.out", delay: 0.2 });
       morph(BASE, 1.4, 0.3);
       gsap.fromTo(btns, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.7, stagger: 0.06, ease: "back.out(2)", delay: 0.4, clearProps: "opacity,scale,transform" });
@@ -317,7 +317,7 @@ void main(){
       const k = kind(i), t = document.createElement("div");
       t.className = `mrr-tile ${k}`;
       t.innerHTML = `<div class="mrr-tile-in"><span class="mrr-tf">${String(i + 1).padStart(2, "0")}</span><span class="mrr-tb">${k === "pass" ? CHK : k === "flag" ? "!" : "?"}</span></div>`;
-      box.appendChild(t); tiles.push({ el: $(".mrr-tile-in", t), k, col: i % 11, row: Math.floor(i / 11) });
+      box.appendChild(t); tiles.push({ f: $(".mrr-tf", t), b: $(".mrr-tb", t), k, col: i % 11, row: Math.floor(i / 11) });
     }
     const cnt = { pass: $('[data-mrr-c="pass"]', sec), flag: $('[data-mrr-c="flag"]', sec), miss: $('[data-mrr-c="miss"]', sec) };
     const lanes = $$(".mrr-lane", sec), review = lanes[1], token = $(".mrr-token", sec), arm = $(".mrr-arm", sec), tag = $(".mrr-this", sec);
@@ -326,7 +326,7 @@ void main(){
     const placeArm = () => { arm.style.top = `${laneY(review)}px`; };
     placeArm();
     const final = () => {
-      tiles.forEach((t) => gsap.set(t.el, { rotationY: 180 }));
+      tiles.forEach((t) => { gsap.set(t.f, { opacity: 0, scale: 0.6 }); gsap.set(t.b, { opacity: 1, scale: 1 }); });
       box.classList.add("is-open"); review.classList.add("is-on"); dA.classList.add("is-on"); dB.classList.add("is-on");
       gsap.set(token, { y: laneY(review) - 14, x: isMob() ? review.offsetLeft - 14 - 5 : review.offsetLeft + review.offsetWidth * 0.5 - 14 - 14 });
     };
@@ -335,7 +335,13 @@ void main(){
     const order = tiles.map((t, i) => [i, t.col + t.row * 1.6]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
     const flipAt = new Array(33);
     const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-    order.forEach((idx, n) => { const at = n * 0.16; flipAt[idx] = at + 0.5; tl.fromTo(tiles[idx].el, { rotationY: 0 }, { rotationY: 180, duration: 0.9, ease: "power2.inOut" }, at); });
+    // each check resolves in place: the numbered outline shrinks away and the result pops up straight
+    tiles.forEach((t) => gsap.set(t.b, { opacity: 0, scale: 0.35 }));
+    order.forEach((idx, n) => {
+      const at = n * 0.16, t = tiles[idx]; flipAt[idx] = at + 0.5;
+      tl.fromTo(t.f, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.6, duration: 0.5, ease: "power2.in" }, at)
+        .fromTo(t.b, { opacity: 0, scale: 0.35 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.2)" }, at + 0.3);
+    });
     const FLIP_END = order.length * 0.16 + 0.9;
     gsap.set(token, { opacity: 0, y: -40, x: 0 });
     gsap.set(arm, { scaleX: 0 });
@@ -507,7 +513,7 @@ void main(){
       const z = d <= 0.5 ? 1 : 0;
       if (z !== render.z) { render.z = z; gsap.to(due, { opacity: z, scale: z ? 1 : 1.6, duration: z ? 0.35 : 0.2, ease: z ? "power4.in" : "power1.out", overwrite: true }); gsap.to(count, { opacity: z ? 0.08 : 1, duration: 0.3, overwrite: true }); }
     };
-    gsap.set(due, { xPercent: -50, yPercent: -50, rotation: -10, scale: 1.6, opacity: 0 });
+    gsap.set(due, { xPercent: -50, yPercent: -50, scale: 1.6, opacity: 0 });
     const proxy = { d: 60 };
 
     // grade tracks: re-KYC every 10 / 8 / 2 years across a 20-year span

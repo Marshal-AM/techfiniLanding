@@ -29,23 +29,24 @@
     const api = {
       tl: null,
       get v() { return cur; },
-      set(n) { cur = n; tb.textContent = bb.textContent = ab.textContent = cb.textContent = n; gsap.set(a, { rotationX: 0 }); gsap.set(c, { rotationX: 90 }); },
+      set(n) { cur = n; tb.textContent = bb.textContent = ab.textContent = cb.textContent = n; gsap.set(a, { scaleY: 1 }); gsap.set(c, { scaleY: 0 }); },
       flip(n, d = .3) {
         const from = cur; cur = n;
         const ir = { immediateRender: false };
         return gsap.timeline()
           .call(() => { tb.textContent = n; ab.textContent = from; bb.textContent = from; cb.textContent = n; }, null, 0)
-          .set(a, { rotationX: 0, ...ir }, 0).set(c, { rotationX: 90, ...ir }, 0).set(as, { opacity: 0, ...ir }, 0).set(cs, { opacity: .5, ...ir }, 0)
-          .to(a, { rotationX: -90, duration: d * .5, ease: "power1.in" }, 0)
+          // the flap folds flat: the top half shutters down onto the hinge, the bottom half drops open (scaleY only, no rotation)
+          .set(a, { scaleY: 1, ...ir }, 0).set(c, { scaleY: 0, ...ir }, 0).set(as, { opacity: 0, ...ir }, 0).set(cs, { opacity: .5, ...ir }, 0)
+          .to(a, { scaleY: 0, duration: d * .5, ease: "power1.in" }, 0)
           .to(as, { opacity: .6, duration: d * .5, ease: "none" }, 0)
-          .to(c, { rotationX: 0, duration: d * .5, ease: "power2.out" }, d * .5)
+          .to(c, { scaleY: 1, duration: d * .5, ease: "power2.out" }, d * .5)
           .to(cs, { opacity: 0, duration: d * .5, ease: "none" }, d * .5)
           .call(() => { bb.textContent = n; }, null, d);
       },
     };
     return api;
   }
-  // flip forward through every character between the current one and the target (departure-board style)
+  // step forward through every character between the current one and the target (departure-board style)
   function roll(f, to, set = DIG, d = .09, max = 40) {
     if (f.tl) f.tl.progress(1).kill();
     const tl = gsap.timeline();
@@ -125,7 +126,8 @@
       });
     };
     const setFront = (i) => chips.forEach((c, k) => c.classList.toggle("is-front", k === i));
-    const peel = () => { if (!reduce) gsap.fromTo(peelEl, { rotationX: 0, opacity: 1 }, { rotationX: 112, opacity: 0, transformPerspective: 900, duration: .75, ease: "power2.in" }); };
+    // a tear-off page lifts straight off the pad and fades (no flip)
+    const peel = () => { if (!reduce) gsap.fromTo(peelEl, { yPercent: 0, scale: 1, opacity: 1 }, { yPercent: -22, scale: 1.03, opacity: 0, duration: .75, ease: "power2.in" }); };
     const turnDay = (day, dur = 1.3) => {
       const delta = ((day - curDay) % 31 + 31) % 31; curDay = day;
       dayRot -= delta * 360 / 31;
@@ -151,7 +153,7 @@
       gsap.set(lines, { yPercent: 112 });
       gsap.set(ins, { opacity: 0, y: 26 });
       gsap.set(scene, { opacity: 0, scale: .92 });
-      gsap.set(rig, { rotationX: -34, rotationY: 22 });
+      gsap.set(rig, { y: 70 });
       gsap.set(rings, { opacity: 0, scale: .86 });
     }
     sizeHero();
@@ -172,7 +174,7 @@
       const tl = gsap.timeline();
       tl.to(rings, { opacity: 1, scale: 1, duration: 2.2, ease: "expo.out" }, 0)
         .to(scene, { opacity: 1, scale: 1, duration: 1.6, ease: "expo.out" }, 0)
-        .to(rig, { rotationX: 0, rotationY: 0, duration: 2.2, ease: "expo.out" }, 0)
+        .to(rig, { y: 0, duration: 2.2, ease: "expo.out" }, 0)
         .to(lines, { yPercent: 0, duration: 1.4, stagger: .1, ease: "expo.out" }, .15)
         .to(ins, { opacity: 1, y: 0, duration: 1.2, stagger: .07, ease: "expo.out" }, .35)
         .to(rMonth, { rotation: -330, duration: 1.9, ease: "expo.inOut" }, .2)
@@ -188,8 +190,9 @@
         .add(startOdos, 1.6)
         .add(() => { loop = gsap.delayedCall(3.4, cycle); }, 2.2);
       if (fine) {
-        const rx = gsap.quickTo(rig, "rotationX", { duration: 1.2, ease: "power3" }), ry = gsap.quickTo(rig, "rotationY", { duration: 1.2, ease: "power3" });
-        tl.add(() => hero.addEventListener("pointermove", (e) => { if (!heroOn) return; rx((e.clientY / innerHeight - .5) * -10); ry((e.clientX / innerWidth - .5) * 14); }, { passive: true }), 2.4);
+        // the calendar stays level; the pointer floats it a few pixels (translate parallax)
+        const qx = gsap.quickTo(rig, "x", { duration: 1.2, ease: "power3" }), qy = gsap.quickTo(rig, "y", { duration: 1.2, ease: "power3" });
+        tl.add(() => hero.addEventListener("pointermove", (e) => { if (!heroOn) return; qx((e.clientX / innerWidth - .5) * 22); qy((e.clientY / innerHeight - .5) * 16); }, { passive: true }), 2.4);
       }
     });
   }
@@ -270,7 +273,7 @@
     const P = new Float32Array(N * 16); // 8 projected points per bar
     const SP = 14, spx = new Float32Array(SP), sph = new Float32Array(SP);
     for (let k = 0; k < SP; k++) { spx[k] = rnd(-.35, .35); sph[k] = Math.random(); }
-    const S = { target: reduce ? 1 : 0, tp: reduce ? 1 : 0, e: reduce ? 1 : 0, yaw: 0, yawT: 0, hover: -1, mx: -1, my: -1, pulse: 0 };
+    const S = { target: reduce ? 1 : 0, tp: reduce ? 1 : 0, e: reduce ? 1 : 0, par: 0, parT: 0, hover: -1, mx: -1, my: -1, pulse: 0 };
     let W = 0, H = 0, dpr = 1, u = 40, on = false, erupted = reduce, tagShown = -1, last = 0;
     const resize = () => {
       const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
@@ -292,11 +295,12 @@
     function draw(dt) {
       if (!W) return;
       S.tp += (S.target - S.tp) * Math.min(1, dt * .009 + (dt ? 0 : 1));
-      S.yaw += (S.yawT - S.yaw) * Math.min(1, dt * .004);
+      S.par += (S.parT - S.par) * Math.min(1, dt * .004);
+      // the fixed isometric view the month rises into; the pointer only slides it sideways (no yaw)
       const t = ease3(clamp(S.tp / .8));
-      const yaw = -.46 * t + S.yaw * t, pitch = .96 * t;
+      const yaw = -.46 * t, pitch = .96 * t;
       cyw = Math.cos(yaw); syw = Math.sin(yaw); cp = Math.cos(pitch); sp = Math.sin(pitch);
-      ox = W / 2 - u * .25 * t; oy = H * (.5 + .07 * t);
+      ox = W / 2 - u * .25 * t + S.par * u * .5 * t; oy = H * (.5 + .07 * t);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       const hs = u * .36;
@@ -399,8 +403,8 @@
     const setOn = (v) => { if (v === on) return; on = v; last = 0; v ? gsap.ticker.add(frame) : gsap.ticker.remove(frame); };
     watch(iso, setOn, "60px");
     new ResizeObserver(resize).observe(stage);
-    stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); S.mx = e.clientX - r.left; S.my = e.clientY - r.top; S.yawT = ((S.mx / W) - .5) * .32; }, { passive: true });
-    stage.addEventListener("pointerleave", () => { S.mx = -1; S.hover = -1; S.yawT = 0; tip.classList.remove("is-on"); });
+    stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); S.mx = e.clientX - r.left; S.my = e.clientY - r.top; S.parT = (S.mx / W) - .5; }, { passive: true });
+    stage.addEventListener("pointerleave", () => { S.mx = -1; S.hover = -1; S.parT = 0; tip.classList.remove("is-on"); });
     if (!reduce) {
       ST.create({
         trigger: iso, start: "top 90%", end: () => (small() ? "top 12%" : "top 18%"), invalidateOnRefresh: true,
@@ -522,7 +526,7 @@
         rows.forEach((r) => r.cells.forEach((c, i) => {
           const at = r.at[i]; if (at < 0) return;
           if (clock < at) { c.textContent = g(); any = true; }
-          else { c.textContent = r.fin[i]; c.classList.remove("is-raw"); r.at[i] = -1; c.animate([{ transform: "perspective(120px) rotateX(-80deg)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" }); }
+          else { c.textContent = r.fin[i]; c.classList.remove("is-raw"); r.at[i] = -1; c.animate([{ transform: "scaleY(.12)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" }); }
         }));
       } else any = rows.some((r) => r.at.some((a) => a >= 0));
       if (!any) { busy = false; gsap.ticker.remove(tickBoard); }

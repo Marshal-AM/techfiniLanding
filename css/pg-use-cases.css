@@ -185,7 +185,7 @@ body.pg-use-cases main { --bg: var(--ink); --fg: #f3efe6; --fg-2: rgba(243, 239,
 .pg-use-cases .uc-prods a { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px 0 7px; border-radius: 999px; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .35s, background-color .35s, transform .6s var(--e-out); }
 .pg-use-cases .uc-prods a svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(213, 179, 84, .16); fill: none; stroke: var(--uc-acc); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .6s var(--e-out), background-color .35s, stroke .35s; }
 .pg-use-cases .uc-prods a:hover { box-shadow: inset 0 0 0 1px var(--gold); transform: translateY(-2px); }
-.pg-use-cases .uc-prods a:hover svg { transform: rotate(-12deg); background: var(--gold); stroke: var(--ink); }
+.pg-use-cases .uc-prods a:hover svg { transform: translateX(3px); background: var(--gold); stroke: var(--ink); }
 .pg-use-cases .uc-cta { height: 44px; }
 
 /* the figure: an illustrative screen with three numbered callouts on its outer side */
@@ -303,7 +303,7 @@ body.pg-use-cases main { --bg: var(--ink); --fg: #f3efe6; --fg-2: rgba(243, 239,
 .pg-use-cases .s-pw b { color: var(--gold); }
 .pg-use-cases .s-th { display: block; font-size: .92em; }
 .pg-use-cases .s-cats { display: grid; grid-template-columns: 6.4em 1fr; gap: .4em .9em; align-items: center; margin-top: .9em; padding: .9em; border-radius: 1em; background: var(--s-soft); }
-.pg-use-cases .s-donut { width: 6.4em; height: 6.4em; grid-row: span 2; transform: rotate(0deg); }
+.pg-use-cases .s-donut { width: 6.4em; height: 6.4em; grid-row: span 2; }
 .pg-use-cases .s-donut circle { fill: none; stroke-width: 5.5; }
 .pg-use-cases .s-donut .t { stroke: rgba(11, 15, 26, .07); }
 .pg-use-cases .s-donut .a, .pg-use-cases .s-leg .a i { stroke: #d5b354; background: #d5b354; }
@@ -369,7 +369,7 @@ body.pg-use-cases main { --bg: var(--ink); --fg: #f3efe6; --fg-2: rgba(243, 239,
 .pg-use-cases .s-pills span { padding: .3em .6em; border-radius: 999px; font: 500 .58em/1.2 var(--f-mono); letter-spacing: .04em; color: var(--s-gold); background: rgba(213, 179, 84, .14); }
 .pg-use-cases .s-rk-h { display: block; margin-top: .55em; font-size: 1em; }
 .pg-use-cases .s-rk-mid p { margin-top: .25em; font-size: .72em; color: var(--s-fg2); }
-.pg-use-cases .s-stamp { position: absolute; right: .9em; top: .8em; display: grid; place-items: center; align-content: center; width: 4.3em; height: 4.3em; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold); color: var(--s-gold); font: 500 .44em/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-10deg); }
+.pg-use-cases .s-stamp { position: absolute; right: .9em; top: .8em; display: grid; place-items: center; align-content: center; width: 4.3em; height: 4.3em; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold); color: var(--s-gold); font: 500 .44em/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
 .pg-use-cases .s-stamp b { font: italic 400 4em/.9 var(--f-serif); letter-spacing: 0; text-transform: none; color: var(--gold); }
 .pg-use-cases .s-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; margin-top: .8em; }
 .pg-use-cases .s-stats > div { padding: .75em .85em; border-radius: .75em; background: var(--s-soft); box-shadow: inset 0 0 0 1px var(--s-bd); }

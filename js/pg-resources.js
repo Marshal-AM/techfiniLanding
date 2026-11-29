@@ -48,7 +48,7 @@
       done.innerHTML = `<i aria-hidden="true">Filed</i><span></span>`;
       $("span", done).textContent = `Thank you. We’ll write to ${v.replace(/[<>&"]/g, "")} when there’s something new.`;
       f.replaceWith(done);
-      if (gsap && !reduce) { gsap.from($("i", done), { scale: 2.2, rotate: -40, opacity: 0, duration: .7, ease: "back.out(2.2)" }); gsap.from($("span", done), { opacity: 0, y: 14, duration: .8, ease: "expo.out", delay: .1 }); }
+      if (gsap && !reduce) { gsap.from($("i", done), { scale: 2.2, opacity: 0, duration: .7, ease: "back.out(2.2)" }); gsap.from($("span", done), { opacity: 0, y: 14, duration: .8, ease: "expo.out", delay: .1 }); }
       ST?.refresh();
     });
   });
@@ -91,7 +91,7 @@
       const n = 6 + (i % 5) * 2, tl = gsap.timeline({ delay: delay + i * .045 });
       for (let k = 0; k < n; k++) {
         const last = k === n - 1;
-        tl.fromTo(b, { rotateX: -90 }, { rotateX: 0, duration: last ? .2 : .07, ease: last ? "back.out(2)" : "none", onStart: () => { b.textContent = last ? ch : GL[(Math.random() * GL.length) | 0]; } });
+        tl.fromTo(b, { yPercent: -100 }, { yPercent: 0, duration: last ? .2 : .07, ease: last ? "back.out(2)" : "none", onStart: () => { b.textContent = last ? ch : GL[(Math.random() * GL.length) | 0]; } });
       }
     });
   };
@@ -158,10 +158,10 @@
   const feat = $(".rs-feat");
   if (feat && !reduce) {
     const card = $(".rs-feat-card", feat), sh = $(".rs-feat-sh", feat);
-    gsap.from(card, { y: 80, rotate: -1.5, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: feat, start: "top 85%" } });
+    gsap.from(card, { y: 80, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: feat, start: "top 85%" } });
     gsap.from(sh, { x: -10, y: -10, opacity: 0, duration: 1.4, ease: "expo.out", delay: .25, scrollTrigger: { trigger: feat, start: "top 85%" } });
     gsap.from($$(".rs-pl-ph, .rs-pl-sw, .rs-pl-pos, .rs-pl-bank", feat), { opacity: 0, y: 18, duration: 1, stagger: .12, ease: "expo.out", delay: .35, scrollTrigger: { trigger: feat, start: "top 80%" } });
-    gsap.from($(".rs-feat-stamp", feat), { scale: 2, opacity: 0, rotate: -30, duration: .7, ease: "back.out(2)", delay: .9, scrollTrigger: { trigger: feat, start: "top 80%" } });
+    gsap.from($(".rs-feat-stamp", feat), { scale: 2, opacity: 0, duration: .7, ease: "back.out(2)", delay: .9, scrollTrigger: { trigger: feat, start: "top 80%" } });
   }
 
   /* ================= 02 · FPO slots ================= */
@@ -171,7 +171,7 @@
     gsap.from(slots, { opacity: 0, y: 50, duration: 1.2, stagger: .1, ease: "expo.out", scrollTrigger: st() });
     gsap.fromTo($$(".rs-fpo path"), { strokeDashoffset: 130 }, { strokeDashoffset: 0, duration: 1.2, stagger: .06, ease: "power2.inOut", delay: .3, scrollTrigger: st() });
     gsap.from($$(".rs-greek i"), { scaleX: 0, duration: .9, stagger: .03, ease: "expo.out", delay: .4, scrollTrigger: st() });
-    gsap.from($$(".rs-stamp"), { scale: 2.4, opacity: 0, rotate: -50, duration: .6, stagger: .14, ease: "back.out(2.4)", delay: .9, scrollTrigger: st() });
+    gsap.from($$(".rs-stamp"), { scale: 2.4, opacity: 0, duration: .6, stagger: .14, ease: "back.out(2.4)", delay: .9, scrollTrigger: st() });
   }
 
   /* ================= 03 · press timeline ================= */
@@ -191,7 +191,7 @@
   }
 
   /* ================= coupon ================= */
-  if (!reduce) gsap.from(".rs-coupon", { y: 60, rotate: 1.2, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".rs-coupon", start: "top 88%" } });
+  if (!reduce) gsap.from(".rs-coupon", { y: 60, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".rs-coupon", start: "top 88%" } });
 
   addEventListener("load", () => setTimeout(land, 60));
 })();

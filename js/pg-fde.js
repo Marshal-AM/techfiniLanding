@@ -268,7 +268,7 @@
       const tl = gsap.timeline({ paused: true }), r = [];
       tl.from($$(".fde-b1-ppl .fde-av", b), { scale: 0, opacity: 0, duration: .55, stagger: .07, ease: "back.out(2.2)" }, .05)
         .from($(".fde-bh-r", b), { opacity: 0, x: 12, duration: .6, ease }, .35)
-        .from($$(".fde-b1-notes li", b), { y: -50, opacity: 0, rotation: (i) => [-14, 12, -9][i], duration: .9, stagger: .2, ease }, .4)
+        .from($$(".fde-b1-notes li", b), { y: -46, scale: .92, opacity: 0, duration: .9, stagger: .2, ease }, .4)
         .from($$(".fde-b1-brace i", b), { scaleY: 0, transformOrigin: "50% 0%", duration: .35, stagger: .08 }, 1.1)
         .fromTo($(".fde-b1-brace", b), { "--bx": 0 }, { "--bx": 1, duration: .45, ease: "power2.out" }, 1.3)
         .from($(".fde-b1-brace b", b), { scaleY: 0, transformOrigin: "50% 0%", duration: .3 }, 1.6)
@@ -304,7 +304,7 @@
         .from($(".fde-b4-bar i", b), { scaleX: 0, duration: 1.6, ease: "power2.out" }, .45);
       r.push(counter(tl, $("[data-fde-count]", b), .45, 1.6));
       tl.from($$(".fde-b4-rows .fde-chip", b), { opacity: 0, scale: .6, duration: .4, stagger: .32, ease: "back.out(2)" }, 1.4)
-        .from($(".fde-b4-stamp", b), { opacity: 0, scale: 2.4, rotation: -50, duration: .6, ease: "back.out(1.4)" }, 2.5);
+        .from($(".fde-b4-stamp", b), { opacity: 0, scale: 2.4, duration: .6, ease: "back.out(1.4)" }, 2.5);
       return { tl, r };
     },
     (b) => { // 5 · go-live
@@ -315,8 +315,8 @@
         .from($(".fde-b5-cb .fde-chip", b), { opacity: 0, scale: .5, duration: .4, ease: "back.out(2)" }, 1.05)
         .from($$(".fde-b5-risk li i", b), { scaleX: 0, transformOrigin: "0% 50%", duration: .8, stagger: .1, ease: "power2.out" }, 1.1)
         .from($(".fde-b5-rel", b), { opacity: 0, y: 12, duration: .6, ease }, 1.5)
-        .from($(".fde-b5-ok", b), { scale: 0, rotation: -90, duration: .5, ease: "back.out(2)" }, 1.75)
-        .from($$(".fde-b5-pack li", b), { opacity: 0, y: -24, rotation: (i) => (i - 1.5) * 10, duration: .6, stagger: .1, ease }, 1.85);
+        .from($(".fde-b5-ok", b), { scale: 0, duration: .5, ease: "back.out(2)" }, 1.75)
+        .from($$(".fde-b5-pack li", b), { opacity: 0, y: -24, duration: .6, stagger: .1, ease }, 1.85);
       return { tl, r: [] };
     },
     (b) => { // 6 · support desk
@@ -404,7 +404,7 @@
     const inner = (g) => $$(".fde-scr > *, .fde-phone-in > *", g);
     const enter = (g) => {
       const cs = $$(".fde-case", g);
-      gsap.fromTo(cs, { opacity: 0, y: 60, rotationX: -10, transformPerspective: 1000, transformOrigin: "50% 0%" }, { opacity: 1, y: 0, rotationX: 0, duration: 1.1, stagger: .1, ease, clearProps: "transform" });
+      gsap.fromTo(cs, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.1, stagger: .1, ease, clearProps: "transform" });
       gsap.fromTo(inner(g), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .6, stagger: .025, delay: .35, ease });
       gsap.fromTo($$(".fde-scr-fa i, .fde-scr-rk li i", g), { scaleX: 0 }, { scaleX: 1, transformOrigin: "0% 50%", duration: .9, stagger: .06, delay: .7, ease: "power2.out" });
       gsap.fromTo($$(".fde-gauge .v", g), { strokeDashoffset: 100 }, { strokeDashoffset: 22, duration: 1.4, delay: .6, ease: "power2.out" });
@@ -438,8 +438,8 @@
     if (reduce) return;
     mm.add("(min-width: 1000px)", () => {
       gsap.timeline({ scrollTrigger: { trigger: box, start: "top 88%", end: "center 52%", scrub: 1 } })
-        .fromTo(Lc, { x: -110, rotation: -2.5 }, { x: 0, rotation: 0, ease: "none" }, 0)
-        .fromTo(Rc, { x: 110, rotation: 2.5 }, { x: 0, rotation: 0, ease: "none" }, 0)
+        .fromTo(Lc, { x: -110 }, { x: 0, ease: "none" }, 0)
+        .fromTo(Rc, { x: 110 }, { x: 0, ease: "none" }, 0)
         .fromTo(chip, { opacity: 0, y: -10 }, { opacity: 1, y: 0, ease: "none", duration: .3 }, .1)
         .fromTo(mids, { "--st": 0 }, { "--st": 1, stagger: .12, ease: "none", duration: .4 }, .35)
         .fromTo($$("span", box).filter((s) => s.parentElement.matches(".fde-mid li")), { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, stagger: .12, ease: "none", duration: .3 }, .4);
@@ -460,11 +460,11 @@
       mm.add("(min-width: 1201px)", () => {
         gsap.fromTo(sh, {
           x: (i, el) => set.offsetLeft + set.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) + (i - 3) * 14,
-          y: (i) => 40 + Math.abs(i - 3) * 8, rotation: (i) => (i - 3) * 5,
-        }, { x: 0, y: 0, rotation: 0, ease: "none", scrollTrigger: { trigger: set, start: "top 92%", end: "center 52%", scrub: 1, invalidateOnRefresh: true } });
+          y: (i) => 40 + Math.abs(i - 3) * 8,
+        }, { x: 0, y: 0, ease: "none", scrollTrigger: { trigger: set, start: "top 92%", end: "center 52%", scrub: 1, invalidateOnRefresh: true } });
       });
       mm.add("(max-width: 1200px)", () => {
-        gsap.from(sh, { opacity: 0, y: 40, rotation: (i) => (i % 2 ? 3 : -3), duration: 1, stagger: .07, ease, scrollTrigger: { trigger: set, start: "top 86%" } });
+        gsap.from(sh, { opacity: 0, y: 40, duration: 1, stagger: .07, ease, scrollTrigger: { trigger: set, start: "top 86%" } });
       });
     }
     if (meas && !reduce) {

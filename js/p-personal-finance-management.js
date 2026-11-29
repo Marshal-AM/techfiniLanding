@@ -105,8 +105,8 @@
       sy = scrollY;
       for (const list of [back, front]) for (const c of list) { c.y += c.vy * mult * dt; c.ph += c.sp * dt; c.rot += c.rv * dt; }
       draw(xb, back, SB, EB, sy, time); draw(xf, front, SF, EF, sy, time);
-      // the phone leans toward the pointer; the chips float at their own depth
-      put(phone, "transform", `rotateY(${(-12 + mx * 9).toFixed(2)}deg) rotateX(${(5 - my * 7).toFixed(2)}deg) rotateZ(2deg) translate3d(0,${(Math.sin(time * .9) * 6).toFixed(1)}px,0)`);
+      // the phone stands straight and drifts a little with the pointer (translate parallax); the chips float at their own depth
+      put(phone, "transform", `translate3d(${(mx * 10).toFixed(1)}px,${(my * 7 + Math.sin(time * .9) * 6).toFixed(1)}px,0)`);
       for (const c of chips) {
         put(c.el, "transform", `translate3d(${(mx * c.d * 16).toFixed(1)}px,${(my * c.d * 12 + Math.sin(time * 1.1 + c.d * 3) * 6).toFixed(1)}px,0) scale(${c.s.toFixed(3)})`);
         put(c.el, "opacity", c.o.toFixed(3));
@@ -130,8 +130,8 @@
     }
     gsap.set(lines, { yPercent: 115 });
     gsap.set([crumb, ...rest, ...extra], { opacity: 0, y: 24 });
-    gsap.set(tilt, { y: 180, rotateX: 24, opacity: 0, transformPerspective: 1400 });
-    gsap.set(stk, { scale: 0, rotate: -120 });
+    gsap.set(tilt, { y: 180, scale: .9, opacity: 0 });
+    gsap.set(stk, { scale: 0 });
     gsap.set(pile, { y: 80, opacity: 0 });
     chips.forEach((c) => { c.s = .4; c.o = 0; });
     TF.ready.then(() => {
@@ -139,11 +139,11 @@
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
       tl.to(crumb, { opacity: 1, y: 0, duration: .8 }, 0)
         .to(lines, { yPercent: 0, duration: 1.4, stagger: .09 }, .05)
-        .to(tilt, { y: 0, rotateX: 0, opacity: 1, duration: 1.8 }, .1)
+        .to(tilt, { y: 0, scale: 1, opacity: 1, duration: 1.8 }, .1)
         .to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .45)
         .to(pile, { y: 0, opacity: 1, duration: 1.4 }, .55)
         .to(chips, { s: 1, o: 1, duration: 1.1, stagger: .12, ease: "back.out(1.7)" }, .75)
-        .to(stk, { scale: 1, rotate: 0, duration: 1.6 }, .9)
+        .to(stk, { scale: 1, duration: 1.4, ease: "back.out(1.6)" }, .9)
         .to(extra, { opacity: 1, y: 0, duration: .9 }, 1.2);
     });
     // leaving the hero: the stage drifts up and settles back, the copy lifts away
@@ -238,13 +238,15 @@
       (a, b, t) => { T(L[a], `scale(${(1 - .06 * t).toFixed(4)})`); dim(a, .5 * t); iris(b, t, .05); },
       (a, b, t) => {
         put(L[a], "zIndex", 2); put(L[b], "zIndex", 1); put(L[a], "transformOrigin", L[a]._lo || "0 50%");
-        T(L[a], `rotateY(${(-104 * t).toFixed(2)}deg)`); dim(a, .42 * t); O(curl, Math.sin(Math.PI * clamp(t * 1.15)).toFixed(3));
+        // the screen is pulled straight off to the left (no page-turn), its shaded edge leading
+        T(L[a], `translate3d(${(-104 * eo(t)).toFixed(2)}%,0,0)`); dim(a, .42 * t); O(curl, Math.sin(Math.PI * clamp(t * 1.15)).toFixed(3));
         T(L[b], `scale(${(.92 + .08 * t).toFixed(4)})`); dim(b, .45 * (1 - t));
       },
       (a, b, t) => { T(L[a], `translate3d(0,${(4 * t).toFixed(2)}%,0) scale(${(1 - .2 * t).toFixed(4)})`); O(L[a], (1 - .9 * t).toFixed(3)); T(L[b], `scale(${(1.16 - .16 * t).toFixed(4)})`); O(L[b], clamp(t * 1.4).toFixed(3)); },
       (a, b, t) => {
         T(L[a], `scale(${(1 - .04 * t).toFixed(4)})`); dim(a, .4 * t);
-        strips.forEach((s, i) => { const u = clamp(t * 1.55 - i * (.55 / (N - 1))); T(s, `rotateX(${(-92 * (1 - eo(u))).toFixed(2)}deg)`); O(s, u > 0 ? "1" : "0"); });
+        // the slats slide in from alternating sides (straight, no flip)
+        strips.forEach((s, i) => { const u = clamp(t * 1.55 - i * (.55 / (N - 1))); T(s, `translate3d(${((i % 2 ? 1 : -1) * 101 * (1 - eo(u))).toFixed(2)}%,0,0)`); O(s, u > 0 ? "1" : "0"); });
       },
       (a, b, t) => { T(L[a], `translate3d(0,${(-30 * t).toFixed(2)}%,0)`); dim(a, .45 * t); T(L[b], `translate3d(0,${(100 * (1 - t)).toFixed(2)}%,0)`); },
       (a, b, t) => { T(L[a], `scale(${(1 - .05 * t).toFixed(4)})`); dim(a, .55 * t); iris(b, t, .03); },
@@ -291,9 +293,9 @@
       else { rest(k, 1); rest(k + 1, 2); FX[k](k, k + 1, t); }
       // status bar: white over Home's magenta header only
       sb.classList.toggle("is-light", cc < .5);
-      // the phone sways a little with each change; the halo breathes
-      const sw = Math.sin(Math.PI * t) * (k % 2 ? 1 : -1);
-      T(ph, `rotateY(${(-6 + sw * 9).toFixed(2)}deg) rotateX(${(3 + Math.sin(Math.PI * t) * 3).toFixed(2)}deg) translate3d(0,${(-Math.sin(Math.PI * t) * 10).toFixed(1)}px,0)`);
+      // the phone lifts and breathes a little with each change (straight, no sway); the halo breathes with it
+      const sw = Math.sin(Math.PI * t);
+      T(ph, `translate3d(0,${(-sw * 12).toFixed(1)}px,0) scale(${(1 + sw * .025).toFixed(4)})`);
       T(halo, `scale(${(1 + Math.sin(Math.PI * t) * .1).toFixed(3)})`);
       // words: the outgoing chapter lifts away, the next rises in, line by line
       for (let i = 0; i < chs.length; i++) {

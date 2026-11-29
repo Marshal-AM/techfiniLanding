@@ -28,7 +28,7 @@ attribute vec3 aDust;
 attribute vec4 aR;   // delay seed, seed, size seed, dust flag
 attribute vec4 aT;   // statement tone, gauge fraction, gauge kind, row position (0 top .. 1 bottom)
 uniform float uTime, uIntro, uMorph, uScan, uNeedle, uOut, uPx;
-uniform vec2 uC, uS, uMouse, uMouseV, uRot;
+uniform vec2 uC, uS, uMouse, uMouseV, uPar;
 varying vec3 vCol;
 varying float vA;
 const float PI = 3.14159265;
@@ -77,9 +77,8 @@ void main() {
   p.z += uOut * (0.6 + aR.y * 3.2);
   p.xy *= 1.0 + uOut * 0.35;
 
-  // ---- camera drift and pointer parallax ----
-  p.xz = rot(uRot.x + sin(uTime * 0.13) * 0.04) * p.xz;
-  p.yz = rot(uRot.y + cos(uTime * 0.11) * 0.03) * p.yz;
+  // ---- camera drift and pointer parallax: the camera slides (never turns), so nearer light moves further ----
+  p.xy -= uPar + vec2(sin(uTime * 0.13), cos(uTime * 0.11)) * 0.012;
 
   // ---- the cursor parts the particles ----
   vec2 v = p.xy - uMouse;
@@ -168,7 +167,6 @@ void main() {
     const { S, H } = statement(), cum = []; let tot = 0;
     for (const s of S) { tot += Math.hypot(s[2] - s[0], s[3] - s[1]) * s[6]; cum.push(tot); }
     const out = new Float32Array(n * 5); // x y z tone rowpos
-    const ry = 0.34, rx = 0.1, cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
     for (let i = 0; i < n; i++) {
       const u = R() * tot; let lo = 0, hi = cum.length - 1;
       while (lo < hi) { const md = (lo + hi) >> 1; if (cum[md] < u) lo = md + 1; else hi = md; }
@@ -176,10 +174,8 @@ void main() {
       const nx = -(s[3] - s[1]) / len, ny = (s[2] - s[0]) / len, j = gauss() * s[4];
       let x = s[0] + (s[2] - s[0]) * t + nx * j, y = s[1] + (s[3] - s[1]) * t + ny * j, z = gauss() * 0.004;
       const row = (H - y) / (2 * H);
-      // tilt the page in space
-      let x2 = x * cy + z * sy, z2 = -x * sy + z * cy;
-      const y2 = y * cx - z2 * sx; z2 = y * sx + z2 * cx;
-      out.set([x2, y2 + 0.02, z2, s[5], row], i * 5);
+      // the page faces the viewer square-on (no tilt)
+      out.set([x, y + 0.02, z, s[5], row], i * 5);
     }
     return out;
   }
@@ -234,12 +230,12 @@ void main() {
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
     const attr = (name, size, off) => { const l = gl.getAttribLocation(pr, name); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, F * 4, off * 4); };
     attr("aDoc", 3, 0); attr("aGau", 3, 3); attr("aDust", 3, 6); attr("aR", 4, 9); attr("aT", 4, 13);
-    const U = {}; ["uTime", "uIntro", "uMorph", "uScan", "uNeedle", "uOut", "uPx", "uC", "uS", "uMouse", "uMouseV", "uRot"].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
+    const U = {}; ["uTime", "uIntro", "uMorph", "uScan", "uNeedle", "uOut", "uPx", "uC", "uS", "uMouse", "uMouseV", "uPar"].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
 
     const S = { intro: 0, scan: 0, morph: 0, needle: 0, out: 0 };
     let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.75), draw = N, hs = 300, cssW = 1, cssH = 1, ox = 0, oy = 0, pageTop = 0, pageLeft = 0;
-    const mouse = { x: 9, y: 9, tx: 9, ty: 9, vx: 0, vy: 0 }, rot = { x: 0, y: 0, tx: 0, ty: 0 };
+    const mouse = { x: 9, y: 9, tx: 9, ty: 9, vx: 0, vy: 0 }, par = { x: 0, y: 0, tx: 0, ty: 0 };
     function resize() {
       const cr = canvas.getBoundingClientRect(), fr = fig.getBoundingClientRect();
       cssW = Math.max(1, cr.width); cssH = Math.max(1, cr.height);
@@ -254,10 +250,10 @@ void main() {
     if (fine) {
       addEventListener("pointermove", (e) => {
         const x = (e.clientX - pageLeft - ox) / hs, y = -(e.clientY + scrollY - pageTop - oy) / hs;
-        if (Math.abs(x) > 3.5 || Math.abs(y) > 2.5) { mouse.tx = mouse.ty = 9; rot.tx = rot.ty = 0; return; }
-        mouse.tx = x; mouse.ty = y; rot.tx = Math.max(-1, Math.min(1, x / 2.5)) * 0.16; rot.ty = Math.max(-1, Math.min(1, -y / 2)) * 0.1;
+        if (Math.abs(x) > 3.5 || Math.abs(y) > 2.5) { mouse.tx = mouse.ty = 9; par.tx = par.ty = 0; return; }
+        mouse.tx = x; mouse.ty = y; par.tx = Math.max(-1, Math.min(1, x / 2.5)) * 0.05; par.ty = Math.max(-1, Math.min(1, y / 2)) * 0.035;
       }, { passive: true });
-      document.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = 9; rot.tx = rot.ty = 0; });
+      document.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = 9; par.tx = par.ty = 0; });
     }
 
     let time = 0, frames = 0, acc = 0, tuned = false, on = false;
@@ -266,7 +262,7 @@ void main() {
       gl.uniform1f(U.uTime, time); gl.uniform1f(U.uIntro, S.intro); gl.uniform1f(U.uMorph, S.morph); gl.uniform1f(U.uScan, S.scan);
       gl.uniform1f(U.uNeedle, S.needle); gl.uniform1f(U.uOut, S.out);
       gl.uniform2f(U.uMouse, mouse.x, mouse.y); gl.uniform2f(U.uMouseV, Math.max(-0.5, Math.min(0.5, mouse.vx)), Math.max(-0.5, Math.min(0.5, mouse.vy)));
-      gl.uniform2f(U.uRot, rot.x, rot.y);
+      gl.uniform2f(U.uPar, par.x, par.y);
       gl.drawArrays(gl.POINTS, 0, draw);
     }
     function tick(t, dtMs) {
@@ -279,7 +275,7 @@ void main() {
         const nx = mouse.x + (mouse.tx - mouse.x) * k * 0.35, ny = mouse.y + (mouse.ty - mouse.y) * k * 0.35;
         mouse.vx += ((nx - mouse.x) * 6 - mouse.vx) * 0.12; mouse.vy += ((ny - mouse.y) * 6 - mouse.vy) * 0.12; mouse.x = nx; mouse.y = ny;
       }
-      rot.x += (rot.tx - rot.x) * k * 0.12; rot.y += (rot.ty - rot.y) * k * 0.12;
+      par.x += (par.tx - par.x) * k * 0.12; par.y += (par.ty - par.y) * k * 0.12;
       render();
     }
     const setOn = (v) => { if (v === on || reduce) return; on = v; v ? gsap.ticker.add(tick) : gsap.ticker.remove(tick); };
@@ -371,17 +367,19 @@ void main() {
   }
 
   /* =====================================================================
-     2 · STATS · glass that tilts towards the cursor
+     2 · STATS · glass that answers the cursor with light and depth (it never tilts)
      ===================================================================== */
   const statRow = $("[data-fim-stats]");
   if (statRow) {
     const tiles = $$(".fim-stat", statRow);
-    if (!reduce) gsap.from(tiles, { y: 70, rotationX: -28, opacity: 0, transformPerspective: 1000, transformOrigin: "50% 100%", duration: 1.5, stagger: 0.09, ease: "expo.out", scrollTrigger: { trigger: statRow, start: "top 90%" } });
+    if (!reduce) gsap.from(tiles, { y: 90, scale: 0.94, opacity: 0, transformOrigin: "50% 100%", duration: 1.5, stagger: 0.09, ease: "expo.out", scrollTrigger: { trigger: statRow, start: "top 90%" } });
+    // the spotlight follows the pointer (data-spot); the tile lifts and its layers slide at two depths
     if (fine && !reduce) tiles.forEach((t) => {
-      const rx = gsap.quickTo(t, "rotationX", { duration: 0.8, ease: "power3" }), ry = gsap.quickTo(t, "rotationY", { duration: 0.8, ease: "power3" });
-      gsap.set(t, { transformPerspective: 900 });
-      t.addEventListener("pointermove", (e) => { const r = t.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 9); rx(-((e.clientY - r.top) / r.height - 0.5) * 9); });
-      t.addEventListener("pointerleave", () => { rx(0); ry(0); });
+      const vis = $(".fim-stat-vis", t), num = $(".fim-stat-n", t), q = (el, p) => gsap.quickTo(el, p, { duration: 0.8, ease: "power3" });
+      const lift = q(t, "y"), vx = q(vis, "x"), vy = q(vis, "y"), nx = q(num, "x"), ny = q(num, "y");
+      t.addEventListener("pointermove", (e) => { const r = t.getBoundingClientRect(), u = (e.clientX - r.left) / r.width - 0.5, v = (e.clientY - r.top) / r.height - 0.5; vx(u * 14); vy(v * 10); nx(u * 6); ny(v * 4); });
+      t.addEventListener("pointerenter", () => lift(-8));
+      t.addEventListener("pointerleave", () => { lift(0); vx(0); vy(0); nx(0); ny(0); });
     });
   }
 

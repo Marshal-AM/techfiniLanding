@@ -1,5 +1,5 @@
 /* TechFini · Collection Agent · "Every day counts"
-   Hero: the follow-up queue as tilted 3D cards that keep being worked (FLIP-style slot moves), stamps landing,
+   Hero: the follow-up queue as a straight stack of cards that keep being worked (FLIP-style slot moves), stamps landing,
    a giant days-past-due counter ticking behind, glass shards flying past on scroll.
    Problem: a pinned sequence, three numerals slamming in with their own motifs.
    How it works: a borrower token rides the rail, the clock stops and turns gold at the promise.
@@ -74,7 +74,7 @@
   if (reduce) {
     body.classList.add("ca-static");
     $$(".ca-dg i:first-child").forEach((i, k) => (i.textContent = "12"[k]));
-    $$(".ca-card").forEach((c, i) => (c.style.transform = `translate3d(${-i * 10}px, calc(var(--ca-pitch) * ${i}), ${-i * 28}px)`));
+    $$(".ca-card").forEach((c, i) => { c.style.transform = `translate3d(0, calc(var(--ca-pitch) * ${i}), 0) scale(${1 - i * .035})`; c.style.opacity = 1 - i * .16; });
     $(".ca-card")?.classList.add("is-top");
     const st0 = $(".ca-card .ca-stamp"); if (st0) st0.style.opacity = 1;
     $$(".ca-cal-x, .ca-mt-lit").forEach((e) => (e.style.opacity = 1));
@@ -110,11 +110,11 @@
     });
   };
 
-  // slots: a staircase receding into the plane
+  // slots: a straight stack that steps back by scale and light (no tilt, no 3D)
   let pitch = 108;
   const readPitch = () => (pitch = parseFloat(getComputedStyle(body).getPropertyValue("--ca-pitch")) || 108);
   readPitch();
-  const slot = (s) => ({ y: s * pitch, z: -s * 28, x: -s * 10, rotation: 0 });
+  const slot = (s) => ({ y: s * pitch, x: 0, scale: 1 - s * .035, opacity: 1 - s * .16 });
   let order = cards.map((_, i) => i);
   const layout = () => order.forEach((ci, s) => gsap.set(cards[ci], slot(s)));
   layout();
@@ -135,21 +135,19 @@
     const tl = gsap.timeline({ onComplete: () => { order = next; cycle(); } });
     cycleTl = tl;
     tl.to(pr, { v: dpd, duration: .45 + dpd * .028, ease: "power2.out", onUpdate: () => { const n = Math.round(pr.v); if (n !== shown) { shown = n; setDpd(n, .12); } } })
-      .fromTo(stamp, { opacity: 0, scale: 2.7, rotation: -30 }, { opacity: 1, scale: 1, rotation: -11, duration: .32, ease: "power4.in", immediateRender: false }, ">-.02")
+      .fromTo(stamp, { opacity: 0, scale: 2.7 }, { opacity: 1, scale: 1, duration: .32, ease: "power4.in", immediateRender: false }, ">-.02")
       .add(() => thump(card))
       .addLabel("move", "+=1.35")
       .to(stamp, { opacity: 0, duration: .3 }, "move")
-      .to(card, { z: -320, x: 34, rotation: 4, duration: .38, ease: "power2.in" }, "move")
-      .to(card, { y: 3 * pitch, duration: .7, ease: "expo.inOut" }, "move+=.3")
-      .to(card, { ...slot(3), duration: .6, ease: "expo.out" }, "move+=.95");
+      // the worked card slides straight out to the right, then re-enters at the back of the queue
+      .to(card, { x: 90, opacity: 0, duration: .38, ease: "power2.in" }, "move")
+      .set(card, { y: 3 * pitch, x: -60, scale: slot(3).scale }, "move+=.5")
+      .to(card, { ...slot(3), duration: .7, ease: "expo.out" }, "move+=.95");
     for (let s = 1; s < 4; s++) tl.to(cards[order[s]], { ...slot(s - 1), duration: .8, ease: "expo.inOut" }, `move+=${.28 + s * .07}`);
   };
 
-  // shards: each floats on its own; on scroll they fly out past the viewer
-  const floats = shardIn.map((el) => {
-    gsap.set(el, { transformPerspective: 700 });
-    return gsap.to(el, { rotationX: gsap.utils.random(-55, 55), rotationY: gsap.utils.random(-65, 65), rotation: gsap.utils.random(-35, 35), y: gsap.utils.random(-34, 34), duration: gsap.utils.random(5, 9), ease: "sine.inOut", yoyo: true, repeat: -1 });
-  });
+  // shards: each drifts and breathes on its own (straight: translate, scale and light, never a turn); on scroll they fly out past the viewer
+  const floats = shardIn.map((el) => gsap.to(el, { x: gsap.utils.random(-26, 26), y: gsap.utils.random(-34, 34), scale: gsap.utils.random(.86, 1.14), opacity: gsap.utils.random(.45, .95), duration: gsap.utils.random(5, 9), ease: "sine.inOut", yoyo: true, repeat: -1 }));
   gsap.to(shards, {
     x: (i, el) => (el.offsetLeft + el.offsetWidth / 2 - hero.offsetWidth * .55) * 1.1,
     y: (i, el) => (el.offsetTop + el.offsetHeight / 2 - hero.offsetHeight * .5) * .9 - 120,
@@ -159,11 +157,16 @@
   gsap.to(".ca-dpd", { yPercent: 22, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1 } });
   gsap.to(".ca-hero-in", { y: -60, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1 } });
 
-  // cursor-reactive tilt of the whole queue
+  // cursor parallax: the queue slides a little with the pointer and the glass shards answer at their own depth (translate only)
   if (TF.fine) {
-    const rx = gsap.quickTo(tilt, "rotationX", { duration: 1, ease: "power3" }), ry = gsap.quickTo(tilt, "rotationY", { duration: 1, ease: "power3" });
-    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 14); rx(((e.clientY - r.top) / r.height - .5) * -10); }, { passive: true });
-    hero.addEventListener("pointerleave", () => { rx(0); ry(0); });
+    const q = (el, p, d = 1) => gsap.quickTo(el, p, { duration: d, ease: "power3" });
+    const qx = q(tilt, "x"), qy = q(tilt, "y"), sx = shards.map((s) => q(s, "xPercent", 1.4)), sy = shards.map((s) => q(s, "yPercent", 1.4));
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect(), u = (e.clientX - r.left) / r.width - .5, v = (e.clientY - r.top) / r.height - .5;
+      qx(u * 22); qy(v * 14);
+      shards.forEach((_, i) => { const d = .12 + (i % 3) * .1; sx[i](-u * d * 100); sy[i](-v * d * 100); });
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { qx(0); qy(0); shards.forEach((_, i) => { sx[i](0); sy[i](0); }); });
   }
 
   onScreen(hero, (on) => {
@@ -181,7 +184,7 @@
   gsap.set(".ca-dpd-cap, .ca-dpd-live", { opacity: 0 });
   gsap.set(dpdNum, { opacity: 0, yPercent: 16 });
   gsap.set(cards, { opacity: 0 });
-  gsap.set(sticker, { scale: 0, rotation: -140 });
+  gsap.set(sticker, { scale: 0 });
   gsap.set(".ca-q-head", { opacity: 0 });
   TF.ready.then(() => {
     const tl = gsap.timeline();
@@ -192,8 +195,8 @@
       .to(".ca-dpd-live", { opacity: 1, duration: .6 }, .9)
       .to(shardIn, { scale: 1, duration: 1.4, stagger: { each: .05, from: "center" }, ease: "expo.out" }, .1)
       .to(".ca-q-head", { opacity: 1, duration: .8 }, .45)
-      .fromTo(cards, { opacity: 0, z: -700, rotationX: -50, y: (i) => i * pitch + 160 }, { opacity: 1, z: (i) => -i * 28, rotationX: 0, y: (i) => i * pitch, duration: 1.4, stagger: .1, ease: "expo.out" }, .25)
-      .to(sticker, { scale: 1, rotation: -12, duration: 1, ease: "back.out(2.2)" }, .9)
+      .fromTo(cards, { opacity: 0, scale: (i) => slot(i).scale * .9, y: (i) => i * pitch + 160 }, { opacity: (i) => slot(i).opacity, scale: (i) => slot(i).scale, y: (i) => i * pitch, duration: 1.4, stagger: .1, ease: "expo.out" }, .25)
+      .to(sticker, { scale: 1, duration: 1, ease: "back.out(2.2)" }, .9)
       .add(() => {
         $$("[data-ca-roll]").forEach((dd) => { dd.dataset.odo = dd.dataset.caRoll; dd.classList.add("odo"); TF.odometer(dd, { start: "top bottom" }); });
       }, .6)
@@ -260,15 +263,15 @@
       const o = pbs[prev];
       motifs[prev].pause();
       gsap.to(o, { autoAlpha: 0, duration: .32, ease: "power2.in", overwrite: true });
-      gsap.to($(".ca-pb-num", o), { yPercent: down ? -45 : 45, scale: .8, rotation: down ? -8 : 8, duration: .36, ease: "power3.in", overwrite: true });
+      gsap.to($(".ca-pb-num", o), { yPercent: down ? -45 : 45, scale: .8, duration: .36, ease: "power3.in", overwrite: true });
     }
     const n = pbs[i], num = $(".ca-pb-num", n), art = $(".ca-pb-art", n), txt = $(".ca-pb-txt", n).children;
     gsap.killTweensOf([n, num, art, ...txt]);
     gsap.set(n, { autoAlpha: 1 });
     const tl = gsap.timeline({ delay: prev >= 0 ? .16 : 0 });
-    tl.fromTo(num, { scale: 2.4, opacity: 0, rotation: down ? 10 : -10, yPercent: 0 }, { scale: 1, opacity: 1, rotation: 0, duration: .4, ease: "power4.in" })
+    tl.fromTo(num, { scale: 2.4, opacity: 0, yPercent: 0 }, { scale: 1, opacity: 1, duration: .4, ease: "power4.in" })
       .add(shake)
-      .fromTo(art, { opacity: 0, y: 50, rotationX: 35, transformPerspective: 900 }, { opacity: 1, y: 0, rotationX: 0, duration: .9, ease: "expo.out" }, ">-.08")
+      .fromTo(art, { opacity: 0, y: 60, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: "expo.out" }, ">-.08")
       .fromTo(txt, { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: .07, duration: .8, ease: "expo.out" }, "<")
       .add(() => probOn && motifs[i].restart(), "<");
     if (prev < 0) tl.progress(1);
@@ -292,7 +295,7 @@
     if (on === done) return; done = on;
     how.classList.toggle("is-done", on);
     if (on) {
-      gsap.fromTo(tokStamp, { opacity: 0, scale: 2.6, rotation: -32 }, { opacity: 1, scale: 1, rotation: -8, duration: .36, ease: "power4.in", overwrite: true });
+      gsap.fromTo(tokStamp, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .36, ease: "power4.in", overwrite: true });
       gsap.fromTo(tok, { scale: 1.35 }, { scale: 1, duration: .9, ease: "elastic.out(1, .4)", delay: .3 });
       gsap.fromTo(clock, { y: -10 }, { y: 0, duration: .8, ease: "elastic.out(1, .35)", delay: .3 });
     } else gsap.to(tokStamp, { opacity: 0, duration: .25, overwrite: true });
@@ -318,32 +321,38 @@
   onScreen(how, (on) => how.classList.toggle("ca-paused", !on));
 
   /* =====================================================================
-     WHAT IT DOES (light): cards fly in tilted; the draft gets its stamp
+     WHAT IT DOES (light): cards rise in straight, staggered; the draft gets its stamp
      ===================================================================== */
   const doGrid = $("[data-ca-do]"), dcs = $$(".ca-dc"), dcStamp = $(".ca-dc-stamp");
   const mm = gsap.matchMedia();
   mm.add({ wide: "(min-width: 901px)", narrow: "(max-width: 900px)" }, (ctx) => {
     const wide = ctx.conditions.wide;
-    const rest = wide ? [{ rotation: -2.2, y: 0 }, { rotation: 1.6, y: 34 }, { rotation: -1.1, y: 10 }] : [{ rotation: -1.6, y: 0 }, { rotation: 1.4, y: 0 }, { rotation: -1, y: 0 }];
-    gsap.set(dcStamp, { opacity: 0, scale: 2.4, rotation: -20 });
-    const slamDraft = () => gsap.to(dcStamp, { opacity: 1, scale: 1, rotation: 7, duration: .34, ease: "power4.in", delay: .2, onComplete: () => gsap.fromTo(dcs[2], { y: rest[2].y + 6 }, { y: rest[2].y, duration: .6, ease: "elastic.out(1, .4)" }) });
+    const rest = wide ? [{ y: 0 }, { y: 34 }, { y: 10 }] : [{ y: 0 }, { y: 0 }, { y: 0 }];
+    gsap.set(dcStamp, { opacity: 0, scale: 2.4 });
+    const slamDraft = () => gsap.to(dcStamp, { opacity: 1, scale: 1, duration: .34, ease: "power4.in", delay: .2, onComplete: () => gsap.fromTo(dcs[2], { y: rest[2].y + 6 }, { y: rest[2].y, duration: .6, ease: "elastic.out(1, .4)" }) });
     if (wide) {
       gsap.set(dcs, { opacity: 0 });
       ST.create({ trigger: doGrid, start: "top 82%", once: true, onEnter: () => {
-        gsap.fromTo(dcs, { opacity: 0, y: 180, rotationX: 60, rotation: (i) => [-12, 8, -6][i] }, { opacity: 1, y: (i) => rest[i].y, rotationX: 0, rotation: (i) => rest[i].rotation, duration: 1.5, stagger: .13, ease: "expo.out", onComplete: slamDraft });
+        gsap.fromTo(dcs, { opacity: 0, y: 180, scale: .92 }, { opacity: 1, y: (i) => rest[i].y, scale: 1, duration: 1.5, stagger: .13, ease: "expo.out", onComplete: slamDraft });
       } });
     } else {
       dcs.forEach((c, i) => {
         gsap.set(c, { opacity: 0 });
-        ST.create({ trigger: c, start: "top 88%", once: true, onEnter: () => gsap.fromTo(c, { opacity: 0, y: 110, rotationX: 45, rotation: i % 2 ? 6 : -6 }, { opacity: 1, y: 0, rotationX: 0, rotation: rest[i].rotation, duration: 1.3, ease: "expo.out", onComplete: i === 2 ? slamDraft : null }) });
+        ST.create({ trigger: c, start: "top 88%", once: true, onEnter: () => gsap.fromTo(c, { opacity: 0, y: 110, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: 1.3, ease: "expo.out", onComplete: i === 2 ? slamDraft : null }) });
       });
     }
   });
+  // pointer: the card lifts, a light follows the cursor (--mx/--my), and its drawing slides a few pixels (translate parallax)
   if (TF.fine) $$(".ca-dc-in").forEach((el) => {
-    const rx = gsap.quickTo(el, "rotationX", { duration: .8, ease: "power3" }), ry = gsap.quickTo(el, "rotationY", { duration: .8, ease: "power3" });
-    gsap.set(el, { transformPerspective: 900 });
-    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 14); rx(((e.clientY - r.top) / r.height - .5) * -12); }, { passive: true });
-    el.addEventListener("pointerleave", () => { rx(0); ry(0); });
+    const art = $(".ca-dc-art", el), q = (t, p) => gsap.quickTo(t, p, { duration: .8, ease: "power3" });
+    const lift = q(el, "y"), ax = art ? q(art, "x") : null, ay = art ? q(art, "y") : null;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--mx", `${(u * 100).toFixed(1)}%`); el.style.setProperty("--my", `${(v * 100).toFixed(1)}%`);
+      if (ax) { ax((u - .5) * 14); ay((v - .5) * 10); }
+    }, { passive: true });
+    el.addEventListener("pointerenter", () => { lift(-10); el.classList.add("is-lit"); });
+    el.addEventListener("pointerleave", () => { lift(0); if (ax) { ax(0); ay(0); } el.classList.remove("is-lit"); });
   });
   const doSec = $(".ca-do"); doSec.classList.add("ca-paused");
   onScreen(doSec, (on) => doSec.classList.toggle("ca-paused", !on), "100px");
@@ -362,34 +371,34 @@
       if (arc) gsap.fromTo(arc, { attr: { "stroke-dashoffset": 552.9 } }, { attr: { "stroke-dashoffset": 0 }, duration: dur, ease: "power2.inOut", delay });
       const o = { v: 0 };
       gsap.to(o, { v: target, duration: dur, ease: "power2.out", delay, onUpdate: () => (b.textContent = pre + o.v.toFixed(dec) + suf), onComplete: () => (b.textContent = final) });
-      gsap.fromTo(m, { scale: .86, rotation: -20, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 1.4, ease: "expo.out", delay });
+      gsap.fromTo(m, { scale: .86, y: 40, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 1.4, ease: "expo.out", delay });
     });
   } });
   meters.forEach((m) => gsap.set(m, { opacity: 0 }));
 
   /* =====================================================================
-     WHO IT'S FOR (light): a deck that fans out, stamps that land
+     WHO IT'S FOR (light): three cards slide straight apart from one stack, stamps that land
      ===================================================================== */
   const aud = $("[data-ca-aud]"), acs = $$(".ca-ac"), acStamps = acs.map((c) => $(".ca-ac-stamp", c));
   let stamped = false;
   const slamStamps = () => {
     if (stamped) return; stamped = true;
-    gsap.to(acStamps, { opacity: 1, scale: 1, rotation: (i) => [-14, 10, -6][i], duration: .34, stagger: .16, ease: "power4.in" });
+    gsap.to(acStamps, { opacity: 1, scale: 1, duration: .34, stagger: .16, ease: "power4.in" });
     acs.forEach((c, i) => gsap.fromTo($(".ca-ac-in", c), { y: 9 }, { y: 0, duration: .7, ease: "elastic.out(1, .4)", delay: .34 + i * .16 }));
   };
-  gsap.set(acStamps, { opacity: 0, scale: 2.6, rotation: -60 });
+  gsap.set(acStamps, { opacity: 0, scale: 2.6 });
   mm.add({ wide: "(min-width: 901px)", narrow: "(max-width: 900px)" }, (ctx) => {
     if (ctx.conditions.wide) {
-      gsap.fromTo(acs, { xPercent: (i) => [104, 0, -104][i], y: 80, rotation: (i) => [6, -3, -8][i] }, {
-        xPercent: 0, y: (i) => [0, 48, 14][i], rotation: (i) => [-5, 3, -2.5][i], ease: "none", force3D: true,
+      gsap.fromTo(acs, { xPercent: (i) => [104, 0, -104][i], y: 80, scale: (i) => (i === 1 ? 1 : .94) }, {
+        xPercent: 0, y: (i) => [0, 48, 14][i], scale: 1, ease: "none", force3D: true,
         scrollTrigger: { trigger: aud, start: "top 92%", end: "top 30%", scrub: 1, onUpdate: (s) => s.progress > .9 && slamStamps() },
       });
     } else {
       acs.forEach((c, i) => {
         gsap.set(c, { opacity: 0 });
         ST.create({ trigger: c, start: "top 86%", once: true, onEnter: () => {
-          gsap.fromTo(c, { opacity: 0, y: 120, rotationX: 40, rotation: i % 2 ? -8 : 8 }, { opacity: 1, y: 0, rotationX: 0, rotation: [-3, 2.5, -2][i], duration: 1.3, ease: "expo.out" });
-          gsap.to(acStamps[i], { opacity: 1, scale: 1, rotation: [-14, 10, -6][i], duration: .34, ease: "power4.in", delay: .55 });
+          gsap.fromTo(c, { opacity: 0, y: 120, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: 1.3, ease: "expo.out" });
+          gsap.to(acStamps[i], { opacity: 1, scale: 1, duration: .34, ease: "power4.in", delay: .55 });
         } });
       });
     }
