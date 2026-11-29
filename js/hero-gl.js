@@ -14,7 +14,7 @@ attribute vec4 aB;   // seeds
 attribute vec3 aC;   // position in the mark
 attribute vec3 aD;   // position in the field
 uniform float uTime, uMorph, uScatter, uIntro, uAspect, uPx, uVert, uA, uR, uOffY, uFade;
-uniform vec2 uMouse, uMouseV, uRot;
+uniform vec2 uMouse, uMouseV, uCam;
 varying vec3 vCol;
 varying float vA;
 const float PI = 3.14159265;
@@ -73,9 +73,9 @@ void main() {
   p = mix(vec3(0.0, 0.0, 0.4), p, ii);
   p.xy = rot((1.0 - ii) * 2.4 * (aB.w - 0.3)) * p.xy;
 
-  // ---- camera: a slow drift plus the pointer ----
-  p.xz = rot(uRot.x + sin(uTime * 0.11) * 0.08) * p.xz;
-  p.yz = rot(uRot.y + cos(uTime * 0.09) * 0.05) * p.yz;
+  // ---- camera: a slow straight drift plus a small pointer parallax (translate only, nearer particles move more; no rotation) ----
+  vec2 cam = uCam + vec2(sin(uTime * 0.11) * 0.03, cos(uTime * 0.09) * 0.02);
+  p.xy += cam * clamp(1.0 + p.z * 0.35, 0.1, 1.8);
 
   // ---- the hand through silk ----
   vec2 v = p.xy - uMouse;
@@ -184,14 +184,14 @@ void main() {
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
     const attr = (name, size, off) => { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, F * 4, off * 4); };
     attr("aA", 4, 0); attr("aB", 4, 4); attr("aC", 3, 8); attr("aD", 3, 11);
-    const U = {}; ["uTime", "uMorph", "uScatter", "uIntro", "uAspect", "uPx", "uVert", "uA", "uR", "uOffY", "uFade", "uMouse", "uMouseV", "uRot"].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
+    const U = {}; ["uTime", "uMorph", "uScatter", "uIntro", "uAspect", "uPx", "uVert", "uA", "uR", "uOffY", "uFade", "uMouse", "uMouseV", "uCam"].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
 
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
 
     // ---- state ----
     const S = { morph: 0, scatter: 0, intro: 0, fade: 1, active: true, running: false };
     let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.75), draw = N, W = 1, H = 1, aspect = 1, vert = 0;
-    const mouse = { x: 9, y: 9, tx: 9, ty: 9, vx: 0, vy: 0 }, rotS = { x: 0, y: 0, tx: 0, ty: 0 };
+    const mouse = { x: 9, y: 9, tx: 9, ty: 9, vx: 0, vy: 0 }, camS = { x: 0, y: 0, tx: 0, ty: 0 };
 
     function resize() {
       const r = canvas.getBoundingClientRect();
@@ -209,10 +209,10 @@ void main() {
       const r = canvas.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
       mouse.tx = nx * aspect; mouse.ty = ny - (vert ? 0.3 : 0.14);
-      rotS.tx = nx * 0.22; rotS.ty = -ny * 0.12;
+      camS.tx = nx * 0.035; camS.ty = ny * 0.022;
     };
     addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", () => { mouse.tx = 9; mouse.ty = 9; rotS.tx = rotS.ty = 0; });
+    document.addEventListener("pointerleave", () => { mouse.tx = 9; mouse.ty = 9; camS.tx = camS.ty = 0; });
 
     // ---- loop ----
     let last = performance.now(), time = 0, frames = 0, acc = 0, tuned = false, raf = 0;
@@ -231,13 +231,13 @@ void main() {
         mouse.vx += ((nx - mouse.x) * 6 - mouse.vx) * 0.12; mouse.vy += ((ny - mouse.y) * 6 - mouse.vy) * 0.12;
         mouse.x = nx; mouse.y = ny;
       }
-      rotS.x += (rotS.tx - rotS.x) * k * 0.15; rotS.y += (rotS.ty - rotS.y) * k * 0.15;
+      camS.x += (camS.tx - camS.x) * k * 0.15; camS.y += (camS.ty - camS.y) * k * 0.15;
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(U.uTime, time); gl.uniform1f(U.uMorph, S.morph); gl.uniform1f(U.uScatter, S.scatter);
       gl.uniform1f(U.uIntro, S.intro); gl.uniform1f(U.uFade, S.fade);
       gl.uniform2f(U.uMouse, mouse.x, mouse.y); gl.uniform2f(U.uMouseV, Math.max(-0.6, Math.min(0.6, mouse.vx)), Math.max(-0.6, Math.min(0.6, mouse.vy)));
-      gl.uniform2f(U.uRot, rotS.x, rotS.y);
+      gl.uniform2f(U.uCam, camS.x, camS.y);
       gl.drawArrays(gl.POINTS, 0, draw);
       S.running = true; raf = requestAnimationFrame(frame);
     }
