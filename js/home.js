@@ -682,35 +682,19 @@
     const xp = $("[data-xp]"), rig = $("[data-xp-rig]"), wEl = $("[data-xp-w]"), subEl = $("[data-xp-sub]"), descEl = $("[data-xp-desc]"), nEl = $("[data-xp-n]"), hex = $("[data-xp-hex]");
     const sw = $$(".xp-swatch i", xp), dots = $$("[data-xp-dots] i", xp), steps = $$("[data-xp-step]", xp), bar = $("[data-xp-bar]"), pay = $("[data-xp-pay]");
     const COLORS = ["#d5b354", "#6d7cff", "#19a974", "#ff6a3d"];
-    // each phase: the title, its tags, and one plain line on what the scene is showing
-    const WORDS = [
-      ["Shape it.", "Layout · themes · methods · offers", "Customise your checkout entirely: layout, themes, text, payment methods and offers. Each layer takes your settings."],
-      ["Snap it in.", "Half-page checkout", "The layers lock into one half-page checkout that opens inside your app: you get paid without anyone leaving it."],
-      ["Get paid.", "1-click · auto-retry · live alerts", "1-click card checkout, CVV-less for tokenised cards. Failed payments auto-retry with your own rules, and real-time alerts tell you when a payment route goes down."],
-    ];
-    // ≤900px runs the scene exactly as it was in 6588f00 (client order: its 3D angle and scroll-driven turn included);
-    // its tags and title motion are the old ones, and the phase lines are hidden there
-    const mq = matchMedia("(max-width: 900px)");
-    const WORDS_M = [["Shape it.", "Layout · themes · methods · offers"], ["Snap it in.", "Half-page checkout, inside your app"], ["Get paid.", "1-click UPI · auto-retry · live alerts"]];
+    const WORDS = [["Shape it.", "Layout · themes · methods · offers"], ["Snap it in.", "Half-page checkout, inside your app"], ["Get paid.", "1-click UPI · auto-retry · live alerts"]];
+    const DESC = ["Customise your checkout entirely: layout, themes, text, payment methods and offers. Each layer takes your settings.", "The layers lock into one half-page checkout that opens inside your app: you get paid without anyone leaving it.", "1-click card checkout, CVV-less for tokenised cards. Failed payments auto-retry with your own rules, and real-time alerts tell you when a payment route goes down."];
     const st = { p: 0 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
     let phase = -1, col = -1, state = "", on = false;
     const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
     const setPhase = (k) => {
       if (k === phase) return; phase = k;
       steps.forEach((s, i) => s.classList.toggle("on", i <= k));
-      if (mq.matches) {
-        const [w, s] = WORDS_M[k];
-        gsap.timeline().to([wEl, subEl], { yPercent: -70, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
-          .add(() => { wEl.textContent = w; subEl.textContent = s; descEl.textContent = WORDS[k][2]; nEl.textContent = "0" + (k + 1); })
-          .fromTo([wEl, subEl], { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
-        return;
-      }
-      const [w, s, ds] = WORDS[k];
-      gsap.timeline().to([wEl, subEl, descEl], { yPercent: -40, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
-        .add(() => { wEl.textContent = w; subEl.textContent = s; descEl.textContent = ds; nEl.textContent = "0" + (k + 1); })
-        .fromTo([wEl, subEl, descEl], { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
+      const [w, s] = WORDS[k];
+      gsap.timeline().to([wEl, subEl, descEl], { yPercent: -70, opacity: 0, duration: .22, ease: "power2.in", stagger: .04 })
+        .add(() => { wEl.textContent = w; subEl.textContent = s; descEl.textContent = DESC[k]; nEl.textContent = "0" + (k + 1); })
+        .fromTo([wEl, subEl, descEl], { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: "expo.out", stagger: .06 });
     };
-    mq.addEventListener("change", () => { const k = phase; phase = -1; setPhase(Math.max(0, k)); });
     const setCol = (k) => { if (k === col) return; col = k; xp.style.setProperty("--acc", COLORS[k]); hex.textContent = COLORS[k]; sw.forEach((s, i) => s.classList.toggle("on", i === k)); };
     const setState = (s) => { if (s === state) return; state = s; xp.dataset.state = s; };
     const render = () => {
@@ -718,14 +702,9 @@
       const p = st.p;
       const join = ease(clamp((p - .34) / .26));               // 0 exploded → 1 assembled
       const spread = 1 - join;
+      const ry = -34 + 16 * clamp(p / .34) + 18 * join, rx = 16 - 4 * clamp(p / .34) - 12 * join;
       rig.style.setProperty("--spread", spread.toFixed(3));
-      // a straight-on exploded view: the layers only move in depth, and the off-centre vanishing point fans them up and right;
-      // every face stays level (no rotation); the pointer only slides the rig a few pixels
-      if (mq.matches) {
-        // mobile: the 6588f00 rig, angled and turning with scroll (no pointer lean)
-        const ry = -34 + 16 * clamp(p / .34) + 18 * join, rx = 16 - 4 * clamp(p / .34) - 12 * join;
-        rig.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
-      } else rig.style.transform = "translate3d(" + m.x.toFixed(2) + "px," + m.y.toFixed(2) + "px,0)";
+      rig.style.transform = "rotateX(" + (rx + m.y).toFixed(2) + "deg) rotateY(" + (ry + m.x).toFixed(2) + "deg)";
       setCol(p < .34 ? Math.min(3, Math.floor(p / .085)) : 0);
       setPhase(p < .36 ? 0 : p < .66 ? 1 : 2);
       const filled = p < .64 ? 0 : Math.min(4, Math.floor((p - .64) / .035) + 1);
@@ -738,7 +717,7 @@
     gsap.to(st, { p: 1, ease: "none", scrollTrigger: { trigger: xpPin, start: () => xst.start, end: () => xst.end, scrub: reduce ? true : 1 } });
     new IntersectionObserver(([e]) => (on = e.isIntersecting)).observe(xpPin);
     gsap.ticker.add(() => { if (on) render(); });
-    if (fine) xpPin.addEventListener("pointermove", (e) => { m.tx = (e.clientX / innerWidth - .5) * 24; m.ty = (e.clientY / innerHeight - .5) * 16; }, { passive: true });
+    if (fine) xpPin.addEventListener("pointermove", (e) => { m.tx = (e.clientX / innerWidth - .5) * 12; m.ty = -(e.clientY / innerHeight - .5) * 8; });
     xpPin.addEventListener("pointerleave", () => { m.tx = m.ty = 0; });
     setPhase(0); setCol(0); render();
   }
