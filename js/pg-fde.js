@@ -144,13 +144,14 @@
     function situations(sec) {
       const box = $("[data-fd-hs]", sec); if (!box) return;
       const its = $$(".fd-hs-it", box), arts = its.map((li) => $(".fd-hs-art", li)), tts = its.map((li) => $(".fd-hs-t", li));
+      const dss = its.map((li) => $(".fd-hs-d", li));
       const roll = $(".fd-hs-rl-in", box), btns = $$(".fd-hs-idx button", box), fills = btns.map((b) => $("b", b)), tel = $(".fd-hs-tel em", box);
       const flat = reduce || innerHeight < 520;
       box.classList.toggle("is-flat", flat);
       const io = vis(box, (v) => box.classList.toggle("fd-on", v), "0px");
       const tls = its.map((li, i) => sceneBuild(li, i));
       if (flat) {
-        gsap.set([...arts, ...tts], { clearProps: "opacity,transform" });
+        gsap.set([...arts, ...tts, ...dss], { clearProps: "opacity,transform" });
         if (reduce) tls.forEach((t) => t.progress(1));
         else its.forEach((li, i) => { li.classList.add("is-on"); ST.create({ trigger: li, start: "top 82%", once: true, onEnter: () => tls[i].timeScale(.45).play() }); });
         return () => { io.disconnect(); box.classList.remove("is-flat", "fd-on"); its.forEach((li) => li.classList.remove("is-on")); };
@@ -176,6 +177,7 @@
             lastT[i] = d; const t = tts[i];
             t.style.opacity = clamp(1 - Math.abs(d) * 2.5, 0, 1).toFixed(3);
             t.style.transform = `translate3d(0,${(-d * 48).toFixed(1)}px,0)`;
+            const ds = dss[i]; if (ds) { ds.style.opacity = t.style.opacity; ds.style.transform = `translate3d(0,${(-d * 30).toFixed(1)}px,0)`; }
           }
           fills[i].style.transform = `scaleX(${(i < 5 ? clamp(P - (i - .5), 0, 1) : clamp((P - 4.5) / 1.1, 0, 1)).toFixed(3)})`;
         });

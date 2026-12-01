@@ -569,3 +569,19 @@ body.pg-fde .fd-qa summary:hover b { color: var(--fd-gd); }
   body.pg-fde .fd-foot { grid-template-columns: minmax(0, 1fr) auto; }
   body.pg-fde .fd-cue { display: none; }
 }
+
+/* Where it helps, left column: the progress line on top, then the situation's heading and a short brief.
+   The rolling numeral is retired (its markup stays for the scroll code). */
+body.pg-fde .fd-hs-num { display: none; }
+body.pg-fde .fd-hs:not(.is-flat) .fd-hs-in { grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: ". stage" "idx stage" "title stage" "desc stage" ". stage"; }
+body.pg-fde .fd-hs:not(.is-flat) .fd-hs-idx { margin-bottom: clamp(28px, 5vh, 52px); }
+body.pg-fde .fd-hs:not(.is-flat) .fd-hs-t { align-self: start; margin: 0 0 clamp(14px, 2.4vh, 24px); max-width: 12ch; }
+body.pg-fde .fd-hs-d { grid-area: desc; align-self: start; margin: 0; max-width: 32ch; font-size: clamp(15px, 1.12vw, 18px); line-height: 1.5; letter-spacing: -.01em; color: var(--fg-2); text-wrap: pretty; will-change: transform, opacity; }
+body.pg-fde .fd-hs:not(.is-flat) .fd-hs-it:not(:first-child) > .fd-hs-d { opacity: 0; }
+body.pg-fde .fd-hs.is-flat .fd-hs-d { will-change: auto; }
+@media (max-width: 899px) {
+  body.pg-fde .fd-hs:not(.is-flat) .fd-hs-in { grid-template-rows: auto auto auto auto; grid-template-areas: "stage" "idx" "title" "desc"; }
+  body.pg-fde .fd-hs:not(.is-flat) .fd-hs-idx { margin: 6px 0 4px; }
+  body.pg-fde .fd-hs:not(.is-flat) .fd-hs-t { margin: 0; }
+  body.pg-fde .fd-hs-d { font-size: 14.5px; line-height: 1.45; }
+}
