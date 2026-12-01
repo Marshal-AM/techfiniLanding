@@ -1,8 +1,10 @@
-/* Merchant Risk Report · "the radar room"
-   Hero: a WebGL halftone radar (sweep, merchant blips, fisheye lens under the cursor) with an SVG heptagon that forms
-   at the centre and resolves the case. Then: the case card, the seven-area instrument, 33 flipping checks routed into
-   a lane, a live payment trace that fires alerts, and re-KYC countdown rings.
-   Every loop stops off screen; only transform / opacity are animated on the DOM. */
+/* Merchant Risk Report · "seven weights"
+   Hero: seven brass shop weights, one per risk area and sized by its weight, are raymarched in WebGL and drop with
+   real weight onto a shelf that rests on the name. Two carry amber enamel bands with their reason codes; a live pulse
+   keeps running along the shelf. Then the case as a picture story (a score you can see, 33 capsules that fill, the
+   two reasons as drawings, the verdict sealed by a ring), the seven-area instrument, 33 checks routed into a lane, a live
+   payment trace that fires alerts, and re-KYC countdown rings.
+   The WebGL hero renders on demand only; every loop stops off screen; DOM motion is transform / opacity only. */
 (() => {
   "use strict";
   const TF = window.TF;
@@ -20,74 +22,153 @@
   const shape = (scale) => WTS.map((w) => scale * Math.pow(w / 18, 1.6));
 
   /* =================================================================
-     HERO · the radar
+     HERO · seven brass weights stand on the name
      ================================================================= */
   function hero() {
     const sec = $(".mrr-hero"); if (!sec) return;
-    const cv = $(".mrr-field", sec), radar = $(".mrr-radar", sec), sweep = $(".mrr-sweep", sec), brg = $("[data-mrr-brg]", sec);
-    const scope = $(".mrr-scope", sec), tg = $(".mrr-ticks", scope), hg = $(".mrr-hgrid", scope), poly = $(".mrr-hpoly", scope), dg = $(".mrr-hdots", scope);
-    const lock = $(".mrr-lock", sec), core = $(".mrr-core", sec), coreB = $("b", core), stamp = $(".mrr-stamp", sec);
+    const cv = $(".mrr-wcv", sec), stage = $(".mrr-stage", sec), engr = $(".mrr-engr", sec), inner = $(".mrr-hero-in", sec);
+    const shelf = $(".mrr-shelf", sec), h1 = $(".mrr-h1", sec), crumb = $(".pp-crumb", sec), live = $(".mrr-livetag", sec);
+    const notes = $$(".mrr-note", sec), scEl = $("[data-mrr-sc]", sec);
+    const FLAGGED = [2, 5]; // Documents (GST could not be verified) and Category (high-risk MCC)
+    const WT = AREAS.map(([name, w], i) => { const r = 0.62 + 0.38 * (w - 12) / 6; return { i, name, w, r, h: 2.05 * r, top: 2.05 * r + 0.78 * r, x: 0, z: 0, y: 0, ring: 0, flag: 0 }; });
+    const eng = WT.map((o) => { const s = document.createElement("span"); s.className = "mrr-eg"; s.innerHTML = `<small>${o.name}</small><b>${o.w}</b>`; engr.appendChild(s); return s; });
 
-    for (let i = 0; i < 120; i++) {
-      const a = (i / 120) * TAU, mj = i % 10 === 0, r0 = mj ? 92 : 96.5;
-      mk("line", { x1: (Math.cos(a) * r0).toFixed(2), y1: (Math.sin(a) * r0).toFixed(2), x2: (Math.cos(a) * 99.5).toFixed(2), y2: (Math.sin(a) * 99.5).toFixed(2), class: mj ? "mj" : "" }, tg);
-    }
-    [62, 41.3, 20.7].forEach((r) => mk("polygon", { points: pts(Array(7).fill(r)) }, hg));
-    for (let i = 0; i < 7; i++) mk("line", { x1: 0, y1: 0, x2: (Math.cos(axis(i)) * 62).toFixed(2), y2: (Math.sin(axis(i)) * 62).toFixed(2) }, hg);
-    const HR = shape(62), hv = AREAS.map(() => ({ v: 0 }));
-    const dots = AREAS.map((_, i) => mk("circle", { r: 1.4, cx: 0, cy: 0, class: i === CAT ? "amb" : "" }, dg));
-    const drawPoly = () => {
-      const rs = hv.map((o, i) => o.v * HR[i]);
-      poly.setAttribute("points", pts(rs));
-      dots.forEach((d, i) => { d.setAttribute("cx", (Math.cos(axis(i)) * rs[i]).toFixed(2)); d.setAttribute("cy", (Math.sin(axis(i)) * rs[i]).toFixed(2)); });
+    // a long shift lens raised above the shelf: its axis stays level, so every vertical stays vertical (no lean)
+    const D = 46, C = [0, 1.2 + D * Math.tan(0.2), D], F = [0, 0, -1], U = [0, 1, 0];
+    let S = 100, cx = 0, cy = 0, W = 1, H = 1, dpr = 1, mob = false, zF = 1.2, shelfY = 0, lx = -1.3, lxT = -1.3, dirty = true;
+    const proj = (x, y, z, s = S, ox = cx, oy = cy) => {
+      const rx = x - C[0], ry = y - C[1], rz = z - C[2], zc = ry * F[1] + rz * F[2];
+      return [ox + (rx * D / zc) * s, oy - ((ry * U[1] + rz * U[2]) * D / zc) * s];
     };
-    const lab = $(".mrr-hlabels", sec);
-    const labs = AREAS.map(([t], i) => {
-      const s = document.createElement("span"); s.textContent = t; if (i === CAT) s.className = "amb";
-      s.style.left = `${50 + 36 * Math.cos(axis(i))}%`; s.style.top = `${50 + 36 * Math.sin(axis(i))}%`;
-      lab.appendChild(s); return s;
-    });
-
-    // merchant blips in radar units: [angle, radius, kind 0 gold / 1 amber / 2 red]; the first is the case
-    const TA = 2.7, TR = 0.88;
-    const BL = [[TA, TR, 1], [0.3, 0.88, 0], [0.95, 0.52, 0], [1.55, 0.93, 0], [2.05, 0.3, 0], [3.75, 0.62, 2], [3.5, 0.9, 0], [3.95, 0.46, 0], [4.45, 0.78, 1], [4.95, 0.6, 0], [5.45, 0.93, 0], [5.95, 0.38, 0], [1.2, 0.74, 0], [3.2, 0.24, 0]];
-    lock.style.left = `${50 + 50 * TR * Math.cos(TA)}%`; lock.style.top = `${50 + 50 * TR * Math.sin(TA)}%`;
-    const BUF = new Float32Array(14 * 4);
-    BL.forEach(([a, r, k], i) => { BUF[i * 4] = Math.cos(a) * r; BUF[i * 4 + 1] = Math.sin(a) * r; BUF[i * 4 + 2] = k; });
+    const place = () => {
+      if (mob) {
+        // phones: a still life in two ranks, the heavier four behind
+        const back = [0, 3, 1, 6], front = [2, 4, 5], g = 0.36; let x = 0;
+        back.forEach((k, n) => { const o = WT[k]; if (n) x += g; x += o.r; o.x = x; o.z = -0.9; x += o.r; });
+        back.forEach((k) => (WT[k].x -= x / 2));
+        front.forEach((k, n) => { WT[k].x = (WT[back[n]].x + WT[back[n + 1]].x) / 2; WT[k].z = 0.72; });
+        zF = 0.72 + 0.75 + 0.3;
+      } else {
+        const g = 0.52; let x = 0;
+        WT.forEach((o, n) => { if (n) x += g; x += o.r; o.x = x; o.z = 0; x += o.r; });
+        WT.forEach((o) => (o.x -= x / 2));
+        zF = 1.28;
+      }
+    };
 
     // ---------- WebGL ----------
-    let gl = null, U = {};
+    let gl = null, ctx2 = null; const UL = {};
     try { gl = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
     const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
     const FS = `precision highp float;
-uniform vec2 uRes;uniform float uDpr;uniform vec2 uC;uniform float uR;uniform float uAng;uniform vec2 uM;uniform float uLens;uniform float uIntro;uniform float uShock;uniform float uCell;uniform vec4 uB[14];
+uniform vec2 uRes;uniform float uDpr;uniform vec3 uC;uniform vec3 uF;uniform vec3 uU;uniform float uD;uniform vec2 uCen;uniform float uS;
+uniform vec4 uW[7];uniform vec4 uM[7];uniform float uZF;uniform float uLx;uniform float uAmb;uniform float uSY;
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float sdW(vec3 p,vec4 w){
+  vec3 q=p-vec3(w.x,w.w,w.y);float r=w.z,h=2.05*r,rr=length(q.xz),e=.06*r;
+  vec2 d=vec2(rr-r+e,abs(q.y-h*.5)-h*.5+e);
+  float b=min(max(d.x,d.y),0.)+length(max(d,0.))-e;
+  b=max(b,-(length(vec2(rr-r,q.y-h*.86))-.028*r));
+  b=max(b,-(length(vec2(rr-r,q.y-h*.1))-.02*r));
+  vec2 dn=vec2(rr-.2*r,abs(q.y-(h+.12*r))-.16*r);
+  float n=min(max(dn.x,dn.y),0.)+length(max(dn,0.));
+  vec3 kq=vec3(q.x,q.y-h-.5*r,q.z);float k=(length(kq*vec3(1.,1.18,1.))-.28*r)/1.18;
+  return smin(b,smin(n,k,.05*r),.05*r);
+}
+vec3 nrm(vec3 p,vec4 w){float e=.004*w.z;vec2 k=vec2(1.,-1.);
+  return normalize(k.xyy*sdW(p+k.xyy*e,w)+k.yyx*sdW(p+k.yyx*e,w)+k.yxy*sdW(p+k.yxy*e,w)+k.xxx*sdW(p+k.xxx*e,w));}
+float env(vec3 d){
+  float az=atan(d.x,d.z),el=d.y,k=.07+.1*smoothstep(-.2,.6,el);
+  k+=2.9*exp(-pow((az-(-1.05+uLx))/.34,2.))*smoothstep(-.35,.1,el)*smoothstep(.95,.5,el);
+  k+=1.25*exp(-pow((az-2.45)/.16,2.))*smoothstep(-.25,.25,el);
+  k+=.7*exp(-pow((az+2.55)/.16,2.))*smoothstep(-.25,.25,el);
+  k+=.55*exp(-pow((az-.85)/.5,2.))*smoothstep(-.1,.5,el);
+  k+=.95*smoothstep(.5,.95,el);
+  k+=.05*smoothstep(0.,-.6,el);
+  return k;
+}
+bool box(vec3 ro,vec3 iv,vec4 w,out float tn,out float tf){
+  vec3 lo=vec3(w.x-w.z,w.w,w.y-w.z),hi=vec3(w.x+w.z,w.w+2.86*w.z,w.y+w.z);
+  vec3 a=(lo-ro)*iv,b=(hi-ro)*iv,mn=min(a,b),mx=max(a,b);
+  tn=max(max(mn.x,mn.y),mn.z);tf=min(min(mx.x,mx.y),mx.z);
+  return tf>max(tn,0.);
+}
+vec3 metal(vec3 p,vec3 n,vec3 rd,vec4 w,vec4 m,float lite){
+  vec3 q=p-vec3(w.x,w.w,w.y);float r=w.z,h=2.05*r;
+  vec3 rf=reflect(rd,n);float cs=clamp(dot(-rd,n),0.,1.);
+  vec3 F0=vec3(1.,.77,.4);vec3 Fr=F0+(1.-F0)*pow(1.-cs,5.);
+  float E=env(rf);
+  vec3 L=normalize(vec3(-.55+uLx*.45,.95,.6));float dif=max(dot(n,L),0.);
+  vec3 col=Fr*E+F0*(.05+.08*dif);
+  float side=step(.93*r,length(q.xz));
+  float band=m.x*side*smoothstep(.012*r,0.,abs(q.y-h*.62)-h*.07);
+  vec3 en=vec3(.93,.5,.13)*(.18+.85*dif)+vec3(1.,.55,.16)*.22*uAmb+vec3(1.)*E*.16*(.06+pow(1.-cs,4.));
+  col=mix(col,en,band);
+  if(lite<.5){float ao=clamp(sdW(p+n*.1*r,w)/(.1*r),0.,1.);col*=.42+.58*ao;}
+  col*=mix(.5,1.,smoothstep(0.,.2*r,p.y));
+  return col;
+}
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
-  vec2 d=p-uM;float L=uR*.4+70.;float k=clamp(length(d)/L,0.,1.);
-  float lw=uLens*(1.-k)*(1.-k);
-  vec2 q=uM+d*(1.-.52*lw);
-  vec2 g=q/uCell;vec2 id=floor(g);vec2 f=fract(g)-.5;
-  vec2 c=(id+.5)*uCell;
-  vec2 rel=(c-uC)/uR;float rr=length(rel);
-  float da=rr<1.02?mod(uAng-atan(rel.y,rel.x),6.2831853):6.28;
-  float inR=1.-smoothstep(.97,1.01,rr);
-  float h=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
-  float I=(.06+.09*h)*(1.-smoothstep(1.,2.3,rr)*.75);
-  I+=inR*(.05+exp(-da*3.)*.4+smoothstep(.06,0.,da)*.34);
-  float ea=0.;float er=0.;
-  if(rr<1.08){for(int i=0;i<14;i++){vec4 b=uB[i];vec2 bd=(rel-b.xy)*uR/uCell;float q2=dot(bd,bd);if(q2<36.){float e=exp(-q2*.32)*b.w;I+=e;if(b.z>1.5)er+=e;else if(b.z>.5)ea+=e;}}}
-  if(uShock>0.){I+=exp(-pow((rr-uShock*2.3)*6.,2.))*(1.-uShock)*.85;}
-  I+=lw*.12;
-  I*=1.-smoothstep(uIntro*2.6-.45,uIntro*2.6,rr);
-  I=clamp(I,0.,1.);
-  float rad=mix(.06,.47,sqrt(I));
-  float aa=1.3*(1.-.52*lw)/(uDpr*uCell);
-  float m=1.-smoothstep(rad-aa,rad+aa*.4,length(f));
-  vec3 col=mix(vec3(.5,.39,.15),vec3(.98,.89,.56),I);
-  col=mix(col,vec3(.93,.64,.24),clamp(ea*1.5,0.,1.));
-  col=mix(col,vec3(.9,.41,.31),clamp(er*1.5,0.,1.));
-  float a=m*(.3+.7*I);
-  gl_FragColor=vec4(col*a,a);
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
+  vec2 uv=vec2(px.x-uCen.x,uCen.y-px.y)/uS;
+  vec3 rd=normalize(uF*uD+vec3(1.,0.,0.)*uv.x+uU*uv.y),ro=uC,iv=1./rd;
+  float best=1e9;vec4 hw=vec4(0.),hm=vec4(0.);
+  for(int i=0;i<7;i++){
+    vec4 w=uW[i];float tn,tf;
+    if(box(ro,iv,w,tn,tf)&&tn<best){
+      float t=max(tn,0.);
+      for(int s=0;s<56;s++){
+        float d=sdW(ro+rd*t,w);
+        if(d<.0012*w.z){if(t<best){best=t;hw=w;hm=uM[i];}break;}
+        t+=d;if(t>tf)break;
+      }
+    }
+  }
+  vec3 c=vec3(0.);float a=0.;
+  if(best<1e8){
+    vec3 p=ro+rd*best;
+    c=metal(p,nrm(p,hw),rd,hw,hm,0.);a=1.;
+  }else if(rd.y<0.){
+    float t=-ro.y/rd.y;vec3 p=ro+rd*t;
+    if(p.z<uZF){
+      float pool=exp(-p.x*p.x/52.-(p.z+.4)*(p.z+.4)/7.);
+      float sh=1.,glow=0.;
+      for(int i=0;i<7;i++){
+        vec4 w=uW[i];float r=w.z;vec2 d2=p.xz-vec2(w.x,w.y);
+        float lift=clamp(w.w/(1.6*r),0.,1.);
+        float dc=max(length(d2)-r,0.);
+        sh*=1.-.8*exp(-dc*5./r)*(1.-lift);
+        float dsh=length(d2-vec2(.42,-.62)*r);
+        sh*=1.-.38*smoothstep(1.55*r,.55*r,dsh)*(1.-lift);
+        float rg=uM[i].y;
+        if(rg>0.&&rg<1.){glow+=(1.-rg)*exp(-pow((length(d2)-r*(1.+rg*1.6))/(.07*r),2.));}
+      }
+      vec3 rr=reflect(rd,vec3(0.,1.,0.)),riv=1./rr;vec3 rc=vec3(0.);float rb=1e9;
+      for(int i=0;i<7;i++){
+        vec4 w=uW[i];float tn,tf;
+        if(box(p,riv,w,tn,tf)&&tn<rb){
+          float s2=max(tn,0.);
+          for(int s=0;s<28;s++){
+            float d=sdW(p+rr*s2,w);
+            if(d<.004*w.z){if(s2<rb){rb=s2;vec3 h2=p+rr*s2;rc=metal(h2,nrm(h2,w),rr,w,uM[i],1.)*.2*exp(-h2.y*.9/w.z);}break;}
+            s2+=d;if(s2>tf)break;
+          }
+        }
+      }
+      float lip=smoothstep(.05,0.,uZF-p.z)*.5;
+      vec3 warm=vec3(.95,.75,.42);
+      c=(warm*(.075*pool+lip*pool*.35)+rc)*sh+vec3(1.,.85,.5)*glow*.5;
+      a=clamp((1.-sh)*.9,0.,.9);
+    }
+  }
+  if(a<1.){
+    float haze=exp(-pow((px.x-uCen.x)/(uS*7.5),2.))*smoothstep(uSY-uS*5.,uSY-uS*.3,px.y)*smoothstep(uSY+1.,uSY-6.,px.y);
+    c+=vec3(.95,.76,.4)*.03*haze*(1.-a);
+  }
+  float g=fract(sin(dot(px,vec2(12.9898,78.233)))*43758.5453);
+  c+=(g-.5)/255.;
+  c=1.-exp(-c*1.35);
+  gl_FragColor=vec4(max(c,0.),a);
 }`;
     if (gl) {
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -99,132 +180,207 @@ void main(){
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ["uRes", "uDpr", "uC", "uR", "uAng", "uM", "uLens", "uIntro", "uShock", "uCell", "uB"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+        ["uRes", "uDpr", "uC", "uF", "uU", "uD", "uCen", "uS", "uW", "uM", "uZF", "uLx", "uAmb", "uSY"].forEach((n) => (UL[n] = gl.getUniformLocation(prog, n)));
         gl.clearColor(0, 0, 0, 0); gl.enable(gl.SCISSOR_TEST);
       } catch (e) { gl = null; }
     }
-    if (!gl) sec.classList.add("mrr-nogl");
+    if (!gl) { ctx2 = cv.getContext("2d"); sec.classList.add("mrr-nogl"); }
 
-    let cw = 1, ch = 1, dpr = 1, cx = 0, cy = 0, R = 100, cell = 11;
-    const measure = () => {
-      cw = sec.clientWidth; ch = sec.clientHeight;
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
-      R = radar.offsetWidth / 2; cx = radar.offsetLeft + R; cy = radar.offsetTop + R;
-      cell = isMob() ? 8 : 11;
-      if (gl) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); gl.viewport(0, 0, cv.width, cv.height); }
+    const UW = new Float32Array(28), UM = new Float32Array(28);
+    let amb = 0;
+    const engAt = () => {
+      if (mob) return;
+      WT.forEach((o, i) => { const [x, y] = proj(o.x, o.y + o.h * 0.4, o.z + o.r); eng[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; });
     };
-    measure();
-    new ResizeObserver(() => { measure(); if (!running) draw(); }).observe(sec);
-
-    const S = { intro: reduce ? 1 : 0, shock: 0, hold: reduce ? 1 : 0 };
-    let ang = -Math.PI / 2 - 0.9, mx = cx, my = cy, mxT = cx, myT = cy, lens = 0, lensT = 0, brgT = 0, now = 0;
-    const tx = () => cx + Math.cos(TA) * TR * R, ty = () => cy + Math.sin(TA) * TR * R;
-    if (fine) {
-      sec.addEventListener("pointermove", (e) => { const r = sec.getBoundingClientRect(); mxT = e.clientX - r.left; myT = e.clientY - r.top; lensT = 1; }, { passive: true });
-      sec.addEventListener("pointerleave", () => { lensT = 0; });
-    }
+    // canvas 2D stand-in when WebGL is unavailable: flat brass silhouettes
+    const draw2d = () => {
+      const k = cv.width / W; ctx2.setTransform(k, 0, 0, k, 0, 0); ctx2.clearRect(0, 0, W, H);
+      WT.slice().sort((a, b) => a.z - b.z).forEach((o) => {
+        const [bx, by] = proj(o.x, o.y, o.z + o.r), [, ty] = proj(o.x, o.y + o.h, o.z + o.r), rw = o.r * S, [kx, ky] = proj(o.x, o.y + o.h + 0.5 * o.r, o.z);
+        const g = ctx2.createLinearGradient(bx - rw, 0, bx + rw, 0);
+        g.addColorStop(0, "#5a4114"); g.addColorStop(0.3, "#f2d78a"); g.addColorStop(0.55, "#b8892a"); g.addColorStop(0.92, "#e9c96e"); g.addColorStop(1, "#6b4d17");
+        ctx2.fillStyle = g; ctx2.fillRect(bx - rw, ty, rw * 2, by - ty);
+        ctx2.beginPath(); ctx2.arc(kx, ky, 0.34 * o.r * S, 0, TAU); ctx2.fill();
+        if (o.flag > 0.5) { ctx2.fillStyle = "#e8962c"; const y0 = by - (by - ty) * 0.675; ctx2.fillRect(bx - rw, y0, rw * 2, (by - ty) * 0.15); }
+      });
+    };
     const draw = () => {
+      engAt();
+      if (ctx2) { draw2d(); return; }
       if (!gl) return;
-      for (let i = 0; i < 14; i++) {
-        const da = (((ang - BL[i][0]) % TAU) + TAU) % TAU;
-        let f = 0.1 + 0.9 * Math.exp(-da * 1.15);
-        if (i === 0) f = Math.max(f, 0.75 * S.hold);
-        BUF[i * 4 + 3] = f * Math.min(1, S.intro * 1.6);
-      }
-      // only shade the part of the hero that is on screen
-      const r = sec.getBoundingClientRect(), k = cv.width / cw;
-      const top = Math.max(0, -r.top), bot = Math.min(ch, innerHeight - r.top);
+      WT.forEach((o, i) => { UW[i * 4] = o.x; UW[i * 4 + 1] = o.z; UW[i * 4 + 2] = o.r; UW[i * 4 + 3] = o.y; UM[i * 4] = o.flag; UM[i * 4 + 1] = o.ring; });
+      // shade only the part of the hero that is on screen
+      const r = sec.getBoundingClientRect(), k = cv.width / W;
+      const top = Math.max(0, -r.top), bot = Math.min(H, innerHeight - r.top);
       if (bot <= top) return;
-      gl.scissor(0, Math.floor((ch - bot) * k), cv.width, Math.ceil((bot - top) * k) + 1);
-      gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uDpr, cv.width / cw);
-      gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uR, R); gl.uniform1f(U.uAng, ang);
-      gl.uniform2f(U.uM, mx, my); gl.uniform1f(U.uLens, lens); gl.uniform1f(U.uIntro, S.intro);
-      gl.uniform1f(U.uShock, S.shock); gl.uniform1f(U.uCell, cell); gl.uniform4fv(U.uB, BUF);
+      gl.scissor(0, Math.floor((H - bot) * k), cv.width, Math.ceil((bot - top) * k) + 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(UL.uRes, cv.width, cv.height); gl.uniform1f(UL.uDpr, k);
+      gl.uniform3f(UL.uC, C[0], C[1], C[2]); gl.uniform3f(UL.uF, F[0], F[1], F[2]); gl.uniform3f(UL.uU, U[0], U[1], U[2]);
+      gl.uniform1f(UL.uD, D); gl.uniform2f(UL.uCen, cx, cy); gl.uniform1f(UL.uS, S);
+      gl.uniform4fv(UL.uW, UW); gl.uniform4fv(UL.uM, UM);
+      gl.uniform1f(UL.uZF, zF); gl.uniform1f(UL.uLx, lx); gl.uniform1f(UL.uAmb, amb); gl.uniform1f(UL.uSY, shelfY);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const tick = (t, dtMs) => {
-      const d = Math.min(dtMs, 50) / 1000; now += d;
-      ang += d * 0.72; if (ang > TAU) ang -= TAU;
-      sweep.style.transform = `rotate(${(ang * 57.29578 + 90).toFixed(2)}deg)`;
-      if (!fine) { mxT = tx() + Math.sin(now * 0.45) * R * 0.1; myT = ty() + Math.cos(now * 0.37) * R * 0.08; lensT = S.hold * 0.85; }
-      mx += (mxT - mx) * 0.14; my += (myT - my) * 0.14; lens += (lensT - lens) * 0.07;
-      brgT += d;
-      if (brgT > 0.12) { brgT = 0; brg.textContent = String(Math.round((((ang * 57.29578 + 90) % 360) + 360) % 360)).padStart(3, "0"); }
-      const v = TF.lenis ? Math.abs(TF.lenis.velocity || 0) : 0;
-      if (v > 0.4 && (odd = !odd)) return;
-      draw();
-    };
-    let running = false, odd = false;
-    const run = (v) => { if (v === running) return; running = v; v ? gsap.ticker.add(tick) : gsap.ticker.remove(tick); sec.classList.toggle("mrr-paused", !v); };
 
-    // ---------- the intro: scan, lock, heptagon, verdict ----------
+    // ---------- layout: the name sets the shelf, the shelf sets the weights ----------
     const lines = $$(".mrr-h1 .ln-in", sec);
-    const fades = [$(".pp-crumb", sec), $(".mrr-value", sec), $(".mrr-aud", sec), $(".mrr-ctas", sec), $(".mrr-ex", sec), $(".mrr-hud", sec)];
-    const ringC = $$(".mrr-rings circle", scope), cross = $(".mrr-cross", scope);
+    const fitH1 = () => {
+      const gut = parseFloat(getComputedStyle(inner).paddingLeft) || 16, wav = inner.clientWidth - gut * 2;
+      h1.style.fontSize = "";
+      const fs = parseFloat(getComputedStyle(h1).fontSize);
+      const w = mob ? Math.max(...lines.map((l) => l.offsetWidth)) : h1.scrollWidth;
+      if (w > 0) h1.style.fontSize = `${Math.min(fs * (wav / w) * 0.995, mob ? 120 : 260).toFixed(2)}px`;
+      return { gut, wav };
+    };
+    const measure = () => {
+      W = sec.clientWidth; H = sec.clientHeight; mob = W < 760;
+      dpr = Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.5);
+      place();
+      const { wav } = fitH1();
+      const fs = parseFloat(getComputedStyle(h1).fontSize);
+      shelfY = inner.offsetTop + h1.offsetTop - fs * 0.015;
+      const topY = inner.offsetTop + crumb.offsetTop + crumb.offsetHeight + (mob ? 150 : 118);
+      let xl = 1e9, xr = -1e9, yt = 1e9;
+      WT.forEach((o) => {
+        xl = Math.min(xl, proj(o.x - o.r, 0, o.z + o.r, 1, 0, 0)[0]); xr = Math.max(xr, proj(o.x + o.r, 0, o.z + o.r, 1, 0, 0)[0]);
+        yt = Math.min(yt, proj(o.x, o.top, o.z - o.r * 0.3, 1, 0, 0)[1]);
+      });
+      const ye = proj(0, 0, zF, 1, 0, 0)[1];
+      S = Math.min(wav * (mob ? 1 : 0.985) / (xr - xl), Math.max(60, shelfY - topY) / (ye - yt));
+      cy = shelfY - ye * S; cx = W / 2 - ((xl + xr) / 2) * S;
+      sec.style.setProperty("--shelf", `${shelfY.toFixed(1)}px`);
+      WT.forEach((o, i) => { eng[i].style.fontSize = `${(0.5 * o.r * S).toFixed(1)}px`; });
+      // reason codes: a lead line from the knob of each flagged weight up to clear air above the tallest weight
+      const roof = Math.min(...WT.map((o) => proj(o.x, o.top, o.z)[1])) - (mob ? 14 : 22);
+      notes.forEach((n) => {
+        const o = WT[+n.dataset.at], [ax, ay] = proj(o.x, o.top + 0.05, o.z);
+        n.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0)`;
+        n.style.setProperty("--lead", `${Math.max(26, ay - roof + (mob && n.dataset.at === "2" ? 50 : 0)).toFixed(1)}px`);
+        const p = $("p", n); n.classList.toggle("is-r", ax + p.offsetWidth > W - 16);
+      });
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      if (gl) gl.viewport(0, 0, cv.width, cv.height);
+      dirty = true;
+    };
+    measure();
+    new ResizeObserver(() => measure()).observe(sec);
+    document.fonts?.ready.then(measure);
+
+    const tick = () => {
+      if (Math.abs(lxT - lx) > 0.001) { lx += (lxT - lx) * 0.06; dirty = true; }
+      if (dirty) { dirty = false; draw(); }
+    };
+    let running = false;
+    const run = (v) => { if (v === running) return; running = v; v ? gsap.ticker.add(tick) : gsap.ticker.remove(tick); sec.classList.toggle("mrr-paused", !v); if (v) dirty = true; };
+    let introDone = reduce;
+    if (fine) sec.addEventListener("pointermove", (e) => { if (introDone) lxT = (e.clientX / W - 0.5) * 1.3; }, { passive: true });
+    if (TF.lenis) TF.lenis.on("scroll", () => { if (running) dirty = true; });
+
+    const leads = notes.map((n) => $(".mrr-lead", n)), labels = notes.map((n) => $("p", n));
     if (reduce) {
-      hv.forEach((o) => (o.v = 1)); drawPoly();
-      sweep.style.transform = `rotate(${(ang * 57.29578 + 90).toFixed(2)}deg)`;
-      mx = tx(); my = ty(); lens = fine ? 0 : 0.6;
-      draw();
+      FLAGGED.forEach((k) => (WT[k].flag = 1)); amb = 1; lx = lxT = 0;
+      watch(sec, run);
       return;
     }
+
+    // ---------- the intro: the name rises, the weights fall one by one, the reasons are tagged ----------
+    const fades = [crumb, $(".mrr-lead-in", sec), $(".mrr-ctas", sec), $(".mrr-ex", sec), live];
     gsap.set(lines, { yPercent: 112 });
-    gsap.set(fades, { opacity: 0, y: 18 });
-    gsap.set([lock, ...labs, sweep, cross, stamp], { opacity: 0 });
-    gsap.set(Array.from(core.children), { opacity: 0, y: 10 });
-    gsap.set(ringC, { opacity: 0, scale: 0.5, svgOrigin: "0 0" });
-    gsap.set(tg, { opacity: 0, scale: 0.86, svgOrigin: "0 0" });
-    gsap.set(hg, { opacity: 0, scale: 0, svgOrigin: "0 0" });
-    drawPoly();
+    gsap.set(fades, { opacity: 0, y: 16 });
+    gsap.set(shelf, { scaleX: 0 });
+    gsap.set(leads, { scaleY: 0 }); gsap.set(labels, { opacity: 0, y: 10 });
+    const lift = () => shelfY / S + 4;
+    WT.forEach((o) => (o.y = lift()));
+    scEl.textContent = "0";
+    const dip = [stage, shelf, h1];
+    const thud = (o) => gsap.fromTo(dip, { y: 1.5 + 3.5 * o.r }, { y: 0, duration: 0.55, ease: "elastic.out(1, 0.32)", overwrite: "auto" });
+    const tl = gsap.timeline({ paused: true, onUpdate: () => (dirty = true), onComplete: () => { introDone = true; } });
+    tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" }, 0)
+      .to(shelf, { scaleX: 1, duration: 1.3, ease: "expo.inOut" }, 0.05)
+      .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out" }, 0.9);
+    const order = () => (mob ? [0, 3, 1, 6, 2, 4, 5] : [0, 1, 2, 3, 4, 5, 6]);
+    let end = 0;
+    order().forEach((k, n) => {
+      const o = WT[k], at = 0.5 + n * 0.19, fall = 0.6, hop = o.r * 0.06;
+      tl.fromTo(o, { y: lift }, { y: 0, duration: fall, ease: "power2.in", immediateRender: false }, at)
+        .to(o, { y: hop, duration: 0.1, ease: "power2.out" }, at + fall)
+        .to(o, { y: 0, duration: 0.1, ease: "power2.in" }, at + fall + 0.1)
+        .fromTo(o, { ring: 0.001 }, { ring: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, at + fall)
+        .call(thud, [o], at + fall);
+      end = Math.max(end, at + fall + 0.2);
+    });
     const num = { v: 0 };
-    const tl = gsap.timeline({ paused: true });
-    tl.to(S, { intro: 1, duration: 2.4, ease: "power2.out" }, 0)
-      .to(lines, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" }, 0.1)
-      .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out" }, 0.35)
-      .to(ringC, { opacity: 1, scale: 1, duration: 1.5, stagger: 0.1, ease: "expo.out" }, 0.2)
-      .to(tg, { opacity: 1, scale: 1, duration: 2, ease: "expo.out" }, 0.3)
-      .to([cross, sweep], { opacity: 1, duration: 1.2, ease: "power1.out" }, 0.5)
-      .fromTo(lock, { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 1.3)
-      .to(S, { hold: 1, duration: 0.5 }, 1.3)
-      .to(hg, { opacity: 1, scale: 1, duration: 1.5, ease: "expo.out" }, 1.8)
-      .to(labs, { opacity: 1, duration: 0.6, stagger: 0.06 }, 2.0)
-      .to(hv, { v: 1, duration: 1.2, stagger: 0.08, ease: "expo.out", onUpdate: drawPoly }, 2.0)
-      .to(Array.from(core.children), { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "expo.out" }, 2.6)
-      .to(num, { v: 35, duration: 1.1, ease: "power2.out", onUpdate: () => { coreB.textContent = Math.round(num.v); } }, 2.6)
-      .fromTo(stamp, { opacity: 0, scale: 2.8 }, { opacity: 1, scale: 1, duration: 0.42, ease: "power4.in" }, 3.4)
-      .fromTo(S, { shock: 0.001 }, { shock: 1, duration: 1.7, ease: "power1.out" }, 3.82)
-      .to(radar, { keyframes: { x: [0, -5, 4, -2, 1, 0], y: [0, 3, -3, 2, -1, 0] }, duration: 0.36, ease: "none" }, 3.82)
-      .set(S, { shock: 0 });
-    coreB.textContent = "0";
+    tl.to(FLAGGED.map((k) => WT[k]), { flag: 1, duration: 0.5, stagger: 0.25, ease: "power2.out" }, end + 0.1)
+      .to({ v: 0 }, { v: 1, duration: 0.6, onUpdate() { amb = this.targets()[0].v; } }, end + 0.1)
+      .to(leads, { scaleY: 1, duration: 0.8, stagger: 0.25, ease: "expo.out" }, end + 0.25)
+      .to(labels, { opacity: 1, y: 0, duration: 0.8, stagger: 0.25, ease: "expo.out" }, end + 0.55)
+      .to(num, { v: 35, duration: 1.2, ease: "power2.out", onUpdate: () => { scEl.textContent = Math.round(num.v); } }, end + 0.2)
+      .fromTo({ v: -1.3 }, { v: -1.3 }, { v: 0, duration: 2.6, ease: "power2.inOut", onUpdate() { lx = lxT = this.targets()[0].v; } }, end - 0.4);
     TF.ready.then(() => tl.play());
     watch(sec, run);
   }
 
   /* =================================================================
-     THE CASE · the risk assessment card
+     THE CASE · a story told in pictures
      ================================================================= */
-  function caseCard() {
+  function caseStory() {
     const sec = $(".mrr-case"); if (!sec) return;
-    const card = $(".mrr-card", sec), stage = $(".mrr-card-stage", sec);
-    if (reduce) return;
-    // the card rises straight up the page and settles to full size (no tilt)
-    gsap.fromTo(card, { y: 120, scale: 0.9, opacity: 0.35 }, { y: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 100%", end: "top 30%", scrub: 1 } });
-    const mods = $$(".mrr-m", card), scan = $(".mrr-scan", card), dial = $(".mrr-dial .vl", card), dialB = $(".mrr-dial b", card);
-    const kpis = $$(".mrr-kpis dd b", card), stamp = $(".mrr-cstamp", card), why = $$(".mrr-why li", card);
-    gsap.set(mods, { opacity: 0, y: 16 });
-    gsap.set(stamp, { opacity: 0 });
-    gsap.set(dial, { strokeDasharray: "0 100" });
-    const kv = kpis.map((b) => +b.textContent);
+    watch(sec, (v) => sec.classList.toggle("mrr-on", v));
+
+    // 1 · the score rides a 0–100 ruler; the ticks it has passed turn gold
+    const sc = $(".mrr-sc", sec), ride = $(".mrr-sc-ride", sec), mv = $(".mrr-sc-mv", sec), mvIn = $(".mrr-sc-mv > i", sec), sv = $("[data-mrr-sv]", sec);
+    let lastN = -1;
+    const setScore = (p) => {
+      const f = (p * 35) / 100;
+      ride.style.transform = `translate3d(${(f * 100).toFixed(3)}%,0,0)`;
+      mv.style.transform = `translate3d(${((f - 1) * 100).toFixed(3)}%,0,0)`;
+      mvIn.style.transform = `translate3d(${((1 - f) * 100).toFixed(3)}%,0,0)`;
+      const n = Math.round(p * 35); if (n !== lastN) { lastN = n; sv.textContent = n; }
+    };
+
+    // 2 · thirty-three capsules: 31 fill (one of them amber, flagged), two stay open
+    const row = $(".mrr-ck-row", sec), ckN = $("[data-mrr-ck]", sec);
+    const MISS = [19, 29], FLAG = 7, STEP = 0.07, caps = [];
+    for (let i = 0; i < 33; i++) {
+      const k = MISS.includes(i) ? "miss" : i === FLAG ? "flag" : "pass", c = document.createElement("i");
+      c.className = `mrr-cap ${k}`;
+      c.innerHTML = k === "miss" ? "<em>?</em>" : k === "flag" ? "<b></b><em>!</em>" : "<b></b>";
+      row.appendChild(c); caps.push({ c, k, b: $("b", c), at: i * STEP });
+    }
+
+    // 3 · the reasons draw themselves, then the verdict is sealed with a ring
+    const why = $(".mrr-why", sec), pains = $(".mrr-pains", sec), kpis = $(".mrr-ck-kpis", sec);
+    const final = () => {
+      setScore(1); ckN.textContent = "31";
+      caps.forEach((o) => { if (o.b) o.b.style.transform = "none"; o.c.classList.add("is-on"); });
+      [why, pains, kpis].forEach((el) => el.classList.add("is-in"));
+    };
+    if (reduce) { final(); return; }
+
+    setScore(0);
+    const sp = { p: 0 };
+    gsap.to(sp, { p: 1, ease: "none", onUpdate: () => setScore(sp.p), scrollTrigger: { trigger: sc, start: "top 94%", end: "top 52%", scrub: 1 } });
+
+    gsap.set(caps.filter((o) => o.b).map((o) => o.b), { yPercent: 101 });
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo(scan, { opacity: 1, yPercent: -100, y: 0 }, { y: () => card.offsetHeight, duration: 1.6, ease: "power2.inOut" }, 0)
-      .to(scan, { opacity: 0, duration: 0.3 }, 1.4)
-      .to(mods, { opacity: 1, y: 0, duration: 0.9, stagger: 0.16, ease: "expo.out" }, 0.1)
-      .to(dial, { strokeDasharray: "35 100", duration: 1.4, ease: "expo.out" }, 0.5)
-      .fromTo({ v: 0 }, { v: 0 }, { v: 35, duration: 1.4, ease: "expo.out", onUpdate() { dialB.textContent = Math.round(this.targets()[0].v); } }, 0.5)
-      .fromTo(why, { x: -12, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.12, duration: 0.7, ease: "expo.out" }, 1.0)
-      .fromTo(stamp, { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power4.in" }, 1.25);
-    kpis.forEach((b, i) => { const o = { v: 0 }; tl.to(o, { v: kv[i], duration: 1.1, ease: "power2.out", onUpdate: () => { b.textContent = Math.round(o.v); } }, 0.6 + i * 0.1); });
-    ST.create({ trigger: card, start: "top 62%", once: true, onEnter: () => tl.play() });
+    caps.forEach((o) => {
+      if (o.b) tl.fromTo(o.b, { yPercent: 101 }, { yPercent: 0, duration: 0.42, ease: "power2.out" }, o.at);
+    });
+    tl.to({}, { duration: 0.2 });
+    let lastC = -1;
+    const sync = () => {
+      const t = tl.time(); let n = 0;
+      for (const o of caps) { const on = t >= o.at + 0.3; if (on !== o.on) { o.on = on; o.c.classList.toggle("is-on", on); } if (on && o.b) n++; }
+      if (n !== lastC) { lastC = n; ckN.textContent = n; }
+    };
+    tl.eventCallback("onUpdate", sync); sync();
+    ST.create({ trigger: row, start: "top 94%", end: "top 56%", scrub: 1, animation: tl });
+
+    ST.create({ trigger: kpis, start: "top 85%", once: true, onEnter: () => kpis.classList.add("is-in") });
+    // the verdict is sealed by CSS: the ring closes, the review mark resolves, the word settles, a hairline sweeps
+    ST.create({ trigger: why, start: "top 70%", once: true, onEnter: () => why.classList.add("is-in") });
+    ST.create({ trigger: pains, start: "top 80%", once: true, onEnter: () => pains.classList.add("is-in") });
   }
 
   /* =================================================================
@@ -511,9 +667,8 @@ void main(){
         steps[3].classList.toggle("is-on", di <= 0);
       }
       const z = d <= 0.5 ? 1 : 0;
-      if (z !== render.z) { render.z = z; gsap.to(due, { opacity: z, scale: z ? 1 : 1.6, duration: z ? 0.35 : 0.2, ease: z ? "power4.in" : "power1.out", overwrite: true }); gsap.to(count, { opacity: z ? 0.08 : 1, duration: 0.3, overwrite: true }); }
+      if (z !== render.z) { render.z = z; due.classList.toggle("is-on", !!z); gsap.to(count, { opacity: z ? 0 : 1, duration: 0.4, overwrite: true }); }
     };
-    gsap.set(due, { xPercent: -50, yPercent: -50, scale: 1.6, opacity: 0 });
     const proxy = { d: 60 };
 
     // grade tracks: re-KYC every 10 / 8 / 2 years across a 20-year span
@@ -557,7 +712,7 @@ void main(){
   }
 
   hero();
-  caseCard();
+  caseStory();
   score();
   decide();
   monitor();
