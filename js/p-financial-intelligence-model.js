@@ -4,7 +4,7 @@
    line by line, dissolves, and re-forms as the 300–900 credit gauge; the needle springs to 730 and the verdict lands.
    All motion runs in the vertex shader from a few uniforms; the cursor parts the particles.
    Then: four numbers on glass, four reasons that converge into a drawn seal and the verdict, an interactive tenure control with a
-   rolling amount, a scrubbed score gauge, and one borrower's file run as a reel of film (a slate and eight frames).
+   rolling amount, a scrubbed score gauge, and one borrower's file read by a single gold thread through eight editorial spreads.
    Illustrative data throughout (score 730). */
 (() => {
   "use strict";
@@ -487,7 +487,7 @@ void main() {
           gsap.delayedCall(0.35, () => { light(k, true); gsap.to(arcs[k], { strokeDashoffset: 0, duration: 0.9, ease: "power2.out" }); });
         } }));
         const a = ScrollTrigger.create({ trigger: core, start: "top 80%", once: true, onEnter: () => { gsap.to(scBase, { strokeDashoffset: 100 - F708 * 100, duration: 1.2, ease: "power2.out" }); evs.forEach((_, k) => gsap.to(arcs[k], { strokeDashoffset: 0, duration: 0.9, delay: 0.1 * k })); } });
-        const b = ScrollTrigger.create({ trigger: core, start: "top 50%", once: true, onEnter: () => verdict.play() });
+        const b = ScrollTrigger.create({ trigger: $("[data-fim-vd-word]", vd), start: "top 92%", once: true, onEnter: () => verdict.play() });
         return () => { sts.forEach((s) => s.kill()); a.kill(); b.kill(); };
       });
     }
@@ -571,113 +571,290 @@ void main() {
   }
 
   /* =====================================================================
-     6 · HOW IT WORKS · one borrower's file as a reel of film
-     Desktop: pinned; the scroll runs the reel sideways. Each frame holds at the gate, then the
-     next one is pulled in; sprockets and edge print travel with the film, a timecode runs.
-     Phone: a vertical strip; each frame plays as it enters.
+     6 · HOW IT WORKS · one gold line reads one borrower's file
+     THE LINE: one route per spread, rebuilt from the real element positions on every
+     refresh. It runs on a fixed lane (the gap before the visual column) and turns into
+     each visual with straight runs joined by equal-radius quarter circles. Ports in the
+     markup say where it goes: data-v="h" (arrive horizontally), "v" (arrive vertically),
+     "y" (drop straight down), "lane" (run back to the lane); data-ret returns to the lane.
+     The scroll draws it (scrubbed), a soft gold head rides the tip.
+     THE SCENES: every spread has its own scrubbed motion piece (transform and opacity only).
      ===================================================================== */
-  const reel = $("[data-fim-reel]");
-  if (reel) {
-    const frames = $$(".fim-fr", reel), N = frames.length - 1, items = $$("[data-fim-idx] li", reel), bar = $("[data-fim-idx-bar]", reel);
-    const tc = $("[data-fim-tc]", reel), tcn = $("[data-fim-tcn]", reel), runs = $$("[data-fim-sp]", reel), box = $("[data-fim-frames]", reel);
-    const NAMES = ["Slate", "Statement in", "The verdict", "What you can lend", "Insights", "Business and location", "Credit check", "AI kill switch", "After the decision"];
-    const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+  const th = $("[data-fim-th]");
+  if (th) {
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    const spreads = $$("[data-cp]", th), headEl = $("[data-fim-th-head]", th);
+    const fx = (v) => v.toFixed(1);
+    const off = (el, root) => { let x = 0, y = 0, e = el; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+    const centre = (el, root) => { const [x, y] = off(el, root); return [x + el.offsetWidth / 2, y + el.offsetHeight / 2]; };
 
-    // film edge: holes and edge print, one 640px unit repeated
-    const unit = (i) => `<span class="fim-sp-u"><span>Mohan K · Sri Murugan Stores · Chennai · 6-month statement</span><span>FIM ${String(i % 9).padStart(2, "0")} ▸</span></span>`;
-    runs.forEach((r) => (r.innerHTML = Array.from({ length: 8 }, (_, i) => unit(i)).join("")));
-    $$(".fim-shots li", reel).forEach((li, k) => li.style.setProperty("--k", k));
-
-    // 02 · the dial: 300–900 over 240°, ticks every 25 points
-    const dial = $("[data-fim-c2-dial]", reel);
-    if (dial) {
-      const P = (f, r) => { const a = (210 - 240 * f) * Math.PI / 180; return [120 + Math.cos(a) * r, 120 - Math.sin(a) * r]; };
-      const arc = (r) => { const p = P(0, r), q = P(1, r); return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${r} ${r} 0 1 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
-      let s = `<path class="tr" d="${arc(96)}"/><path class="on" pathLength="100" d="${arc(96)}"/><circle class="cf" cx="120" cy="120" r="78" pathLength="100" transform="rotate(-90 120 120)"/>`;
-      for (let v = 300; v <= 900; v += 25) { const f = (v - 300) / 600, mj = v % 100 === 0, a = P(f, 108), b = P(f, mj ? 116 : 112); s += `<line class="tk${mj ? " mj" : ""}" x1="${a[0].toFixed(2)}" y1="${a[1].toFixed(2)}" x2="${b[0].toFixed(2)}" y2="${b[1].toFixed(2)}"/>`; if (mj && (v === 300 || v === 900)) { const l = P(f, 128); s += `<text class="lb" x="${l[0].toFixed(1)}" y="${(l[1] + 3).toFixed(1)}">${v}</text>`; } }
-      dial.innerHTML = s;
+    /* ---------- generated vector parts ---------- */
+    // 02 · the dial
+    const s2svg = $("[data-fim-s2-svg]", th);
+    if (s2svg) {
+      const P = (f, r) => { const a = (210 - 240 * f) * Math.PI / 180; return [200 + Math.cos(a) * r, 200 - Math.sin(a) * r]; };
+      const a0 = P(0, 150), a1 = P(1, 150), arc = `M${fx(a0[0])} ${fx(a0[1])}A150 150 0 1 1 ${fx(a1[0])} ${fx(a1[1])}`;
+      let s = `<path class="tr" d="${arc}"/><path class="lit" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="${arc}" data-fim-s2-lit/>`;
+      for (let v = 300; v <= 900; v += 25) { const f = (v - 300) / 600, mj = v % 100 === 0, a = P(f, 168), b = P(f, mj ? 182 : 175); s += `<line class="tk${mj ? " mj" : ""}" data-f="${f.toFixed(3)}" x1="${fx(a[0])}" y1="${fx(a[1])}" x2="${fx(b[0])}" y2="${fx(b[1])}"/>`; }
+      [300, 900].forEach((v) => { const l = P((v - 300) / 600, 118); s += `<text class="lb" x="${fx(l[0])}" y="${fx(l[1] + 2)}">${v}</text>`; });
+      s2svg.innerHTML = s;
     }
-    // 07 · 140 variables
-    const vars = $("[data-fim-vars]", reel);
-    if (vars) vars.innerHTML = Array.from({ length: 140 }, (_, i) => `<i style="--d:${((i % 20) * 0.025 + Math.floor(i / 20) * 0.05).toFixed(3)}s"></i>`).join("");
-    // 08 · repayment timelines
-    $$(".fim-c8-tl", reel).forEach((t) => {
+    // 03 · instalment ticks round the EMI (36) and EDI (90) rings
+    $$(".fim-s3-k svg[data-ticks]", th).forEach((svg) => {
+      const n = +svg.dataset.ticks;
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 - Math.PI / 2, r0 = 44, r1 = n > 40 ? 48 : 49; svg.appendChild(mk("line", { class: "tk", x1: fx(60 + Math.cos(a) * r0), y1: fx(60 + Math.sin(a) * r0), x2: fx(60 + Math.cos(a) * r1), y2: fx(60 + Math.sin(a) * r1) })); }
+    });
+    // 04 · festival sparks round December
+    const dec = $(".fim-s4-dec", th);
+    if (dec) for (let i = 0; i < 12; i++) { const sp = document.createElement("span"); sp.className = "fim-s4-spark"; const a = (i / 12) * Math.PI * 2; sp.style.cssText = `--dx:${(Math.cos(a) * 46).toFixed(0)}px;--dy:${(Math.sin(a) * 46).toFixed(0)}px`; dec.appendChild(sp); }
+    // 07 · 140 rule variables
+    const dots = $("[data-fim-s7-dots]", th);
+    if (dots) dots.innerHTML = "<i></i>".repeat(140);
+    // 08 · repayment ticks
+    $$(".fim-s8-tl .tr", th).forEach((t) => {
       const n = +t.dataset.n, f = +t.dataset.f, x = !!t.dataset.x, e = !!t.dataset.e;
       t.style.setProperty("--n", n);
-      t.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < f ? (e && i === f - 1 ? "e" : "f") : x && i === f ? "x" : ""}" style="--d:${(0.4 + i * 0.03).toFixed(2)}s"></i>`).join("");
+      t.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < f ? (e && i === f - 1 ? "e" : "f") : x && i === f ? "x" : ""}"></i>`).join("");
+    });
+    // 01 · a scan bar and an unlock ring, 06 · a scan beam
+    const s1page = $(".fim-s1-page", th), s1lock = $(".fim-s1-lock", th);
+    if (s1page) { const b = document.createElement("i"); b.className = "fim-s1-scan"; s1page.appendChild(b); }
+    const s6 = $(".fim-s6", th);
+    if (s6) { const b = document.createElement("i"); b.className = "fim-s6-scan"; s6.appendChild(b); }
+
+    /* ---------- the line ---------- */
+    const S = spreads.map((sp, k) => {
+      const svg = mk("svg", { class: "fim-cp-th", "aria-hidden": "true" });
+      sp.prepend(svg);
+      const ports = $$("[data-port]", sp);
+      const variants = ports.some((p) => p.dataset.route) ? ["on", "off"] : [null];
+      const R = variants.map((v, i) => ({ v, bg: svg.appendChild(mk("path", { class: `bg ${i ? "alt" : "main"}` })), ln: svg.appendChild(mk("path", { class: `ln ${i ? "alt" : "main"}` })), total: 1, N: 0 }));
+      const els = ports.map((el) => ({ el, hb: el.closest("[data-hitbox]"), at: Infinity, hit: false }));
+      return { sp, k, svg, ports, R, els, prog: 0, y0: 0, end: sp.hasAttribute("data-end") };
     });
 
-    // 01 · rows read
-    const counter = $("[data-fim-count]", reel);
-    let counted = false;
-    const count = () => { if (!counter || counted || reduce) return; counted = true; const o = { v: 0 }; gsap.to(o, { v: 1983, duration: 2, delay: 0.5, ease: "power2.out", onUpdate: () => (counter.textContent = Math.round(o.v).toLocaleString("en-IN")), onComplete: () => (counted = false) }); };
-    const turnOn = (fr) => { if (fr.classList.contains("is-on")) return; fr.classList.add("is-on"); if (fr.dataset.fr === "1") count(); };
-
-    let active = -1;
-    const setActive = (i) => {
-      active = i;
-      items.forEach((it, k) => { it.classList.toggle("is-on", k === i - 1); it.classList.toggle("is-done", k < i - 1); });
-      text(tcn, NAMES[i]);
+    // straight runs and equal-radius quarter turns through the vertices
+    const tidy = (V) => {
+      const o = [];
+      V.forEach((p) => { const l = o[o.length - 1]; if (!l || Math.abs(l[0] - p[0]) > 0.5 || Math.abs(l[1] - p[1]) > 0.5) o.push(p); });
+      for (let i = 1; i < o.length - 1;) {
+        const a = o[i - 1], b = o[i], c = o[i + 1];
+        if ((Math.abs(a[0] - b[0]) < 0.5 && Math.abs(b[0] - c[0]) < 0.5) || (Math.abs(a[1] - b[1]) < 0.5 && Math.abs(b[1] - c[1]) < 0.5)) o.splice(i, 1); else i++;
+      }
+      return o;
     };
-    watch(reel);
+    const rounded = (V, R) => {
+      let d = `M${fx(V[0][0])} ${fx(V[0][1])}`;
+      for (let i = 1; i < V.length - 1; i++) {
+        const a = V[i - 1], b = V[i], c = V[i + 1];
+        const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        const r = Math.min(R, l1 / 2, l2 / 2), ux = (b[0] - a[0]) / l1, uy = (b[1] - a[1]) / l1, vx = (c[0] - b[0]) / l2, vy = (c[1] - b[1]) / l2;
+        d += `L${fx(b[0] - ux * r)} ${fx(b[1] - uy * r)}A${fx(r)} ${fx(r)} 0 0 ${ux * vy - uy * vx > 0 ? 1 : 0} ${fx(b[0] + vx * r)} ${fx(b[1] + vy * r)}`;
+      }
+      const z = V[V.length - 1];
+      return d + `L${fx(z[0])} ${fx(z[1])}`;
+    };
 
-    // the visuals scale down to fit the gate when the window is short
-    const fit = () => frames.forEach((fr) => { const b = $(".fim-fr-vis", fr), v = b?.firstElementChild; if (!v) return; v.style.scale = ""; const H = b.clientHeight, h = v.offsetHeight; if (H > 0 && h > H) v.style.scale = Math.max(0.62, (H - 4) / h).toFixed(3); });
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1000px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
-      const R = { v: 0 }; let step = 1300, lastTc = "";
-      const nums = frames.map((fr) => $(".fim-fr-num", fr));
-      const ease = (t) => t * t * (3 - 2 * t);
-      const measure = () => { step = frames[0].offsetWidth + 46; };
-      const draw = () => {
-        const k = Math.floor(R.v), f = R.v - k, pos = Math.min(N, k + ease(Math.max(0, Math.min(1, (f - 0.42) / 0.58))));
-        frames.forEach((fr, i) => {
-          const d = i - pos, ad = Math.abs(d), near = ad < 1.45;
-          if (near !== fr._near) { fr._near = near; fr.classList.toggle("is-near", near); if (!near) fr.classList.remove("is-on"); }
-          if (!near) return;
-          fr.style.transform = `translate3d(${(d * step).toFixed(1)}px,0,0) scale(${(1 - Math.min(ad, 1) * 0.07).toFixed(4)})`;
-          fr.style.opacity = (1 - Math.min(ad, 1) * 0.6).toFixed(3);
-          if (nums[i]) nums[i].style.transform = `translate3d(${(d * 220).toFixed(1)}px,0,0)`;
-          if (ad < 0.5) turnOn(fr);
+    const layout = () => {
+      const phone = innerWidth < 1000, RAD = phone ? 22 : 40;
+      // the lane: half a column gap before the visual column (every spread shares the grid)
+      const v1 = $(".fim-cp-1 .fim-cp-vis", th), g1 = $(".fim-cp-1 .fim-cp-in", th);
+      const lane = phone ? 12 : off(v1, S[1].sp)[0] - (parseFloat(getComputedStyle(g1).columnGap) || 40) / 2;
+      // a stacked phone layout may ask for its own visiting order (data-o-m) or turn (data-v-m)
+      const key = (el) => +(phone && el.dataset.oM !== undefined ? el.dataset.oM : el.dataset.o) || 0;
+      S.forEach((s) => {
+        const sp = s.sp, W = sp.offsetWidth, H = sp.offsetHeight;
+        s.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        s.els.forEach((e) => (e.at = Infinity));
+        s.R.forEach((r) => {
+          const ports = s.ports.map((el, i) => [el, i]).filter(([el]) => el.offsetParent && (!el.dataset.route || el.dataset.route === r.v))
+            .sort((a, b) => (key(a[0]) - key(b[0])) || (a[1] - b[1]));
+          const V = [], marks = [];
+          let cur;
+          ports.forEach(([el, i], n) => {
+            const [px, py] = centre(el, sp), mode = (phone && el.dataset.vM) || el.dataset.v || "h";
+            if (!n && s.k === 0) { cur = [px, py]; V.push(cur); marks.push([i, cur]); return; }
+            if (!cur) { cur = [lane, 0]; V.push(cur); }
+            let t;
+            if (mode === "y") t = [cur[0], py];
+            else if (mode === "lane") t = [lane, cur[1]];
+            else if (mode === "v") { if (Math.abs(cur[0] - px) > 0.5 && Math.abs(cur[1] - py) > 0.5) V.push([px, cur[1]]); t = [px, py]; }
+            else { if (Math.abs(cur[0] - px) > 0.5 && Math.abs(cur[1] - py) > 0.5) V.push([cur[0], py]); t = [px, py]; }
+            V.push(t); cur = t; marks.push([i, t]);
+            if (el.hasAttribute("data-ret")) { cur = [lane, cur[1]]; V.push(cur); }
+          });
+          if (!cur) { cur = [lane, 0]; V.push(cur); }
+          if (!s.end) V.push([cur[0], H]);
+          const P = tidy(V), d = rounded(P, RAD);
+          r.bg.setAttribute("d", d); r.ln.setAttribute("d", d);
+          // sample once: length, position, and a scroll weight (sideways runs take a little less scroll than drops)
+          const total = Math.max(1, r.ln.getTotalLength()), N = Math.max(80, Math.min(900, Math.round(total / 4)));
+          const lens = new Float32Array(N + 1), xs = new Float32Array(N + 1), ys = new Float32Array(N + 1), w = new Float32Array(N + 1);
+          for (let j = 0; j <= N; j++) {
+            const L = total * j / N, pt = r.ln.getPointAtLength(L);
+            lens[j] = L; xs[j] = pt.x; ys[j] = pt.y;
+            w[j] = j ? w[j - 1] + Math.abs(ys[j] - ys[j - 1]) + 0.6 * Math.abs(xs[j] - xs[j - 1]) : 0;
+          }
+          Object.assign(r, { total, N, lens, xs, ys, w });
+          r.ln.style.strokeDasharray = `${fx(total)} ${fx(total + 10)}`;
+          let from = 0;
+          marks.forEach(([i, p]) => {
+            let best = from, bd = Infinity;
+            for (let j = from; j <= N; j++) { const dd = (xs[j] - p[0]) ** 2 + (ys[j] - p[1]) ** 2; if (dd < bd) { bd = dd; best = j; } }
+            from = best;
+            if (r === s.R[0] || s.ports[i].dataset.route) s.els[i].at = Math.min(s.els[i].at, lens[best] - 2);
+          });
+          if (r === s.R[0]) s.y0 = P[0][1];
         });
-        const cur = Math.round(pos); if (cur !== active) setActive(cur);
-        const sx = -((pos * step) % 640);
-        runs.forEach((r) => (r.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`));
-        bar.style.transform = `scaleX(${(pos / N).toFixed(4)})`;
-        const t = pos * 4.2, s = `00:${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}:${String(Math.floor((t % 1) * 24)).padStart(2, "0")}`;
-        if (s !== lastTc) { lastTc = s; tc.textContent = s; }
-      };
-      const tw = gsap.to(R, { v: N + 0.5, ease: "none", paused: true, onUpdate: draw });
-      const st = ScrollTrigger.create({
-        trigger: reel, start: "top top", end: () => `+=${Math.round(innerHeight * N * 0.85)}`, pin: true, anticipatePin: 1, scrub: 0.7, animation: tw,
-        onRefresh: () => { measure(); fit(); draw(); },
+        render(s, s.prog, true);
       });
-      measure(); active = -1; draw(); fit();
-      const clicks = items.map((it, i) => { const b = $("button", it), go = () => TF.scrollTo(st.start + (st.end - st.start) * ((i + 1 + 0.15) / (N + 0.5))); b.addEventListener("click", go); return [b, go]; });
-      return () => {
-        st.kill(); tw.kill(); clicks.forEach(([b, go]) => b.removeEventListener("click", go));
-        frames.forEach((fr) => { fr._near = undefined; fr.classList.remove("is-near"); fr.style.transform = fr.style.opacity = ""; $(".fim-fr-vis > *", fr)?.style.removeProperty("scale"); });
-        nums.forEach((n) => n && (n.style.transform = "")); runs.forEach((r) => (r.style.transform = ""));
-      };
+    };
+
+    const render = (s, p, force) => {
+      s.prog = p;
+      let head = null, L0 = 0;
+      s.R.forEach((r, ri) => {
+        if (!r.N) return;
+        const wT = p * r.w[r.N];
+        let lo = 0, hi = r.N;
+        while (lo < hi) { const m = (lo + hi) >> 1; if (r.w[m] < wT) lo = m + 1; else hi = m; }
+        const j = Math.max(1, lo), span = r.w[j] - r.w[j - 1], f = span > 0 ? Math.min(1, Math.max(0, (wT - r.w[j - 1]) / span)) : 1;
+        const L = p <= 0 ? 0 : p >= 1 ? r.total : r.lens[j - 1] + (r.lens[j] - r.lens[j - 1]) * f;
+        r.ln.style.strokeDashoffset = fx(r.total - L);
+        const showing = s.R.length === 1 || (ri === 0) !== s.sp.classList.contains("is-off");
+        if (showing) { L0 = L; head = [r.xs[j - 1] + (r.xs[j] - r.xs[j - 1]) * f, r.ys[j - 1] + (r.ys[j] - r.ys[j - 1]) * f]; }
+      });
+      if (head && p > 0 && (p < 1 || s.end)) headEl.style.transform = `translate3d(${fx(head[0])}px,${fx(s.sp.offsetTop + head[1])}px,0)`;
+      s.els.forEach((e) => {
+        const hit = L0 >= e.at;
+        if (hit !== e.hit || force) { e.hit = hit; e.el.classList.toggle("is-hit", hit); if (e.hb) e.hb.classList.toggle("is-hit", hit || s.els.some((o) => o !== e && o.hb === e.hb && o.hit)); }
+      });
+      const live = S.some((q) => q.prog > 0 && q.prog < 1) || S[S.length - 1].prog >= 1;
+      if (live !== th._live) { th._live = live; th.classList.toggle("is-live", live); }
+    };
+
+    /* ---------- the scenes: one scrubbed motion piece per spread ---------- */
+    const scenes = [];
+    const scene = (sel, build) => { const v = $(sel, th); if (!v) return; const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } }); build(tl, v); tl.to({}, { duration: Math.max(0, 1 - tl.duration()) }); scenes.push([v, tl]); };
+    const count = (el, to, fmt) => { const o = { v: 0 }; return [o, { v: to, onUpdate: () => (el.textContent = fmt(o.v)) }]; };
+
+    scene(".fim-s1", (tl, v) => {
+      const phone = $(".fim-s1-phone", v), ok = $(".fim-s1-ok i", v), okb = $(".fim-s1-ok b", v), fly = $(".fim-s1-fly", v), page = $(".fim-s1-page", v), sh = $(".sh", v), lock = $(".fim-s1-lock", v);
+      const rows = $$(".fim-s1-rows li", v), gaps = $$(".fim-s1-rows li.g i", v), scan = $(".fim-s1-scan", v), n = $("[data-fim-s1-n]", v), em = $(".fim-s1-n em", v);
+      const to = () => { const a = centre(fly, v), b = centre(page, v); return [b[0] - a[0], b[1] - a[1]]; };
+      const [o, c] = count(n, 1983, (x) => Math.round(x).toLocaleString("en-IN"));
+      tl.fromTo(phone, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: "power2.out" }, 0)
+        .fromTo(page, { y: 30, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.14, ease: "power2.out" }, 0.02)
+        .fromTo(ok, { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: "power2.inOut" }, 0.13)
+        .fromTo(okb, { color: "#f4e07a" }, { color: "#07080d", duration: 0.04 }, 0.17)
+        .fromTo(fly, { x: 0, y: 0, scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.04 }, 0.2)
+        .to(fly, { x: () => to()[0], y: () => to()[1], scale: 0.35, duration: 0.12, ease: "power2.in" }, 0.24)
+        .to(fly, { opacity: 0, duration: 0.03 }, 0.35)
+        .fromTo(sh, { y: 0 }, { y: -10, duration: 0.06, ease: "back.out(3)" }, 0.34)
+        .fromTo(lock, { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0, duration: 0.08, ease: "power2.in" }, 0.41)
+        .fromTo(rows, { x: -16, opacity: 0.12 }, { x: 0, opacity: 1, duration: 0.07, stagger: 0.022, ease: "power2.out" }, 0.44)
+        .fromTo(scan, { y: 0, opacity: 0 }, { y: () => page.offsetHeight - 4, opacity: 1, duration: 0.36, ease: "none" }, 0.44)
+        .to(scan, { opacity: 0, duration: 0.04 }, 0.8)
+        .fromTo(gaps, { scaleX: 0 }, { scaleX: 1, duration: 0.06, stagger: 0.05, ease: "power2.out" }, 0.58)
+        .fromTo(o, { v: 0 }, { ...c, duration: 0.42, ease: "power1.out" }, 0.42)
+        .fromTo(em, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.08 }, 0.8);
     });
-    mm.add("(max-width: 999px), (max-height: 619px), (prefers-reduced-motion: reduce)", () => {
-      if (reduce) frames.forEach(turnOn);
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) turnOn(e.target); }), { threshold: 0.18 });
-      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const i = +e.target.dataset.fr; setActive(i); bar.style.transform = `scaleX(${(i / N).toFixed(3)})`; } }), { rootMargin: "-45% 0px -50% 0px" });
-      frames.forEach((fr) => { io.observe(fr); io2.observe(fr); });
-      const io3 = new IntersectionObserver(([e]) => reel.classList.toggle("fim-idx-on", e.isIntersecting), { rootMargin: "-30% 0px -30% 0px" });
-      io3.observe(box);
-      const clicks = items.map((it, i) => { const b = $("button", it), go = () => TF.scrollTo(frames[i + 1], { offset: -70 }); b.addEventListener("click", go); return [b, go]; });
-      return () => { io.disconnect(); io2.disconnect(); io3.disconnect(); reel.classList.remove("fim-idx-on"); clicks.forEach(([b, go]) => b.removeEventListener("click", go)); };
+
+    scene(".fim-s2", (tl, v) => {
+      const lit = $("[data-fim-s2-lit]", v), arm = $("[data-fim-s2-arm]", v), n = $("[data-fim-s2-n]", v), drum = $("[data-fim-s2-drum]", v);
+      const ticks = $$(".tk", v).filter((t) => +t.dataset.f <= NEED + 0.001), word = $(".fim-s2-v span", v), bars = $$(".fim-s2-ten li > i", v), em = $(".fim-s2-ten em", v), side = $(".fim-s2-side", v);
+      const [o, c] = count(n, 730, (x) => String(Math.round(300 + x)));
+      tl.fromTo(lit, { strokeDashoffset: 100 }, { strokeDashoffset: 100 - NEED * 100, duration: 0.45, ease: "power2.inOut" }, 0.05)
+        .fromTo(arm, { rotation: -120 }, { rotation: (NEED - 0.5) * 240, duration: 0.45, ease: "power2.inOut" }, 0.05)
+        .fromTo(o, { v: 0 }, { ...c, v: 430, duration: 0.45, ease: "power2.inOut" }, 0.05)
+        .fromTo(ticks, { opacity: 0.25 }, { opacity: 1, duration: 0.03, stagger: 0.42 / ticks.length }, 0.05)
+        .fromTo(side, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12, ease: "power2.out" }, 0.2)
+        .fromTo(drum, { yPercent: 0 }, { yPercent: -80, duration: 0.3, ease: "back.out(1.4)" }, 0.32)
+        .fromTo(word, { yPercent: 105 }, { yPercent: 0, duration: 0.14, ease: "power3.out" }, 0.55)
+        .fromTo(bars, { scaleY: 0 }, { scaleY: 1, duration: 0.12, stagger: 0.04, ease: "power3.out" }, 0.62)
+        .fromTo(em, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.08 }, 0.86);
     });
-    addEventListener("resize", () => { clearTimeout(fit._t); fit._t = setTimeout(() => { if (matchMedia("(min-width: 1000px) and (min-height: 620px)").matches) fit(); }, 150); });
+
+    scene(".fim-s3", (tl, v) => {
+      const o = $(".fim-s3-o", v), ks = $$(".fim-s3-k", v);
+      tl.fromTo(o, { scale: 0 }, { scale: 1, duration: 0.1, ease: "back.out(3)" }, 0.02);
+      ks.forEach((k, i) => {
+        const d = () => { const a = centre(o, v), b = centre(k, v); return [a[0] - b[0], a[1] - b[1]]; };
+        tl.fromTo(k, { x: () => d()[0], y: () => d()[1], scale: 0.12, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.12 + i * 0.07);
+        const tk = $$(".tk", k);
+        if (tk.length) tl.fromTo(tk, { opacity: 0 }, { opacity: 1, duration: 0.02, stagger: 0.3 / tk.length }, 0.36 + i * 0.07);
+      });
+      tl.fromTo($$(".fim-s3-k b, .fim-s3-k small", v), { opacity: 0 }, { opacity: 1, duration: 0.08, stagger: 0.02 }, 0.55);
+    });
+
+    scene(".fim-s4", (tl, v) => {
+      tl.fromTo($(".fim-s4-plot", v), { opacity: 0.4 }, { opacity: 1, duration: 0.2 }, 0);
+    });
+
+    scene(".fim-s5", (tl, v) => {
+      const z = $("[data-fim-s5-zoom]", v), pin = $(".fim-s5-pin i", v), ring = $(".fim-s5-ring circle", v), ringEm = $(".fim-s5-ring em", v), rivals = $$(".fim-s5-c", v);
+      tl.fromTo(z, { scale: 1.45 }, { scale: 1, duration: 0.5, ease: "power2.out" }, 0)
+        .fromTo($(".fim-s5-rain", v), { opacity: 0 }, { opacity: 0.5, duration: 0.2 }, 0.05)
+        .fromTo(pin, { y: -70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: "bounce.out" }, 0.22)
+        .fromTo(ring, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.inOut" }, 0.36)
+        .fromTo(ringEm, { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.56)
+        .fromTo(rivals, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.08, stagger: 0.05, ease: "back.out(3)" }, 0.5)
+        .fromTo($(".fim-s5-rev", v), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.1, ease: "power2.out" }, 0.4)
+        .fromTo($$(".fim-s5-chip", v), { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.08, stagger: 0.06 }, 0.66)
+        .fromTo($(".fim-s5-ai", v), { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.12, ease: "power2.out" }, 0.8);
+    });
+
+    scene(".fim-s6", (tl, v) => {
+      const bu = $(".fim-s6-bu", v), st = $(".fim-s6-st", v), links = $$(".fim-s6-links i", v), scan = $(".fim-s6-scan", v);
+      tl.fromTo(bu, { xPercent: -14, y: -30, opacity: 0 }, { xPercent: 0, y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0)
+        .fromTo(st, { xPercent: 14, y: 30, opacity: 0 }, { xPercent: 0, y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0.04)
+        .fromTo($$(".fim-s6-rows li", v), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.03 }, 0.28)
+        .fromTo($(".fim-s6-30 .on", v), { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 0.3)
+        .fromTo(scan, { y: 70, opacity: 0 }, { y: () => v.offsetHeight - 10, opacity: 1, duration: 0.3 }, 0.42)
+        .to(scan, { opacity: 0, duration: 0.04 }, 0.72)
+        .fromTo(links, { scaleX: 0 }, { scaleX: 1, duration: 0.08, stagger: 0.08, ease: "power2.out" }, 0.5);
+    });
+
+    scene(".fim-s7", (tl, v) => {
+      const ds = $$(".fim-s7-dots i", v);
+      tl.fromTo(ds, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.06, stagger: { each: 0.36 / ds.length, from: "start" } }, 0.02)
+        .fromTo($(".fim-s7-vars p", v), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12 }, 0.3)
+        .fromTo($(".fim-s7-sw", v), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: "power2.out" }, 0.2)
+        .fromTo($$(".fim-s7-ai, .fim-s7-p", v), { x: 30, opacity: 0 }, { x: 0, opacity: (i) => (i ? 0.35 : 1), duration: 0.14, stagger: 0.08, ease: "power2.out", clearProps: "opacity" }, 0.36);
+    });
+
+    scene(".fim-s8", (tl, v) => {
+      $$(".fim-s8-tl li", v).forEach((li, i) => {
+        const t = $$(".tr i", li);
+        tl.fromTo(t, { scaleY: 0.2, opacity: 0.25 }, { scaleY: 1, opacity: 1, duration: 0.04, stagger: 0.3 / t.length }, 0.04 + i * 0.07)
+          .fromTo($("em", li), { opacity: 0, x: 10 }, { opacity: 1, x: 0, duration: 0.06 }, 0.36 + i * 0.07);
+      });
+    });
+
+    /* ---------- wiring ---------- */
+    spreads.forEach((sp) => watch(sp));
+    if (reduce) {
+      layout(); S.forEach((s) => render(s, 1, true)); scenes.forEach(([, tl]) => tl.progress(1));
+      addEventListener("resize", () => { clearTimeout(layout._t); layout._t = setTimeout(() => { layout(); S.forEach((s) => render(s, 1, true)); }, 150); });
+    } else {
+      layout();
+      ScrollTrigger.addEventListener("refreshInit", layout);
+      S.forEach((s) => {
+        const proxy = { p: 0 };
+        const tw = gsap.to(proxy, { p: 1, ease: "none", paused: true, onUpdate: () => render(s, proxy.p) });
+        ScrollTrigger.create({ trigger: s.sp, start: () => `top+=${Math.round(s.y0)} 62%`, end: "bottom 62%", scrub: 0.9, animation: tw });
+      });
+      scenes.forEach(([v, tl]) => ScrollTrigger.create({ trigger: v, start: "top 85%", end: () => `bottom ${innerWidth < 1000 ? 70 : 52}%`, scrub: 0.7, animation: tl, invalidateOnRefresh: true }));
+    }
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 
     // 06 · the bureau dropdown
-    const sel = $("[data-fim-sel]", reel);
+    const sel = $("[data-fim-sel]", th);
     if (sel) {
-      const btn = $("[data-fim-sel-btn]", sel), val = $("[data-fim-sel-v]", sel), opts = $$("[role=option]", sel), reuse = $(".fim-reuse", reel);
+      const btn = $("[data-fim-sel-btn]", sel), val = $("[data-fim-sel-v]", sel), opts = $$("[role=option]", sel), reuse = $(".fim-s6-30", th);
       const open = (o) => { sel.classList.toggle("is-open", o); btn.setAttribute("aria-expanded", o); if (o) (opts.find((x) => x.getAttribute("aria-selected") === "true") || opts[0]).focus(); };
-      const choose = (o) => { opts.forEach((x) => x.setAttribute("aria-selected", x === o)); val.textContent = o.dataset.v; reuse.classList.toggle("is-off", o.dataset.v !== "Experian"); open(false); btn.focus(); };
+      const choose = (o) => { opts.forEach((x) => x.setAttribute("aria-selected", x === o)); val.textContent = o.dataset.v; reuse?.classList.toggle("is-off", o.dataset.v !== "Experian"); open(false); btn.focus(); };
       btn.addEventListener("click", () => open(!sel.classList.contains("is-open")));
       opts.forEach((o, i) => {
         o.addEventListener("click", () => choose(o));
@@ -690,15 +867,15 @@ void main() {
       document.addEventListener("click", (e) => { if (!sel.contains(e.target)) open(false); });
     }
 
-    // 07 · the AI kill switch
-    const kill = $("[data-fim-kill]", reel);
+    // 07 · the AI kill switch: flipping it re-routes the line to a person
+    const kill = $("[data-fim-kill]", th);
     if (kill) {
-      const tog = $("[data-fim-tog]", kill), t = $("[data-fim-tog-t]", kill), s = $("[data-fim-tog-s]", kill);
+      const tog = $("[data-fim-tog]", kill), t = $("[data-fim-tog-t]", kill), s7 = S.find((s) => s.sp === kill);
       tog.addEventListener("click", () => {
         const on = tog.getAttribute("aria-pressed") !== "true";
         tog.setAttribute("aria-pressed", on); kill.classList.toggle("is-off", !on);
-        t.textContent = on ? "AI reviewers on" : "Rules only · every case to a person";
-        s.textContent = on ? "AI review + your credit rules" : "AI off platform-wide, with a full audit trail";
+        t.textContent = on ? "AI reviewers on." : "AI off. Rules only, every case to a person.";
+        if (s7) render(s7, s7.prog, true);
       });
     }
   }
