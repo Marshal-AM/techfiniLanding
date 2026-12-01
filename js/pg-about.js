@@ -182,6 +182,30 @@
       for (let j = 0; j < nL; j++) if (lc[j] < .5) { const y = Math.round(ly[j] * H) + .5; ctx.moveTo(0, y); ctx.lineTo(W, y); }
       ctx.stroke();
     };
+    // The word sits on top of the streaks (css). So that no streak ever touches a letter, the field is cut away in a soft
+    // halo around each glyph (and around the stopwatch), as if the lanes ran behind the type. The halo is rendered once
+    // into a small bitmap and erased from the field with one drawImage per frame.
+    let kc = null, kH = 0, kx = 0, ky = 0, kw = 0, kh = 0;
+    const build = (H) => {
+      const fs = L.fs * H, halo = Math.max(5, fs * .045), pad = halo + 10, d = DPR();
+      kx = L.wx0 * H - pad; ky = L.wt * H - pad; kw = (L.wx1 - L.wx0) * H + pad * 2; kh = (L.wb - L.wt) * H + pad * 2;
+      kc = kc || document.createElement("canvas");
+      kc.width = Math.ceil(kw * d); kc.height = Math.ceil(kh * d);
+      const c = kc.getContext("2d");
+      c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, kw, kh);
+      c.font = `${L.fw} ${fs}px ${L.ff}`; c.textBaseline = "alphabetic"; c.lineJoin = "round"; c.lineWidth = halo * 2;
+      c.fillStyle = c.strokeStyle = "#000"; c.shadowColor = "#000"; c.shadowBlur = halo * .9;
+      for (const [ch, x] of L.gl) { c.fillText(ch, x * H - kx, L.wb * H - ky); c.strokeText(ch, x * H - kx, L.wb * H - ky); }
+      kH = H;
+    };
+    o.knock = (ctx, w, W, H) => {
+      if (w < .01) return;
+      if (kH !== H) build(H);
+      ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = w;
+      ctx.drawImage(kc, kx, ky, kw, kh);
+      if (L.ko.length) { ctx.beginPath(); for (const c of L.ko) { ctx.moveTo((c[0] + c[2]) * H, c[1] * H); ctx.arc(c[0] * H, c[1] * H, c[2] * H, 0, TAU); } ctx.fill(); }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    };
     return o;
   };
 
@@ -190,7 +214,8 @@
   const fPeople = (N, A, R, L) => {
     const o = buf(N), nN = Math.min(220, Math.round(N * .38)), sd = Float32Array.from({ length: N }, R), sd2 = Float32Array.from({ length: N }, R);
     const cx = A / 2, cy = (L.wt + L.wb) / 2, y0 = L.hb + .02, y1 = L.fb - .02, x0 = A * .02, x1 = A * .98;
-    const free = (x, y) => !L.mk.some((m) => x > m[0] - .02 && x < m[2] + .02 && y > m[1] - .025 && y < m[3] + .025);
+    // nodes keep off the reading text and grow around the drawings, so the figures sit inside the constellation
+    const free = (x, y) => !L.mk.some((m) => x > m[0] - .02 && x < m[2] + .02 && y > m[1] - .025 && y < m[3] + .025) && !L.ak.some((m) => x > m[0] && x < m[2] && y > m[1] && y < m[3]);
     const px = [cx], py = [cy];
     for (let k = 1; k < nN; k++) { // best-candidate sampling: evenly spread, never on the reading text
       let bx = 0, by = 0, bd = -1;
@@ -243,11 +268,15 @@
 
   // 04 Honesty: a ring closes around the word and its sentence, then opens at the top. The ideas drift inside it, and
   // every few seconds the best one gathers over the word, turns gold and rises out through the opening.
+  // the ring's geometry, shared with the drawing that turns it into a lens
+  const ringOf = (L, A) => {
+    const top = Math.max(L.hb + .05, L.wt - (L.ph ? .2 : .12)), bot = Math.min(L.fb - .03, L.sb + (L.ph ? .1 : .08));
+    return { top, bot, cx: A / 2, cy: (top + bot) / 2, ry: (bot - top) / 2, rx: Math.min(A / 2 - .025, Math.max(L.wx1 - L.wx0, L.sx1 - L.sx0) / 2 + (L.ph ? .14 : .1)) };
+  };
   const fHonesty = (N, A, R, L) => {
     const o = buf(N), nR = Math.round(N * .5), nI = Math.round(N * .28), nB = N - nR - nI;
     const sd = Float32Array.from({ length: N }, R), s2 = Float32Array.from({ length: N }, R), s3 = Float32Array.from({ length: N }, R);
-    const cx = A / 2, top = Math.max(L.hb + .05, L.wt - (L.ph ? .2 : .12)), bot = Math.min(L.fb - .03, L.sb + (L.ph ? .1 : .08));
-    const cy = (top + bot) / 2, ry = (bot - top) / 2, rx = Math.min(A / 2 - .025, Math.max(L.wx1 - L.wx0, L.sx1 - L.sx0) / 2 + .14);
+    const { top, cx, cy, ry, rx } = ringOf(L, A);
     const sy = L.wt - Math.min(.06, (L.wt - top) * .45), ty = Math.max(L.hb + .03, top - .2);
     o.fill = (t, age) => {
       const op = eo((age - .15) / 1.5), gap = .025 + .36 * op;
@@ -279,7 +308,7 @@
 
   // ink and gold dots in five alpha steps each, batched into ten fills per frame; no shadows, no per-frame allocation
   const LV = [.1, .2, .32, .46, .62, .26, .45, .64, .82, 1], COL = [INK, GOLD];
-  const Field = (cv, N, seed, measure, topPx = 0) => {
+  const Field = (cv, N, seed, measure, topPx = 0, kw = () => 1) => {
     const ctx = cv.getContext("2d");
     const PX = new Float32Array(N), PY = new Float32Array(N), PR = new Float32Array(N), PA = new Float32Array(N), PL = new Float32Array(N), BK = new Uint8Array(N), BT = new Uint8Array(N);
     const r0 = rng(seed), dl = Float32Array.from({ length: N }, r0), arc = Float32Array.from({ length: N }, () => (r0() - .5) * .3);
@@ -361,6 +390,8 @@
         if (n) { ctx.globalAlpha = LV[c]; ctx.fillStyle = COL[c < 5 ? 0 : 1]; ctx.fill(); }
       }
       ctx.globalAlpha = 1;
+      if (FA.knock) FA.knock(ctx, wa * kw(a), W, H);
+      if (m > 0 && FB.knock) FB.knock(ctx, m * kw(b), W, H);
     };
     return { resize, render, relayout, restart, ptr, reset: () => { relayout(); W = H = 0; } };
   };
@@ -394,6 +425,17 @@
   };
   const tws = items.map((li) => splitW($(".ab-vs-t", li)));
 
+  // ---- the line art around each word ----
+  const arts = items.map((li) => $$(".ab-vs-ap", li));
+  // strokes and notes keep one physical weight whatever size a drawing is placed at
+  const setK = (p, w) => { const vb = p.viewBox.baseVal; if (vb && vb.width && w) p.style.setProperty("--k", (vb.width / w).toFixed(3)); };
+  const artK = () => arts.flat().forEach((p) => setK(p, p.getBoundingClientRect().width));
+  // draw in the pieces of value k (and let the others go); d0 = seconds before the pen starts
+  const artSet = (k, d0) => arts.forEach((ps, i) => ps.forEach((p) => {
+    if (i === k && !p.classList.contains("is-in")) p.style.setProperty("--d0", d0 + "s");
+    p.classList.toggle("is-in", i === k);
+  }));
+
   // read the real type into canvas units
   const CAP = .727; // Inter Tight cap height
   const measure = (k, cv) => {
@@ -405,6 +447,18 @@
     const R = (r) => [u(r.left - c.left), u(r.top - c.top), u(r.right - c.left), u(r.bottom - c.top)];
     const st = R(tr), mk = [st];
     const L = { ph: c.width < 760, wx0: u(a.left - c.left), wx1: u(b.right - c.left - parseFloat(getComputedStyle(ls2).letterSpacing || 0)), wb: u(base), wt: u(base - fs * CAP), sx0: st[0], sy0: st[1], sx1: st[2], st: st[1], sb: st[3], hb: .02, fb: .98, hx0: 99, mk };
+    // the glyphs themselves (for the Speed halo), and the drawings: their boxes (People grows around them) and any round
+    // body the streaks should pass behind (data-ko: cx cy r in the drawing's own units)
+    const cs = getComputedStyle(w);
+    L.fs = u(fs); L.ff = cs.fontFamily; L.fw = cs.fontWeight;
+    L.gl = ls.map((s) => [s.textContent.toUpperCase(), u(s.getBoundingClientRect().left - c.left)]);
+    L.ak = []; L.ko = [];
+    for (const p of arts[k]) {
+      const r = p.getBoundingClientRect(), vb = p.viewBox.baseVal;
+      if (!r.width || !vb || !vb.width || p.classList.contains("av-gl")) continue;
+      const q = R(r); L.ak.push([q[0] - .012, q[1] - .012, q[2] + .012, q[3] + .012]);
+      if (p.dataset.ko) { const [x, y, rr] = p.dataset.ko.split(" ").map(Number), sc = r.width / vb.width; L.ko.push([u(r.left - c.left + x * sc), u(r.top - c.top + y * sc), u(rr * sc)]); }
+    }
     if (cv === cvS) {
       const hr = head.getBoundingClientRect(), h2 = $("h2", head).getBoundingClientRect(), sr = stepsEl.getBoundingClientRect();
       L.hb = u(hr.bottom - c.top); L.fb = u(sr.top - c.top); L.hx0 = u(h2.left - c.left);
@@ -415,7 +469,9 @@
     return L;
   };
 
-  const stageF = Field(cvS, 560, 11, measure, 64);
+  const kws = [0, 0, 0, 0]; // how far each word's halo is cut (it follows the word in and out)
+  let shownAt = 0;
+  const stageF = Field(cvS, 560, 11, measure, 64, (k) => kws[k]);
   const scenes = items.map((li, k) => {
     const cv = $(".ab-vs-scv", li);
     return { k, el: li, cv, f: Field(cv, isPhone() ? 230 : 380, 23 + k, (kk, c) => measure(k, c)), vis: false, drawn: false };
@@ -433,6 +489,61 @@
     return 3;
   };
 
+  // Desktop: each drawing goes into the free space its word leaves (margins, corners), measured from the real type.
+  // Ambition: a summit standing on the ceiling right of the word, an altimeter whose zero is the ceiling on the left.
+  // Speed: a stopwatch left of the word, a 0 -> 1 lap strip in the lane-free band beside the sentence.
+  // People: growth rings left, the team right. Honesty: the ring becomes a lens with a handle; an open door bottom left.
+  const placeP = (p, x, y, w, h) => {
+    const ok = w > 36 && h > 40;
+    p.classList.toggle("is-off", !ok);
+    if (!ok) return;
+    p.style.left = x.toFixed(1) + "px"; p.style.top = y.toFixed(1) + "px"; p.style.width = w.toFixed(1) + "px"; p.style.height = h.toFixed(1) + "px";
+    setK(p, w);
+  };
+  const layoutArt = () => {
+    if (!stageOn) return;
+    const W = cvS.clientWidth, H = cvS.clientHeight;
+    if (!W || !H) return;
+    const gut = parseFloat(getComputedStyle($(".ab-vs-in", vs)).paddingLeft) || 24, g = clamp(W * .022, 20, 44);
+    items.forEach((li, k) => {
+      const L = measure(k, cvS), P = (v) => v * H, ps = arts[k];
+      const wl = P(L.wx0), wr = P(L.wx1), wt = P(L.wt), wb = P(L.wb), hb = P(L.hb), fb = P(L.fb), mid = (wt + wb) / 2;
+      const lx0 = gut, lx1 = wl - g, rx0 = wr + g, rx1 = W - gut, lw = lx1 - lx0, rw = rx1 - rx0, top = hb + g;
+      if (k === 0) {
+        const yc = wb + .014 * H, sw = W - 16 - rx0, h = Math.min(340, (yc - top) * 300 / 292, sw * 1.5);
+        placeP(ps[0], rx0 + (sw - h / 1.5) * .3, yc - h * 292 / 300, h / 1.5, h);
+        const s = Math.min((yc - top) / 300, (Math.min(fb - g, yc + .3 * H) - yc) / 112), x = Math.max(10, gut * .6);
+        placeP(ps[1], x, yc - 300 * s, x + 64 * s < lx1 ? 64 * s : 0, 420 * s);
+      } else if (k === 1) {
+        const h = Math.min(300, lw * 270 / 240, fb - hb - 2 * g), w = h * 240 / 270;
+        placeP(ps[0], (lx0 + lx1 - w) / 2, Math.max(top, mid - h * 150 / 270), w, h);
+        const w2 = Math.min(330, rw), h2 = w2 * 104 / 320;
+        placeP(ps[1], rx0 + (rw - w2) / 2, (P(L.st) + P(L.sb)) / 2 - h2 * .5, w2, h2);
+      } else if (k === 2) {
+        const h = Math.min(290, lw * 250 / 220, fb - hb - 2 * g), w = h * 220 / 250;
+        placeP(ps[0], (lx0 + lx1 - w) / 2, Math.max(top, mid - h * .56), w, h);
+        const h2 = Math.min(270, rw * 230 / 240, fb - hb - 2 * g), w2 = h2 * 240 / 230;
+        placeP(ps[1], (rx0 + rx1 - w2) / 2, Math.max(top, mid - h2 * .5), w2, h2);
+      } else {
+        const r = ringOf(L, W / H), cx = P(r.cx), cy = P(r.cy), ex = P(r.rx), ey = P(r.ry), a = .62;
+        const hx = cx + Math.cos(a) * ex * 1.014, hy = cy + Math.sin(a) * ey * 1.014, s = Math.min(240, W - gut * .5 - hx, fb - g * .3 - hy);
+        placeP(ps[0], hx, hy, s, s);
+        // two glints just inside the lens, upper left, and the inked rim where the handle joins
+        const gl = ps[1];
+        placeP(gl, 0, 0, W, H); gl.setAttribute("viewBox", `0 0 ${W} ${H}`); gl.style.setProperty("--k", "1");
+        const arc = (a0, a1, f) => `M${(cx + Math.cos(a0) * ex * f).toFixed(1)} ${(cy + Math.sin(a0) * ey * f).toFixed(1)}A${(ex * f).toFixed(1)} ${(ey * f).toFixed(1)} 0 0 1 ${(cx + Math.cos(a1) * ex * f).toFixed(1)} ${(cy + Math.sin(a1) * ey * f).toFixed(1)}`;
+        const gp = $$("path", gl);
+        gp[0].setAttribute("d", arc(3.86, 4.16, .95)); gp[1].setAttribute("d", arc(4.22, 4.3, .95));
+        gp[2].setAttribute("d", arc(a - .3, a + .3, 1.014)); gp[3].setAttribute("d", arc(a - .26, a + .26, .984));
+        // the door: bottom left, kept outside the ring
+        const bot = fb - g * .4;
+        let w = Math.min(210, P(L.sx0) - g - gut);
+        for (; w > 60; w -= 6) { const dy = (bot - w * .75 - cy) / ey, xl = Math.abs(dy) < 1 ? cx - ex * Math.sqrt(1 - dy * dy) : 1e9; if (gut + w < xl - 14) break; }
+        placeP(ps[2], gut, bot - w * .75, w, w * .75);
+      }
+    });
+  };
+
   // each word arrives in its own character: Ambition climbs letter by letter, Speed snaps in fast,
   // People gathers from the middle outward, Honesty opens from both ends
   const IN = [
@@ -446,7 +557,10 @@
     active = k;
     steps.forEach((b, i) => b.classList.toggle("is-on", i === k));
     items.forEach((li, i) => li.classList.toggle("is-on", i === k));
+    shownAt = performance.now() / 1000;
+    if (stageVis) artSet(k, instant || p < 0 ? .15 : .5);
     if (instant || p < 0) {
+      kws.fill(0); kws[k] = 1;
       items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], ...tws[i]]); gsap.set(li, { visibility: i === k ? "visible" : "hidden" }); gsap.set(wis[i], { yPercent: i === k ? 0 : 110 }); gsap.set(tws[i], { opacity: 1, y: 0 }); });
       return;
     }
@@ -473,6 +587,8 @@
       stageF.render(a, Math.min(3, a + 1), m, t, t);
       const k = Math.round(cur);
       if (k !== active) show(k);
+      // the halo around a word follows its letters: in once they start to rise, out as they leave
+      for (let j = 0; j < 4; j++) { const tg = j === active && t - shownAt > .3 ? 1 : 0; kws[j] += (tg - kws[j]) * (1 - Math.exp(-dt * (tg ? 4.5 : 12))); }
       for (let j = 0; j < 4; j++) { const f = clamp(cur - j + 1, 0, 1); if (Math.abs(f - lastBar[j]) > .002) { bars[j].style.transform = `scaleX(${f.toFixed(3)})`; lastBar[j] = f; } }
     } else {
       for (const sc of scenes) if (sc.vis) sc.f.render(sc.k, sc.k, 0, t, t);
@@ -484,17 +600,25 @@
     const sc = scenes.find((x) => x.el === e.target);
     if (stageOn) { sc.vis = false; return; }
     if (e.isIntersecting && !sc.vis) sc.f.restart();
+    if (!reduce) arts[sc.k].forEach((p) => { if (e.isIntersecting && !p.classList.contains("is-in")) p.style.setProperty("--d0", ".35s"); p.classList.toggle("is-in", e.isIntersecting); });
     sc.vis = e.isIntersecting && !reduce;
     if (e.isIntersecting && reduce && !sc.drawn) { sc.drawn = true; sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); }
   }), { rootMargin: "0px" });
   scenes.forEach((sc) => sceneIO.observe(sc.el));
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !stageVis) stageF.restart(); stageVis = e.isIntersecting; }, { rootMargin: "40px 0px" }).observe(cvS);
+  // the drawings live only while the stage is on screen: they draw in as it arrives and are let go as it leaves
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !stageVis) stageF.restart();
+    stageVis = e.isIntersecting;
+    if (stageOn) artSet(stageVis ? active : -1, .2);
+  }, { rootMargin: "40px 0px" }).observe(cvS);
   // once the real fonts are in, the type has its final metrics: lay the formations out again
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stageF.relayout(); scenes.forEach((sc) => { sc.f.relayout(); if (reduce && sc.drawn) sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutArt(); if (!stageOn) artK(); stageF.relayout(); scenes.forEach((sc) => { sc.f.relayout(); if (reduce && sc.drawn) sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); }); });
 
   if (reduce) {
     gsap.set(wis.flat(), { yPercent: 0 });
+    vs.classList.add("av-still"); arts.flat().forEach((p) => p.classList.add("is-in")); artK();
   } else {
+    artK();
     gsap.ticker.add(tick);
     ST.matchMedia({
       "(min-width: 901px)": () => {
@@ -504,11 +628,13 @@
         pinST = ST.create({
           trigger: vs, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.4), pin: true, anticipatePin: 1,
           onUpdate: (s) => { target = mapP(s.progress); },
-          onRefresh: (s) => { target = cur = mapP(s.progress); stageF.reset(); if (active !== Math.round(cur)) show(Math.round(cur), true); },
+          onRefresh: (s) => { target = cur = mapP(s.progress); if (active !== Math.round(cur)) show(Math.round(cur), true); layoutArt(); stageF.reset(); },
         });
         return () => {
           stageOn = false; pinST = null; active = -1;
           vs.classList.remove("is-stage"); val.classList.remove("is-staged");
+          arts.flat().forEach((p) => { p.classList.remove("is-in", "is-off"); p.style.cssText = ""; });
+          artK();
           items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], ...tws[i]]); gsap.set([li, ...wis[i], ...tws[i]], { clearProps: "all" }); });
           scenes.forEach((sc) => { sc.f.reset(); sceneIO.unobserve(sc.el); sceneIO.observe(sc.el); });
         };
@@ -536,6 +662,7 @@
     rT = setTimeout(() => {
       if (innerWidth === rw0 && (innerHeight === rh0 || isPhone())) return; // ignore the phone address bar
       rw0 = innerWidth; rh0 = innerHeight;
+      if (stageOn) layoutArt(); else artK();
       stageF.reset(); scenes.forEach((sc) => { sc.f.reset(); if (reduce && sc.drawn) sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); });
     }, 160);
   });

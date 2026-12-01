@@ -150,6 +150,102 @@ body.pg-about {
 .pg-about .ab-vs-steps button i { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ab-gold-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .pg-about .ab-vs-steps button.is-on, .pg-about .ab-vs-steps button:hover { color: var(--fg); }
 
+/* ---- Speed: the word sits on top of its own streaks; the field also cuts a clear halo around the letters (js) ---- */
+.pg-about .ab-vs-item[data-k="1"] .ab-vs-w { z-index: 3; }
+
+/* ---- values line art: fine ink, gold accents, hatched shadows, drafting notes. Drawn in when a value arrives,
+   idles while it stays, fades out as it leaves. Desktop: js places each piece in the free space around the word.
+   Phones: one piece per scene, placed here. ---- */
+.pg-about .ab-vs-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pg-about .ab-vs-art { visibility: visible; pointer-events: none; }
+.pg-about .ab-vs-ap { position: absolute; z-index: 2; display: none; overflow: visible; pointer-events: none; --k: 1; --d0: .25s; opacity: 0; transition: opacity .45s var(--e-out); }
+.pg-about .ab-vs-ap.is-in { opacity: 1; transition-duration: .25s; }
+.pg-about .ab-vs-ap :is(path, rect, circle, ellipse) { fill: none; stroke: var(--navy); stroke-width: calc(1.15px * var(--k)); stroke-linecap: round; stroke-linejoin: round; }
+.pg-about .ab-vs-ap .av-tn { stroke-width: calc(.8px * var(--k)); stroke-opacity: .55; }
+.pg-about .ab-vs-ap .av-m { stroke-width: calc(1.6px * var(--k)); }
+.pg-about .ab-vs-ap .av-h { stroke-width: calc(2.4px * var(--k)); }
+.pg-about .ab-vs-ap .av-g { stroke: #a8781c; stroke-width: calc(1.5px * var(--k)); stroke-opacity: 1; }
+.pg-about .ab-vs-ap .av-g.av-h { stroke-width: calc(2.4px * var(--k)); }
+.pg-about .ab-vs-ap .av-g.av-hh { stroke-width: calc(1.9px * var(--k)); }
+.pg-about .ab-vs-ap .av-gt { stroke: #a8781c; stroke-width: calc(.95px * var(--k)); stroke-opacity: 1; }
+.pg-about .ab-vs-ap .av-dot { stroke-dasharray: 0 calc(3.6px * var(--k)); stroke-width: calc(1.5px * var(--k)); stroke-opacity: .6; }
+.pg-about .ab-vs-ap .av-dash { stroke-dasharray: calc(3px * var(--k)) calc(3px * var(--k)); }
+.pg-about .ab-vs-ap .av-hatch-ring { stroke: url(#av-hatch); stroke-width: 7; stroke-linecap: butt; }
+.pg-about .ab-vs-ap :is(.av-fp, .av-fh, .av-fgl, .av-fgs, .av-fn) { stroke: none; }
+.pg-about .ab-vs-ap .av-fp, .pg-about .ab-vs-ap .av-pf { fill: #f8f6f0; }
+.pg-about .ab-vs-ap .av-fh { fill: url(#av-hatch); }
+.pg-about .ab-vs-ap .av-fgl { fill: rgba(213, 179, 84, .26); }
+.pg-about .ab-vs-ap .av-fgs { fill: #a8781c; }
+.pg-about .ab-vs-ap .av-fn { fill: var(--navy); fill-opacity: .55; }
+.pg-about .ab-vs-ap .av-fsoft { opacity: .55; }
+.pg-about .ab-vs-ap .av-trail { stroke: #a8781c; stroke-width: calc(2.2px * var(--k)); stroke-dasharray: 0 calc(5.5px * var(--k)); }
+.pg-about .ab-vs-ap .av-mk { stroke: #fff; stroke-width: 14; }
+.pg-about .ab-vs-ap .av-tx { font: 500 calc(9.5px * var(--k)) var(--f-mono); letter-spacing: .14em; fill: var(--navy); fill-opacity: .58; stroke: none; }
+.pg-about .ab-vs-ap .av-tg { fill: #9a6c14; fill-opacity: 1; }
+.pg-about .ab-vs-ap .av-tb { font-weight: 700; }
+.pg-about .ab-vs-ap .av-ts { font-size: calc(8px * var(--k)); }
+.pg-about .ab-vs-ap .av-tc { font-size: calc(8.5px * var(--k)); letter-spacing: .04em; }
+
+/* draw in: strokes trace, fills fade, accents pop; on the way out the piece fades, then resets unseen */
+.pg-about .ab-vs-ap .av-d { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--t, .9s) cubic-bezier(.55, .05, .25, 1) calc(var(--d0) + var(--d, 0s)); }
+.pg-about .ab-vs-ap .av-o { opacity: 0; transition: opacity .7s ease calc(var(--d0) + var(--d, 0s)); }
+.pg-about .ab-vs-ap .av-o.av-of { transition-duration: .6s; }
+.pg-about .ab-vs-ap .av-p { opacity: 0; transform: scale(.3); transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .3s ease calc(var(--d0) + var(--d, 0s)), transform .75s cubic-bezier(.3, 1.5, .5, 1) calc(var(--d0) + var(--d, 0s)); }
+.pg-about .ab-vs-ap .av-pl { transform-origin: 0 50%; }
+.pg-about .ab-vs-ap.is-in .av-d { stroke-dashoffset: 0; }
+.pg-about .ab-vs-ap.is-in :is(.av-o, .av-p) { opacity: 1; }
+.pg-about .ab-vs-ap.is-in .av-p { transform: none; }
+.pg-about .ab-vs-ap:not(.is-in) :is(.av-d, .av-o, .av-p, .av-caret) { transition-duration: 0s; transition-delay: .5s; }
+/* altimeter: the caret climbs past zero with the line */
+.pg-about .ab-vs-ap .av-caret { transform: translate(4px, 404px); transition: transform 2.4s cubic-bezier(.55, .05, .25, 1) calc(var(--d0) + .5s); }
+.pg-about .ab-vs-ap.is-in .av-caret { transform: translate(4px, 64px); }
+
+/* idle loops: only while the piece is in (pieces leave when the section is off screen) */
+.pg-about .ab-vs-ap .av-lp { animation-play-state: paused; }
+.pg-about .ab-vs-ap.is-in .av-lp { animation-play-state: running; }
+.pg-about .ab-vs-ap .av-ping { stroke: #a8781c; stroke-width: calc(1px * var(--k)); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: av-ping 3s ease-out 2.4s infinite; }
+@keyframes av-ping { 0% { transform: scale(.4); opacity: 0; } 12% { opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+.pg-about .ab-vs-ap .av-flag { transform-box: view-box; transform-origin: 118.8px 21.5px; animation: av-flag 1.7s ease-in-out infinite alternate; }
+@keyframes av-flag { to { transform: scaleX(.84); } }
+.pg-about .ab-vs-ap .av-bob { animation: av-bob 2.2s ease-in-out infinite alternate; }
+@keyframes av-bob { from { transform: translateY(2.5px); } to { transform: translateY(-2.5px); } }
+.pg-about .ab-vs-ap .av-hand { transform-box: view-box; transform-origin: 120px 150px; animation: av-turn 6s linear infinite; }
+.pg-about .ab-vs-ap .av-sub { transform-box: view-box; transform-origin: 120px 194px; animation: av-turn 36s linear infinite; }
+@keyframes av-turn { to { transform: rotate(360deg); } }
+.pg-about .ab-vs-ap .av-arc { stroke: #a8781c; stroke-width: calc(3px * var(--k)); stroke-opacity: .5; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: av-arc 6s linear infinite; }
+@keyframes av-arc { to { stroke-dashoffset: 0; } }
+.pg-about .ab-vs-ap .av-run { stroke: #c99a2e; stroke-width: calc(3.4px * var(--k)); stroke-dasharray: .08 3; stroke-dashoffset: .08; opacity: 0; animation: av-run 2.4s cubic-bezier(.5, 0, .3, 1) 1.6s infinite; }
+.pg-about .ab-vs-ap .av-run2 { stroke-dasharray: .1 3; stroke-dashoffset: .1; animation-duration: 3.2s; animation-delay: 2.6s; }
+.pg-about .ab-vs-ap .av-run3 { stroke-dasharray: .1 3; stroke-dashoffset: .1; animation-duration: 3.2s; animation-delay: 4.2s; }
+@keyframes av-run { 0% { stroke-dashoffset: .08; opacity: 0; } 6% { opacity: 1; } 55% { opacity: 1; } 62% { stroke-dashoffset: -1; opacity: 0; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+.pg-about .ab-vs-ap .av-runner { animation: av-runner 2.6s cubic-bezier(.65, 0, .3, 1) 1.6s infinite; opacity: 0; }
+@keyframes av-runner { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 78% { transform: translateX(298px); opacity: 1; } 92%, 100% { transform: translateX(298px); opacity: 0; } }
+.pg-about .ab-vs-ap .av-grow { stroke: #a8781c; stroke-width: calc(1px * var(--k)); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: av-grow 3.6s ease-out 2.2s infinite; }
+@keyframes av-grow { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.16); opacity: 0; } }
+.pg-about .ab-vs-ap .av-leaf { animation: av-bob 2.6s ease-in-out infinite alternate; }
+.pg-about .ab-vs-ap .av-seat { animation: av-seat 1.4s ease-in-out infinite alternate; }
+@keyframes av-seat { from { opacity: .35; } to { opacity: 1; } }
+.pg-about .ab-vs-ap .av-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: av-spark 2.4s ease-in-out infinite alternate; }
+@keyframes av-spark { from { transform: scale(.82); } to { transform: scale(1.12); } }
+.pg-about .ab-vs-ap .av-light { animation: av-seat 2.8s ease-in-out infinite alternate; }
+
+/* reduced motion: every piece simply shows its final drawing */
+.pg-about .ab-vs.av-still .ab-vs-ap, .pg-about .ab-vs.av-still .ab-vs-ap * { transition: none !important; animation: none !important; }
+.pg-about .ab-vs.av-still .ab-vs-ap :is(.av-ping, .av-run, .av-runner, .av-grow) { opacity: 0; }
+.pg-about .ab-vs.av-still .ab-vs-ap .av-arc { stroke-dashoffset: .3; }
+
+/* phones and tablets: one piece per scene, in the air above (or under) the word */
+.pg-about .ab-vs:not(.is-stage) .ab-vs-ap.is-m { display: block; --ph: clamp(104px, 29vw, 190px); height: var(--ph); }
+.pg-about .ab-vs:not(.is-stage) .av-sum { right: 3%; top: calc(clamp(150px, 40vw, 280px) - var(--ph) + 2px); width: calc(var(--ph) * 200 / 300); }
+.pg-about .ab-vs:not(.is-stage) .av-sw { left: 3%; top: calc(clamp(150px, 40vw, 280px) - var(--ph) - 14px); width: calc(var(--ph) * 240 / 270); }
+.pg-about .ab-vs:not(.is-stage) .av-team { right: 3%; top: calc(clamp(150px, 40vw, 280px) - var(--ph) - 12px); width: calc(var(--ph) * 240 / 230); }
+.pg-about .ab-vs:not(.is-stage) .av-door { --ph: clamp(70px, 19vw, 120px); right: 5%; top: calc(100% - clamp(90px, 26vw, 180px) + 40px); width: calc(var(--ph) * 200 / 150); }
+
+/* desktop stage: the item stops being a positioning box, so js can place the pieces against the whole stage */
+.pg-about .is-stage .ab-vs-item { position: static; }
+.pg-about .is-stage .ab-vs-ap { display: block; }
+.pg-about .is-stage .ab-vs-ap.is-off { display: none; }
+
 /* trusted by: a calm strip under the values */
 .pg-about .ab-trust {
   display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 4fr); align-items: center; gap: 24px 48px;
