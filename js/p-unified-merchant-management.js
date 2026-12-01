@@ -392,26 +392,39 @@
       .fromTo(fc, { opacity: 0 }, { opacity: 1, duration: .5, stagger: .085, ease: "power1.out" }, .35);
     const play = (t, on) => (on ? t.play() : t.reverse());
     let stage = -1, goT = null;
+    // the slips play to their stop for each stage; the ID itself is scrubbed by the scroll (below)
     const setStage = (s) => {
       if (s === stage) return;
       stage = s;
       if (desk) play(backT, s >= 3);
-      if (s < 5) idT.reverse();
       const target = stops[Math.min(s, slips.length)], cur = tl.time(), d = Math.abs(target - cur);
-      const fin = () => { if (stage >= 5) idT.play(); };
       if (goT) goT.kill();
       goT = null;
-      if (d < .001) return fin();
-      goT = target > cur ? gsap.to(tl, { time: target, duration: Math.min(d, 2.4), ease: "none", onComplete: fin })
-        : gsap.to(tl, { time: target, duration: Math.min(d * .35, .9), ease: "power2.out", onComplete: fin });
+      if (d < .001) return;
+      goT = target > cur ? gsap.to(tl, { time: target, duration: Math.min(d, 2.4), ease: "none" })
+        : gsap.to(tl, { time: target, duration: Math.min(d * .35, .9), ease: "power2.out" });
     };
     setStage(0);
+    idT.progress(0);
     if (desk) {
-      ST.create({ trigger: $(".umm-apr-pin", apr), start: "top top", end: "+=210%", pin: true, anticipatePin: 1,
-        onUpdate: (self) => { const p = self.progress; setStage(p < .06 ? 0 : p < .22 ? 1 : p < .38 ? 2 : p < .54 ? 3 : p < .7 ? 4 : 5); } });
+      // pin length and stage marks in viewport heights: the slips keep their old scroll distances,
+      // the ID fills over ID0..ID1 and then holds, fully gold, until the pin releases
+      const LEN = 2.6, MARKS = [.126, .462, .798, 1.134, 1.47], ID0 = 1.47, ID1 = 2.3;
+      let idP = -1;
+      ST.create({ trigger: $(".umm-apr-pin", apr), start: "top top", end: "+=" + LEN * 100 + "%", pin: true, anticipatePin: 1,
+        onUpdate: (self) => {
+          const u = self.progress * LEN;
+          let s = 0; while (s < MARKS.length && u >= MARKS[s]) s++;
+          setStage(s);
+          const q = Math.min(1, Math.max(0, (u - ID0) / (ID1 - ID0)));
+          if (q !== idP) { idP = q; idT.progress(q); }
+        },
+        onLeave: () => { idP = 1; idT.progress(1); } });
     } else {
       slips.forEach((sl, i) => ST.create({ trigger: sl, start: "bottom 90%", onEnter: () => setStage(Math.max(stage, i + 1)), onLeaveBack: () => setStage(i) }));
       ST.create({ trigger: $(".umm-mid", apr), start: "top 85%", onEnter: () => setStage(5), onLeaveBack: () => setStage(slips.length) });
+      // no pin: the ID fills as it rises into view and is fully gold before it passes mid-screen
+      ST.create({ trigger: $(".umm-mid", apr), start: "top 92%", endTrigger: big, end: "center 62%", animation: idT, scrub: true });
     }
   } else if (slipsW && "ResizeObserver" in window) new ResizeObserver(() => layApr()).observe(slipsW);
 
