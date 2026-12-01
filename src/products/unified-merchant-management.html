@@ -122,7 +122,7 @@
   </div>
 </section>
 
-<!-- ============ 02 approve: stamps, then the merchant ID ============ -->
+<!-- ============ 02 approve: one pen passes the chain, each level signs and seals, then the merchant ID ============ -->
 <section class="umm-sec umm-apr" id="umm-approve" data-theme="light" aria-labelledby="umm-apr-h">
   <div class="wrap umm-head">
     <div>
@@ -141,12 +141,14 @@
 
   <div class="umm-pin umm-apr-pin">
     <div class="wrap umm-apr-stage">
-      <ol class="umm-slips">
-        <li class="umm-slip"><span class="mono umm-slip-lv">Maker</span><b>Branch officer</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-stamp umm-stamp-ink"><b>Submitted</b></span><i class="umm-slip-solid" aria-hidden="true"></i></li>
-        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 1</span><b>Branch manager</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-stamp"><b>Approved</b></span><i class="umm-slip-solid" aria-hidden="true"></i></li>
-        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 2</span><b>Merchant ops</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-stamp"><b>Approved</b></span><i class="umm-slip-solid" aria-hidden="true"></i></li>
-        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 3</span><b>Risk</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-stamp"><b>Approved</b></span><i class="umm-slip-solid" aria-hidden="true"></i></li>
-      </ol>
+      <div class="umm-slips-w">
+        <ol class="umm-slips">
+        <li class="umm-slip umm-slip-mk"><span class="mono umm-slip-lv">Maker</span><b>Branch officer</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-sig" aria-hidden="true"><i class="umm-sig-x">&times;</i></span><span class="mono umm-st">Submitted</span><i class="umm-slip-solid" aria-hidden="true"></i></li>
+        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 1</span><b>Branch manager</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-sig" aria-hidden="true"><i class="umm-sig-x">&times;</i></span><span class="mono umm-st">Approved</span><i class="umm-slip-solid" aria-hidden="true"></i></li>
+        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 2</span><b>Merchant ops</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-sig" aria-hidden="true"><i class="umm-sig-x">&times;</i></span><span class="mono umm-st">Approved</span><i class="umm-slip-solid" aria-hidden="true"></i></li>
+        <li class="umm-slip"><span class="mono umm-slip-lv">Checker 3</span><b>Risk</b><span class="umm-rec" aria-hidden="true"><i>Who</i><i>When</i><i>Why</i></span><span class="umm-sig" aria-hidden="true"><i class="umm-sig-x">&times;</i></span><span class="mono umm-st">Approved</span><i class="umm-slip-solid" aria-hidden="true"></i></li>
+        </ol>
+      </div>
       <div class="umm-back">
         <i class="umm-back-l" aria-hidden="true"></i>
         <p class="mono"><i aria-hidden="true">↺</i>Rejected? Back to the maker, with notes</p>
@@ -154,6 +156,7 @@
       <div class="umm-mid">
         <p class="mono umm-mid-k"><i></i>Merchant ID issued</p>
         <p class="umm-mid-big" aria-label="EQM105737"><span class="umm-mid-o" aria-hidden="true">EQM105737</span><span class="umm-mid-f" aria-hidden="true">EQM105737</span></p>
+        <i class="umm-mid-rule" aria-hidden="true"></i>
       </div>
     </div>
   </div>

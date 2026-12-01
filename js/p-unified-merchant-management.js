@@ -1,6 +1,6 @@
 /* TechFini · Unified Merchant Management · "Drawn, then made real"
    Ink line drawings that become the real thing: the shop is drawn stroke by stroke and then filled,
-   the form fills itself from core banking, stamps slam down, channels snap onto one merchant ID,
+   the form fills itself from core banking, each approver signs and seals, channels snap onto one merchant ID,
    twenty thousand dots settle into a dashboard and the audit trail links itself together.
    Everything decorative is generated here (aria-hidden); every fact is real text in the HTML.
    The HTML/CSS default is the finished state, so reduced motion and no-JS show the final picture. */
@@ -243,7 +243,10 @@
   }
 
   /* =====================================================================
-     02 · approve: four stamps, then the merchant ID in giant type
+     02 · approve: one pen passes down the chain. At each level the paper edge is traced shut,
+     the who / when / why fields fill, the approver signs in one continuous gold stroke and a seal
+     draws itself closed around a tick. Then the pen carries on to the next level.
+     After the last sign-off, the merchant ID is issued in giant type and underlined.
      ===================================================================== */
   const apr = $(".umm-apr");
   const big = apr && $(".umm-mid-big", apr);
@@ -252,41 +255,165 @@
     o.innerHTML = [...s].map((c) => `<span class="ch">${c}</span>`).join("");
     f.innerHTML = [...s].map((c, i) => `<span class="ch" style="background-position:${(i * 11).toFixed(0)}% 0">${c}</span>`).join("");
   }
-  if (apr) $$(".umm-slip", apr).forEach((sl, i, a) => { if (i < a.length - 1) sl.insertAdjacentHTML("beforeend", '<i class="umm-slip-arw" aria-hidden="true"></i>'); $(".umm-stamp", sl).insertAdjacentHTML("beforeend", '<i class="umm-ring" aria-hidden="true"></i>'); });
-  if (anim && apr) {
-    const slips = $$(".umm-slip", apr);
-    const stampT = slips.map((sl, i) => {
-      const st = $(".umm-stamp", sl), ring = $(".umm-ring", sl), solid = $(".umm-slip-solid", sl), rec = $$(".umm-rec i", sl), arw = $(".umm-slip-arw", sl);
-      const t = gsap.timeline({ paused: true });
-      // the stamp slams straight down: scale and opacity only, it lands level
-      t.fromTo(st, { opacity: 0, scale: 2.7 }, { opacity: 1, scale: 1, duration: .3, ease: "power4.in" })
-        .fromTo(sl, { y: 0 }, { y: 7, duration: .07, ease: "power2.out", yoyo: true, repeat: 1 }, .3)
-        .fromTo(ring, { opacity: .8, scale: .95 }, { opacity: 0, scale: 1.75, duration: .6, ease: "expo.out" }, .3)
-        .fromTo(solid, { opacity: 0 }, { opacity: 1, duration: .3 }, .3)
-        .fromTo(rec, { opacity: .25, x: -6 }, { opacity: 1, x: 0, duration: .4, stagger: .07, ease: "expo.out" }, .34);
-      if (arw) t.fromTo(arw, { scaleX: 0 }, { scaleX: 1, duration: .4, ease: "expo.out" }, .45);
-      return t;
+  const sealSVG = (maker) => {
+    let tk = "";
+    for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); tk += `M${(24 + c * 21.3).toFixed(2)} ${(24 + s * 21.3).toFixed(2)}L${(24 + c * 23.1).toFixed(2)} ${(24 + s * 23.1).toFixed(2)}`; }
+    // the maker hands the file on (arrow), the checkers approve (tick)
+    const m = maker ? "M15.5 24h17M27 18.5l5.5 5.5-5.5 5.5" : "M16.5 24.6l5 5 10-11";
+    return `<svg class="umm-seal" viewBox="0 0 48 48" aria-hidden="true"><circle class="ph" cx="24" cy="24" r="19"/><circle class="bg" cx="24" cy="24" r="19"/><path class="tk" d="${tk}"/><circle class="ri" cx="24" cy="24" r="15.6"/><path class="rg" pathLength="1" d="M24 5a19 19 0 1 1 0 38a19 19 0 1 1 0-38"/><path class="mk" pathLength="1" d="${m}"/></svg>`;
+  };
+  // a signature in one stroke: a tall capital loop, a run of cursive letters (prolate cycloid turns), then the flourish
+  const sigD = (seed, x0, x1, y, h) => {
+    let sd = seed; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 4; i++) rnd();
+    const P = [[0, 0]]; let x = 0;
+    // one letter = one turn of a prolate cycloid: b > a loops, b < a gives a pointed or rounded arch; c < 0 dips below the line
+    const hump = (a, b, c, n) => { for (let k = 1; k <= n; k++) { const t = (k / n) * Math.PI * 2; P.push([x + a * t - b * Math.sin(t), -c * (1 - Math.cos(t))]); } x += a * Math.PI * 2; };
+    hump(.75, 2.3, .5, 34);                       // capital: one tall loop
+    hump(1.5 + rnd() * .5, .5 + rnd() * .5, .26 + rnd() * .1, 18);   // capital bowl, an open arch
+    const n = 5 + Math.floor(rnd() * 3);
+    for (let j = 0; j < n; j++) {
+      const r = rnd(), a = .55 + rnd() * .35;
+      if (r < .2) hump(a, a * (1.7 + rnd() * .6), .4 + rnd() * .08, 22);          // ascender loop
+      else if (r < .3) hump(a, a * 1.8, -(.22 + rnd() * .05), 22);                 // descender loop
+      else if (r < .65) hump(a, a * (1.2 + rnd() * .5), .13 + rnd() * .08, 14);   // small looped letter
+      else hump(a * 1.1, a * (.75 + rnd() * .2), .12 + rnd() * .08, 14);         // arch
+    }
+    const W = x1 - x0, sx = (W * .6) / x, sl = .38;
+    const out = P.map(([u, v]) => [x0 + u * sx - v * h * sl, y + v * h]);
+    const lx = out[out.length - 1][0];
+    const cub = (p0, c1, c2, p1, m) => { for (let k = 1; k <= m; k++) { const t = k / m, u = 1 - t; out.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]]); } };
+    // the flourish: a short tail up, a fast slash back under the name, a hook, then the long underline out to the seal
+    const t1 = [lx + W * .05, y - h * .22], back = [x0 + W * .1, y + h * .34];
+    cub([lx, y], [lx + W * .02, y - h * .02], [lx + W * .045, y - h * .14], t1, 8);
+    cub(t1, [lx + W * .06, y - h * .02], [x0 + W * .3, y + h * .32], back, 16);
+    cub(back, [x0 + W * .02, y + h * .36], [x0 + W * .05, y + h * .2], [x0 + W * .16, y + h * .18], 8);
+    cub([x0 + W * .16, y + h * .18], [x0 + W * .5, y + h * .14], [x1 - W * .14, y + h * .04], [x1, y], 18);
+    return "M" + out.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+  };
+  const BARS = [[64, 40, 78], [52, 34, 70], [72, 44, 58], [46, 38, 84]];
+  const slipsW = apr && $(".umm-slips-w", apr);
+  const slips = slipsW ? $$(".umm-slip", apr) : [];
+  const N = 96, lv = [];
+  let ink = null, nib = null, wrapped = [];
+  if (slipsW) {
+    slips.forEach((sl, i) => {
+      $(".umm-sig", sl).insertAdjacentHTML("beforeend", sealSVG(i === 0));
+      $$(".umm-rec i", sl).forEach((r, k) => r.insertAdjacentHTML("beforeend", `<u style="width:${BARS[i % 4][k]}%"></u>`));
     });
+    const pl = (c) => `<path class="${c}" pathLength="1"/>`;
+    const nibG = anim ? '<g class="nib"><circle class="nib-h" r="8"/><circle class="nib-c" r="3"/></g>' : "";
+    slipsW.insertAdjacentHTML("beforeend", `<svg class="umm-ink" aria-hidden="true"><g>${slips.map(() => '<path class="g"/>').join("")}</g><g>${slips.map(() => pl("o") + pl("o")).join("")}</g><g>${slips.map(() => pl("c")).join("")}</g><g>${slips.map(() => pl("s")).join("")}</g>${nibG}</svg>`);
+    ink = $(".umm-ink", slipsW); nib = $(".nib", ink);
+    const G = $$(".g", ink), O = $$(".o", ink), C = $$(".c", ink), S = $$(".s", ink);
+    slips.forEach((sl, i) => lv.push({ g: G[i], o: [O[2 * i], O[2 * i + 1]], c: C[i], s: S[i], lc: new Float32Array(2 * (N + 1)), ls: new Float32Array(2 * (N + 1)) }));
+  }
+  const lut = (p, arr) => { const L = p.getTotalLength(); for (let k = 0; k <= N; k++) { const q = p.getPointAtLength((L * k) / N); arr[2 * k] = q.x; arr[2 * k + 1] = q.y; } };
+  // measure the slips and rebuild every path in pixel space (runs again whenever the layout changes)
+  const layApr = () => {
+    const W0 = slipsW.getBoundingClientRect();
+    ink.setAttribute("width", W0.width.toFixed(1)); ink.setAttribute("height", W0.height.toFixed(1));
+    ink.setAttribute("viewBox", `0 0 ${W0.width.toFixed(1)} ${W0.height.toFixed(1)}`);
+    const R = slips.map((sl) => {
+      const r = sl.getBoundingClientRect(), g = $(".umm-sig", sl).getBoundingClientRect(), se = $(".umm-seal", sl).getBoundingClientRect();
+      return { l: r.left - W0.left + .5, t: r.top - W0.top + .5, r: r.right - W0.left - .5, b: r.bottom - W0.top - .5, y: g.bottom - W0.top - .5, sx: g.left - W0.left + 17, ex: se.left - W0.left - 7, h: g.height };
+    });
+    wrapped = [];
+    R.forEach((q, i) => {
+      const f = (n) => n.toFixed(1), k = 16, y = q.y;
+      let d;
+      if (!i) d = `M${f(q.l)} ${f(y)}H${f(q.sx)}`;
+      else {
+        const p = R[i - 1];
+        if (Math.abs(p.y - y) < 2) { d = `M${f(p.ex)} ${f(p.y)}H${f(q.sx)}`; wrapped[i] = false; }
+        else { // next row: down the paper edge, across the gap, down the next slip's edge
+          const rr = Math.min(10, (q.t - p.b) / 2), xr = p.r, xl = q.l, ym = (p.b + q.t) / 2;
+          d = `M${f(p.ex)} ${f(p.y)}H${f(xr - rr)}Q${f(xr)} ${f(p.y)} ${f(xr)} ${f(p.y + rr)}V${f(ym - rr)}Q${f(xr)} ${f(ym)} ${f(xr - rr)} ${f(ym)}H${f(xl + rr)}Q${f(xl)} ${f(ym)} ${f(xl)} ${f(ym + rr)}V${f(y - rr)}Q${f(xl)} ${f(y)} ${f(xl + rr)} ${f(y)}H${f(q.sx)}`;
+          wrapped[i] = true;
+        }
+      }
+      const L = lv[i];
+      L.c.setAttribute("d", d); L.g.setAttribute("d", d);
+      // the paper edge, traced from where the pen comes in, both ways round, closing on the far side
+      L.o[0].setAttribute("d", `M${f(q.l)} ${f(y)}V${f(q.t + k)}A${k} ${k} 0 0 1 ${f(q.l + k)} ${f(q.t)}H${f(q.r - k)}A${k} ${k} 0 0 1 ${f(q.r)} ${f(q.t + k)}V${f(y)}`);
+      L.o[1].setAttribute("d", `M${f(q.l)} ${f(y)}V${f(q.b - k)}A${k} ${k} 0 0 0 ${f(q.l + k)} ${f(q.b)}H${f(q.r - k)}A${k} ${k} 0 0 0 ${f(q.r)} ${f(q.b - k)}V${f(y)}`);
+      L.s.setAttribute("d", sigD([19, 83, 41, 11][i % 4], q.sx, q.ex, y, Math.min(44, q.h * .72)));
+      if (anim) { lut(L.c, L.lc); lut(L.s, L.ls); }
+    });
+  };
+  if (slipsW) layApr();
+  if (anim && slipsW) {
+    const segs = [];
+    const seg = (el, t0, d, ease, pts) => { el.style.strokeDasharray = "1 2"; segs.push({ el, t0, d, e: gsap.parseEase(ease), pts, p: -1 }); };
+    const draw = (t) => {
+      let at = null, ap = 0;
+      for (let i = 0; i < segs.length; i++) {
+        const g = segs[i];
+        let p = (t - g.t0) / g.d; p = p <= 0 ? 0 : p >= 1 ? 1 : g.e(p);
+        if (p !== g.p) { g.p = p; g.el.style.strokeDashoffset = 1 - p; g.el.style.opacity = p > 0 ? 1 : 0; }
+        if (g.pts && (t >= g.t0 || !at)) { at = g.pts; ap = p; }
+      }
+      const k = ap * N, j = Math.min(N - 1, k | 0), fr = k - j;
+      const nx = at[2 * j] + (at[2 * j + 2] - at[2 * j]) * fr, ny = at[2 * j + 1] + (at[2 * j + 3] - at[2 * j + 1]) * fr;
+      nib.setAttribute("transform", `translate(${nx.toFixed(1)} ${ny.toFixed(1)})`);
+    };
+    const tl = gsap.timeline({ paused: true, onUpdate: () => draw(tl.time()) });
+    const stops = [0];
+    let T = 0;
+    slips.forEach((sl, i) => {
+      const L = lv[i], seal = $(".umm-seal", sl);
+      const dc = !i ? .3 : wrapped[i] ? 1 : .55, ts = T + dc, te = ts + 1.3;
+      seg(L.c, T, dc, "power1.inOut", L.lc);
+      L.o.forEach((o) => seg(o, T + dc * .82, .8, "power2.inOut"));
+      seg(L.s, ts, 1.3, "sine.inOut", L.ls);
+      tl.fromTo($(".umm-slip-solid", sl), { opacity: 0 }, { opacity: 1, duration: .5, ease: "power1.out" }, T + dc * .82 + .6)
+        .fromTo($$(".umm-rec u", sl), { scaleX: 0 }, { scaleX: 1, duration: .45, stagger: .14, ease: "expo.out" }, ts + .3)
+        .fromTo($(".ri", seal), { opacity: 0 }, { opacity: 1, duration: .3 }, te + .1)
+        .fromTo($(".tk", seal), { opacity: 0, scale: .88, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .55, ease: "expo.out" }, te + .3)
+        .fromTo($(".bg", seal), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .5, ease: "expo.out" }, te + .3)
+        .fromTo($(".umm-st", sl), { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: .45, ease: "expo.out" }, te + .45);
+      seg($(".rg", seal), te - .05, .55, "power2.inOut");
+      seg($(".mk", seal), te + .34, .3, "power2.out");
+      T = te + .8; stops.push(T);
+    });
+    tl.set({}, {}, T);
+    draw(0);
+    if ("ResizeObserver" in window) { let raf = 0; new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { layApr(); segs.forEach((g) => (g.p = -1)); draw(tl.time()); }); }).observe(slipsW); }
+    offWatch(apr);
+
     const back = $(".umm-back-l", apr), backP = $(".umm-back p", apr);
     const backT = gsap.timeline({ paused: true }).fromTo(back, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: .8, ease: "expo.out" }).fromTo(backP, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5 }, .25);
-    const oc = $$(".umm-mid-o .ch", apr), fc = $$(".umm-mid-f .ch", apr), mk = $(".umm-mid-k", apr);
+    const oc = $$(".umm-mid-o .ch", apr), fc = $$(".umm-mid-f .ch", apr), mk = $(".umm-mid-k", apr), rule = $(".umm-mid-rule", apr);
+    // the ID is written out, underlined in one gold stroke, and the gold fill follows the line
     const idT = gsap.timeline({ paused: true })
       .fromTo(mk, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 })
-      .fromTo(oc, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: .6, stagger: .04, ease: "expo.out" }, 0)
-      .fromTo(fc, { opacity: 0 }, { opacity: 1, duration: .5, stagger: .06, ease: "power1.out" }, .5);
+      .fromTo(oc, { opacity: .13, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: .7, stagger: .045, ease: "expo.out" }, .1)
+      .fromTo(rule, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, .25)
+      .fromTo(fc, { opacity: 0 }, { opacity: 1, duration: .5, stagger: .085, ease: "power1.out" }, .35);
     const play = (t, on) => (on ? t.play() : t.reverse());
+    let stage = -1, goT = null;
+    const setStage = (s) => {
+      if (s === stage) return;
+      stage = s;
+      if (desk) play(backT, s >= 3);
+      if (s < 5) idT.reverse();
+      const target = stops[Math.min(s, slips.length)], cur = tl.time(), d = Math.abs(target - cur);
+      const fin = () => { if (stage >= 5) idT.play(); };
+      if (goT) goT.kill();
+      goT = null;
+      if (d < .001) return fin();
+      goT = target > cur ? gsap.to(tl, { time: target, duration: Math.min(d, 2.4), ease: "none", onComplete: fin })
+        : gsap.to(tl, { time: target, duration: Math.min(d * .35, .9), ease: "power2.out", onComplete: fin });
+    };
+    setStage(0);
     if (desk) {
-      let stage = -1;
-      const setStage = (s) => { if (s === stage) return; stage = s; stampT.forEach((t, i) => play(t, i < s)); play(backT, s >= 3); play(idT, s >= 5); };
-      setStage(0);
       ST.create({ trigger: $(".umm-apr-pin", apr), start: "top top", end: "+=210%", pin: true, anticipatePin: 1,
         onUpdate: (self) => { const p = self.progress; setStage(p < .06 ? 0 : p < .22 ? 1 : p < .38 ? 2 : p < .54 ? 3 : p < .7 ? 4 : 5); } });
     } else {
-      slips.forEach((sl, i) => ST.create({ trigger: sl, start: "top 78%", onEnter: () => stampT[i].play(), onLeaveBack: () => stampT[i].reverse() }));
-      ST.create({ trigger: $(".umm-back", apr), start: "top 82%", onEnter: () => backT.play(), onLeaveBack: () => backT.reverse() });
-      ST.create({ trigger: $(".umm-mid", apr), start: "top 82%", onEnter: () => idT.play(), onLeaveBack: () => idT.reverse() });
+      slips.forEach((sl, i) => ST.create({ trigger: sl, start: "bottom 90%", onEnter: () => setStage(Math.max(stage, i + 1)), onLeaveBack: () => setStage(i) }));
+      ST.create({ trigger: $(".umm-mid", apr), start: "top 85%", onEnter: () => setStage(5), onLeaveBack: () => setStage(slips.length) });
     }
-  }
+  } else if (slipsW && "ResizeObserver" in window) new ResizeObserver(() => layApr()).observe(slipsW);
 
   /* =====================================================================
      03 · operate: channels snap onto one merchant ID, then a device travels to the counter

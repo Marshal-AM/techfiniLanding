@@ -176,22 +176,43 @@ body.pp-umm .umm-bulk .mono { margin-left: auto; font-size: 9px; color: var(--fg
    ===================================================================== */
 body.pp-umm .umm-apr-pin { margin-top: clamp(50px, 8vh, 90px); }
 body.pp-umm .umm-apr-stage { display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 28px); }
+body.pp-umm .umm-slips-w { position: relative; }
 body.pp-umm .umm-slips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 44px); }
-body.pp-umm .umm-slip { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(200px, 27vh, 250px); padding: 20px 20px 22px; border: 1px dashed var(--umm-line-2); border-radius: 16px; }
-body.pp-umm .umm-slip-solid { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; border: 1px solid rgba(168, 120, 28, .45); background: var(--umm-paper); box-shadow: 0 30px 60px -44px rgba(11, 15, 26, .4); }
+body.pp-umm .umm-slip { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(214px, 28vh, 256px); padding: 20px 20px 14px; border: 1px dashed var(--umm-line-2); border-radius: 16px; }
+body.pp-umm .umm-slip-solid { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; border: 1px solid rgba(168, 120, 28, .42); background: var(--umm-paper); box-shadow: 0 30px 60px -44px rgba(11, 15, 26, .4); }
 body.pp-umm .umm-slip-lv { font-size: 10px; color: var(--umm-gink); }
 body.pp-umm .umm-slip > b { margin-top: 10px; font: 500 clamp(20px, 1.8vw, 27px)/1.08 var(--f-sans); letter-spacing: -.03em; }
-body.pp-umm .umm-rec { display: grid; gap: 8px; width: 48%; margin-top: auto; }
-body.pp-umm .umm-rec i { display: flex; align-items: center; gap: 8px; font: 500 8.5px/1 var(--f-mono); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
-body.pp-umm .umm-rec i::after { content: ""; flex: 1; height: 1px; background: var(--umm-line-2); }
-body.pp-umm .umm-stamp { position: absolute; right: 14px; bottom: 14px; width: clamp(88px, 7.6vw, 114px); aspect-ratio: 1; display: grid; place-items: center; border: 3px solid currentColor; border-radius: 50%; color: var(--umm-gink); }
-body.pp-umm .umm-stamp::before { content: ""; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 50%; }
-body.pp-umm .umm-stamp::after { content: "✦ ✦"; position: absolute; bottom: 17%; font-size: 7px; letter-spacing: .6em; padding-left: .6em; }
-body.pp-umm .umm-stamp b { font: 600 clamp(9.5px, .8vw, 11.5px)/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
-body.pp-umm .umm-stamp-ink { color: var(--umm-ink); }
-body.pp-umm .umm-ring { position: absolute; inset: -4px; border: 2px solid currentColor; border-radius: 50%; opacity: 0; pointer-events: none; }
-body.pp-umm .umm-slip-arw { position: absolute; left: 100%; top: 50%; width: clamp(20px, 2.6vw, 44px); height: 1px; background: var(--umm-ink); transform-origin: 0 50%; }
-body.pp-umm .umm-slip-arw::after { content: ""; position: absolute; right: 4px; top: -3px; width: 6px; height: 6px; border: solid var(--umm-ink); border-width: 1px 1px 0 0; transform: rotate(45deg); }
+/* the record: who / when / why, each a field that fills when the level signs */
+body.pp-umm .umm-rec { display: grid; gap: 7px; width: 100%; margin-top: 16px; }
+body.pp-umm .umm-rec i { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; font: 500 8.5px/1 var(--f-mono); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+body.pp-umm .umm-rec i::after { content: ""; grid-area: 1 / 2; height: 1px; background: var(--umm-line); }
+body.pp-umm .umm-rec u { grid-area: 1 / 2; height: 2px; border-radius: 2px; background: rgba(11, 15, 26, .62); transform-origin: 0 50%; }
+/* the signature line: a sign-here cross, the dashed line the pen writes on, the seal sitting at its end */
+body.pp-umm .umm-sig { position: relative; display: block; height: clamp(54px, 7vh, 64px); margin-top: auto; border-bottom: 1px dashed var(--umm-line-2); }
+body.pp-umm .umm-sig-x { position: absolute; left: 0; bottom: 3px; font: 400 13px/1 var(--f-sans); font-style: normal; color: var(--fg-3); }
+body.pp-umm .umm-seal { position: absolute; right: -2px; bottom: 5px; width: clamp(42px, 3.4vw, 50px); height: auto; overflow: visible; color: var(--umm-gink); }
+body.pp-umm .umm-slip-mk .umm-seal { color: var(--umm-ink); }
+body.pp-umm .umm-slip-mk .umm-seal .bg { fill-opacity: .05; }
+body.pp-umm .umm-seal .ph { fill: none; stroke: var(--umm-line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+body.pp-umm .umm-seal .bg { fill: currentColor; fill-opacity: .09; }
+body.pp-umm .umm-seal .tk { fill: none; stroke: currentColor; stroke-width: .8; stroke-opacity: .7; }
+body.pp-umm .umm-seal .rg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+body.pp-umm .umm-seal .ri { fill: none; stroke: currentColor; stroke-width: .6; stroke-opacity: .6; }
+body.pp-umm .umm-seal .mk { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body.pp-umm .umm-st { display: flex; justify-content: flex-end; align-items: center; gap: 7px; margin-top: 9px; font-size: 9.5px; letter-spacing: .14em; color: var(--umm-gink); }
+body.pp-umm .umm-st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+body.pp-umm .umm-slip-mk .umm-st { color: var(--umm-ink); }
+/* the ink layer over the slips: route preview, the paper edge being traced, the one gold line, the pen nib */
+body.pp-umm .umm-ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
+body.pp-umm .umm-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+body.pp-umm .umm-ink .g { stroke: var(--umm-line-2); stroke-width: 1; stroke-dasharray: 2 4; }
+body.pp-umm .umm-ink .o { stroke: #c79a3a; stroke-width: 1.1; }
+body.pp-umm .umm-ink .c { stroke: #b98a2c; stroke-width: 1.3; }
+body.pp-umm .umm-ink .s { stroke: #a8781c; stroke-width: 1.7; }
+body.pp-umm .umm-ink .nib-c { fill: #a8781c; }
+body.pp-umm .umm-ink .nib-h { fill: none; stroke: #c79a3a; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: umm-nib 1.9s var(--e-out) infinite; }
+body.pp-umm .umm-off .umm-ink .nib-h { animation-play-state: paused; }
+@keyframes umm-nib { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
 body.pp-umm .umm-back { position: relative; padding: 0 12.5%; }
 body.pp-umm .umm-back-l { position: relative; display: block; height: 26px; border: 1px solid var(--umm-gink); border-top: 0; border-radius: 0 0 16px 16px; transform-origin: 100% 0; }
 body.pp-umm .umm-back-l::before { content: ""; position: absolute; left: -4.5px; top: -1px; width: 8px; height: 8px; border: solid var(--umm-gink); border-width: 1px 0 0 1px; transform: rotate(45deg); }
@@ -205,6 +226,7 @@ body.pp-umm .umm-mid-big > span { grid-area: 1 / 1; }
 body.pp-umm .umm-mid-o { color: transparent; -webkit-text-stroke: 1.4px var(--umm-ink); position: relative; z-index: 1; }
 body.pp-umm .umm-mid-f .ch { background: var(--gold-grad); background-size: 600% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 body.pp-umm .umm-mid-big .ch { display: inline-block; }
+body.pp-umm .umm-mid-rule { display: block; width: min(64%, 760px); height: 1px; margin: 14px auto 0; background: linear-gradient(90deg, transparent, var(--umm-gink) 18%, var(--umm-gink) 82%, transparent); }
 
 /* =====================================================================
    03 · operate
@@ -349,7 +371,6 @@ body.pp-umm .umm-badge b { position: absolute; left: 14%; right: 14%; top: 73%; 
   body.pp-umm .umm-onb-stage { grid-template-columns: 1fr; }
   body.pp-umm .umm-onb-left { grid-template-columns: 1fr 1fr; }
   body.pp-umm .umm-slips { grid-template-columns: 1fr 1fr; }
-  body.pp-umm .umm-slip:nth-child(2) .umm-slip-arw { display: none; }
   body.pp-umm .umm-back { display: none; }
   body.pp-umm .umm-apr-stage { gap: 40px; }
   body.pp-umm .umm-apr-stage::after { content: none; }
@@ -408,13 +429,13 @@ body.pp-umm .umm-badge b { position: absolute; left: 14%; right: 14%; top: 73%; 
   body.pp-umm .umm-f-docs { grid-column: 1 / -1; }
   body.pp-umm .umm-bulk { margin: 0 16px 16px; flex-wrap: wrap; }
   body.pp-umm .umm-risk-bars li { grid-template-columns: minmax(0, 118px) 1fr 30px; font-size: 12.5px; }
-  body.pp-umm .umm-slips { gap: 14px; }
-  body.pp-umm .umm-slip { min-height: 190px; padding: 16px 14px; }
-  body.pp-umm .umm-slip-arw { display: none; }
-  body.pp-umm .umm-slip > b { font-size: 18px; }
-  body.pp-umm .umm-rec { width: 40%; }
-  body.pp-umm .umm-stamp { width: 82px; right: 10px; bottom: 12px; border-width: 2.5px; }
-  body.pp-umm .umm-stamp b { font-size: 8.5px; letter-spacing: .1em; }
+  body.pp-umm .umm-slips { grid-template-columns: 1fr; gap: 16px; }
+  body.pp-umm .umm-slip { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "lv rec" "b rec" "sig sig" "st st"; column-gap: 18px; padding: 16px 16px 12px; }
+  body.pp-umm .umm-slip-lv { grid-area: lv; } body.pp-umm .umm-slip > b { grid-area: b; font-size: 19px; align-self: start; margin-top: 8px; }
+  body.pp-umm .umm-rec { grid-area: rec; margin-top: 0; align-self: center; }
+  body.pp-umm .umm-sig { grid-area: sig; height: 50px; margin-top: 6px; }
+  body.pp-umm .umm-st { grid-area: st; }
+  body.pp-umm .umm-seal { width: 40px; }
   body.pp-umm .umm-mid-big { font-size: 15.4vw; }
   body.pp-umm .umm-hub-pin { margin-top: 36px; }
   body.pp-umm .umm-mod b { font-size: 9px; }
