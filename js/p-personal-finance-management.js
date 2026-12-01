@@ -2,7 +2,8 @@
    hero: a phone with Valam's Home, glass chips, gold coins raining on two canvases (behind and in front), a satin ribbon
    walk: the phone pins and changes screen through eight chapters, each with its own transition (push, iris, page curl,
          depth swap, blinds, lift, orb bloom), all scrubbed by scroll
-   accounts: six accounts orbit the customer, pass the Account Aggregator gate and land in one view
+   accounts: six live account cards are read (never moved) through a consent lock that opens into a read-only lens;
+             gold tokens travel gold threads into Valam, where the values sum into net worth
    net worth: an odometer and a chart that wipes in with the scroll
    Everything animates transform and opacity only; every loop stops off screen. */
 (() => {
@@ -333,66 +334,120 @@
     btns.forEach((b) => b.addEventListener("click", () => { const s = tw.scrollTrigger, k = +b.dataset.go; TF.scrollTo(s.start + (s.end - s.start) * ((k + (k === N ? .2 : .02)) / TOT), { duration: 1.6 }); }));
   }
 
-  /* =================================================================== accounts */
+  /* =================================================================== accounts
+     Six live account cards around the customer. Nothing moves until consent is given: the switch flips, the padlock
+     opens into a read-only eye. Then each card is read in turn: a gold token (a copy, the card stays put) travels a
+     gold thread into the lens, is scanned, and flows one way into Valam, where the values sum into net worth. */
   function accounts() {
     const sec = $(".pfm-aa"); if (!sec) return;
-    const stage = $(".pfm-aa-stage", sec), grid = $(".pfm-aa-grid", sec), ring = $(".pfm-aa-ring", sec), arch = $(".pfm-aa-arch", sec), view = $(".pfm-aa-view", sec);
-    const toks = $$(".pfm-aa-tok", sec), slots = $$(".pfm-aa-slot", sec), lis = $$(".pfm-aa-list li", sec);
-    const sw = $(".pfm-aa-sw", sec), glow = $(".pfm-aa-glow", sec), cnt = $(".pfm-aa-cnt", sec), f1 = $(".pfm-aa-f1", sec), f2 = $(".pfm-aa-f2", sec);
-    slots.forEach((s, i) => (s.innerHTML = toks[i].querySelector("svg").outerHTML));
-    const G = { cx: 0, cy: 0, rx: 1, ry: 1, gx: 0, gy: 0, t: [], tw: [], th: 44, io: 22 };
+    const stage = $(".pfm-aa-stage", sec), grid = $(".pfm-aa-grid", sec), lens = $(".pfm-aa-lens", sec), view = $(".pfm-aa-view", sec);
+    const cds = $$(".pfm-aa-cd", sec), cin = cds.map((c) => $(".pfm-aa-cd-in", c)), rds = cds.map((c) => $(".pfm-aa-rd", c));
+    const lis = $$(".pfm-aa-list li", sec), slots = $$(".pfm-aa-slot", sec), fls = $$(".pfm-aa-fl", sec), segs = $$(".pfm-aa-bar i", sec), beads = $$(".pfm-aa-bd", sec);
+    const thrB = $(".pfm-aa-thr-b", sec), thrG = $(".pfm-aa-thr-g", sec);
+    const sw = $(".pfm-aa-sw", sec), tap = $(".pfm-aa-tap", sec), shk = $(".pfm-aa-shk", sec), lock = $(".pfm-aa-lock", sec), eye = $(".pfm-aa-eye", sec), iris = $(".pfm-aa-iris", sec);
+    const scan = $(".pfm-aa-scan", sec), pulse = $(".pfm-aa-pulse", sec), halo = $(".pfm-aa-halo", sec), tOn = $(".pfm-aa-ticks--on", sec), valve = $(".pfm-aa-valve", sec);
+    const cnt = $(".pfm-aa-cnt", sec), sum = $(".pfm-aa-sum", sec);
+    const N = cds.length, V = lis.map((li) => +li.dataset.v);
+    const fmt = (n) => (n < -.5 ? "−" : "") + "₹" + Math.round(Math.abs(n)).toLocaleString("en-IN");
+
+    // tokens and slots carry the card's icon
+    cds.forEach((c, i) => { const ic = $(".pfm-aa-ic svg", c).outerHTML; beads[i].innerHTML = ic; slots[i].innerHTML = `<i>${ic}</i>`; });
+    // the bar: assets first, then what is owed, each as wide as its share
+    const tot = V.reduce((s, v) => s + Math.abs(v), 0), order = [...V.keys()].sort((a, b) => (V[a] < 0) - (V[b] < 0) || a - b);
+    let acc = 0;
+    order.forEach((i) => { const w = Math.abs(V[i]) / tot * 100, s = segs[i]; s.style.left = `calc(${acc.toFixed(3)}% + ${i === order[0] ? 0 : 1.5}px)`; s.style.width = `calc(${w.toFixed(3)}% - 1.5px)`; s.style.setProperty("--c", getComputedStyle(lis[i]).getPropertyValue("--c")); acc += w; });
+
+    // four paths per account: a dotted base and a gold draw, card to lens (A) and lens to Valam (B)
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (g, cls) => { const p = document.createElementNS(NS, "path"); if (cls) p.setAttribute("pathLength", "1"); g.appendChild(p); return p; };
+    const P = cds.map(() => ({ bA: mk(thrB), bB: mk(thrB), gA: mk(thrG, 1), gB: mk(thrG, 1), A: [], B: [] }));
+    const bz = (c, u, o) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u; o[0] = a * c[0] + b * c[2] + d * c[4] + e * c[6]; o[1] = a * c[1] + b * c[3] + d * c[5] + e * c[7]; return o; };
+    const dOf = (c) => `M${c[0].toFixed(1)} ${c[1].toFixed(1)}C${c[2].toFixed(1)} ${c[3].toFixed(1)} ${c[4].toFixed(1)} ${c[5].toFixed(1)} ${c[6].toFixed(1)} ${c[7].toFixed(1)}`;
+    const L = { x: 0, y: 0, r: 1, mob: false };
     const measure = () => {
       const gr = grid.getBoundingClientRect(); if (!gr.width) return;
-      const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - gr.left + r.width / 2, y: r.top - gr.top + r.height / 2, w: r.width, h: r.height, l: r.left - gr.left, t: r.top - gr.top }; };
-      const o = rel(ring), a = rel(arch), v = rel(view);
-      Object.assign(G, { cx: o.x, cy: o.y, rx: o.w / 2, ry: o.h / 2, gx: a.x, gy: a.y + a.h * .12 });
-      G.tw = toks.map((t) => t.offsetWidth); G.th = toks[0].offsetHeight;
-      const iw = toks[0].querySelector("svg").offsetWidth; G.io = 7 + iw / 2;
-      G.t = slots.map((s, i) => { const r = rel(s); return [r.x - G.io + G.tw[i] / 2, r.y]; });
-      if (mobile.matches) {
-        f1.setAttribute("d", `M${G.cx} ${G.cy + G.ry} C${G.cx} ${G.gy - 30} ${G.gx} ${G.gy - 50} ${G.gx} ${G.gy}`);
-        f2.setAttribute("d", `M${G.gx} ${G.gy} C${G.gx} ${v.t - 10} ${v.x} ${v.t - 20} ${v.x} ${v.t}`);
-      } else {
-        f1.setAttribute("d", `M${G.cx + G.rx} ${G.cy} C${G.cx + G.rx + 60} ${G.cy} ${G.gx - 80} ${G.gy} ${G.gx} ${G.gy}`);
-        f2.setAttribute("d", `M${G.gx} ${G.gy} C${G.gx + 70} ${G.gy} ${v.l - 60} ${v.y} ${v.l} ${v.y}`);
-      }
-      toks.forEach((t) => (t._pc = {}));
-    };
-    let p = 0, on = false, count = -1;
-    const frame = (time) => {
-      const m = mobile.matches ? .74 : 1;
-      let flash = 0, landed = 0;
-      for (let i = 0; i < toks.length; i++) {
-        const a = time * .3 + i * (TAU / 6), dep = (Math.sin(a) + 1) / 2;
-        const ox = G.cx + G.rx * Math.cos(a), oy = G.cy + G.ry * Math.sin(a), so = (.8 + .26 * dep) * m;
-        const r = (p - .16 - i * .085) / .3, f = ease(clamp(r)), land = clamp((r - 1) / .12);
-        let x = ox, y = oy, s = so, op = .6 + .4 * dep;
-        if (f > 0) {
-          if (f < .5) { const u = eo(f / .5); x = lerp(ox, G.gx, u); y = lerp(oy, G.gy, u) - Math.sin(u * Math.PI) * 26; s = lerp(so, .72 * m, u); }
-          else { const u = ease((f - .5) / .5); x = lerp(G.gx, G.t[i][0], u); y = lerp(G.gy, G.t[i][1], u) - Math.sin(u * Math.PI) * 22; s = lerp(.72 * m, 1, u); }
-          op = lerp(op, 1, clamp(f * 3)) * (1 - land);
-          flash = Math.max(flash, 1 - Math.abs(f - .5) * 5);
+      const rel = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - gr.left, t: r.top - gr.top, w: r.width, h: r.height }; };
+      const lr = rel(lens), mob = mobile.matches;
+      Object.assign(L, { x: lr.l + lr.w / 2, y: lr.t + lr.h / 2, r: lr.w * .4, mob });
+      cds.forEach((c, i) => {
+        const r = rel(c), s = rel(slots[i]), sx = s.l + s.w / 2, sy = s.t + s.h / 2, q = P[i];
+        if (mob) {
+          const x0 = r.l + r.w / 2, y0 = r.t + r.h, y3 = L.y - L.r, k = (y3 - y0) * .62;
+          q.A = [x0, y0, x0, y0 + k, L.x, y3 - k * .7, L.x, y3];
+          const y4 = L.y + L.r, k2 = (sy - y4) * .55;
+          q.B = [L.x, y4, L.x, y4 + k2, sx, sy - k2, sx, sy];
+        } else {
+          const x0 = r.l + r.w, y0 = r.t + r.h / 2, x3 = L.x - L.r, k = (x3 - x0) * .55;
+          q.A = [x0, y0, x0 + k, y0, x3 - k, L.y, x3, L.y];
+          const x4 = L.x + L.r, k2 = (sx - x4) * .5;
+          q.B = [x4, L.y, x4 + k2, L.y, sx - k2, sy, sx, sy];
         }
-        if (land > .5) landed++;
-        const t = toks[i];
-        put(t, "transform", `translate3d(${(x - G.tw[i] / 2).toFixed(1)}px,${(y - G.th / 2).toFixed(1)}px,0) scale(${s.toFixed(3)})`);
-        put(t, "opacity", op.toFixed(3));
-        put(t, "zIndex", f > 0 ? "4" : dep > .5 ? "3" : "1");
-        put(lis[i], "opacity", (.3 + .7 * land).toFixed(3));
-      }
-      const c = clamp((p - .03) / .1);
-      putVar(sw, "--on", c.toFixed(3));
-      put(glow, "opacity", clamp(.3 * c + .8 * clamp(flash)).toFixed(3));
-      if (landed !== count) { count = landed; cnt.textContent = landed; }
+        const dA = dOf(q.A), dB = dOf(q.B);
+        q.bA.setAttribute("d", dA); q.gA.setAttribute("d", dA); q.bB.setAttribute("d", dB); q.gB.setAttribute("d", dB);
+        q.gA._pc = q.gB._pc = null;
+      });
+      beads.forEach((b) => (b._pc = {}));
     };
-    const tick = (time) => frame(time);
+
+    const pt = [0, 0];
+    let p = 0, eyeX = 0, count = -1;
+    const frame = () => {
+      const mob = L.mob, bs = mob ? .9 : 1;
+      const c = clamp((p - .015) / .085), c1 = clamp(c / .55), c2 = clamp((c - .45) / .55);
+      // consent: the switch flips, a tap ring, the shackle lifts, the lock gives way to an eye
+      putVar(sw, "--on", ease(c1).toFixed(3));
+      put(tap, "opacity", (Math.sin(Math.PI * c1) * .9).toFixed(3)); put(tap, "transform", `scale(${(.5 + .9 * c1).toFixed(3)})`);
+      put(shk, "transform", `translateY(${(-7 * ease(clamp(c / .45))).toFixed(2)}px)`);
+      put(lock, "opacity", (1 - c2).toFixed(3)); put(lock, "transform", `translateY(${(-10 * c2).toFixed(1)}px) scale(${(1 - .3 * c2).toFixed(3)})`);
+      put(eye, "opacity", clamp(c2 * 3).toFixed(3)); put(eye, "transform", `scaleY(${(.06 + .94 * eo(c2)).toFixed(3)})`);
+      put(tOn, "opacity", c.toFixed(3)); put(valve, "opacity", c2.toFixed(3)); put(thrB, "opacity", (.45 + .45 * c).toFixed(3));
+
+      let gMax = 0, gU = 0, pu = 0, sumV = 0, landed = 0, look = 0, lookW = 0;
+      for (let i = 0; i < N; i++) {
+        const s0 = .12 + i * .107, f = clamp((p - s0) / .26), land = clamp((p - s0 - .26) / .035), q = P[i], b = beads[i];
+        // the card is read, never moved: a gold edge and a Read-only tab
+        const rd = clamp(f / .1);
+        putVar(cin[i], "--rd", rd.toFixed(3));
+        put(rds[i], "opacity", rd.toFixed(3)); put(rds[i], "transform", `translateY(${((1 - eo(rd)) * 6).toFixed(1)}px)`);
+        let op = 0, sc = 1, x = 0, y = 0;
+        if (f > 0 && land < 1) {
+          if (f < .42) { bz(q.A, ease(f / .42), pt); sc = .35 + .65 * eo(clamp(f / .1)); sc *= 1 - .2 * clamp((f - .3) / .12); op = clamp(f / .05); }
+          else if (f < .56) { const u = (f - .42) / .14; pt[0] = mob ? L.x : lerp(q.A[6], q.B[0], u); pt[1] = mob ? lerp(q.A[7], q.B[1], u) : L.y; sc = .8; op = 1; const g = 1 - Math.abs(u - .5) * 2; if (g > gMax) { gMax = g; gU = u; } }
+          else { const u = ease((f - .56) / .44); bz(q.B, u, pt); sc = lerp(.8, mob ? .92 : .88, u) + .2 * Math.sin(Math.PI * clamp((f - .56) / .2)); op = 1 - land; }
+          x = pt[0]; y = pt[1]; sc *= bs;
+          if (f > .42 && f < .8) pu = Math.max(pu, clamp((f - .42) / .3));
+          // the eye follows whichever reading is nearest the lens
+          const w = 1 - Math.min(1, Math.abs(f - .49) / .4); if (w > lookW) { lookW = w; look = clamp((f - .49) / .35, -1, 1); }
+        }
+        put(b, "opacity", op.toFixed(3));
+        if (op > 0) put(b, "transform", `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`);
+        // threads draw behind the token and stay lit: the account is connected
+        const dA = 1 - ease(clamp(f / .42)), dB = 1 - ease(clamp((f - .56) / .44));
+        put(q.gA, "strokeDashoffset", dA.toFixed(4)); put(q.gB, "strokeDashoffset", dB.toFixed(4));
+        // landing in Valam
+        const le = eo(land);
+        put(lis[i], "opacity", (.4 + .6 * le).toFixed(3));
+        put(fls[i], "opacity", (Math.sin(Math.PI * clamp(land * 1.4)) * .95).toFixed(3));
+        const si = slots[i].firstChild; put(si, "opacity", le.toFixed(3)); put(si, "transform", `scale(${(.5 + .5 * le).toFixed(3)})`);
+        put(segs[i], "transform", `scaleX(${le.toFixed(4)})`);
+        sumV += V[i] * le; if (land > .5) landed++;
+      }
+      // the lens: a scan line sweeps while a reading passes, a ring pulses out
+      put(scan, "opacity", (gMax * .95).toFixed(3)); put(scan, "transform", `translate3d(0,${((gU - .5) * L.r * 1.6).toFixed(1)}px,0)`);
+      put(pulse, "opacity", (pu > 0 ? (1 - pu) * .9 : 0).toFixed(3)); put(pulse, "transform", `scale(${(1 + .32 * eo(pu)).toFixed(3)})`);
+      put(halo, "opacity", (.15 + .45 * c + .4 * gMax).toFixed(3));
+      eyeX = lerp(eyeX, look * lookW, .35);
+      put(iris, "transform", mob ? `translate3d(0,${(eyeX * 14).toFixed(1)}%,0)` : `translate3d(${(eyeX * 75).toFixed(1)}%,0,0)`);
+      sum.textContent !== (sum._t = fmt(sumV)) && (sum.textContent = sum._t);
+      if (landed !== count) { count = landed; cnt.textContent = landed; view.classList.toggle("is-all", landed === N); }
+    };
     measure();
-    addEventListener("resize", measure); ST.addEventListener("refresh", measure);
-    if (reduce) { sec.classList.add("is-flow"); p = 1; frame(0); return; }
-    seen(sec, (v) => { sec.classList.toggle("is-off", !v); if (v === on) return; on = v; v ? gsap.ticker.add(tick) : gsap.ticker.remove(tick); });
+    addEventListener("resize", () => { measure(); frame(); }); ST.addEventListener("refresh", () => { measure(); frame(); });
+    if (reduce) { sec.classList.add("is-flow"); p = 1; frame(); return; }
+    seen(sec, (v) => sec.classList.toggle("is-off", !v));
     const proxy = { p: 0 };
-    gsap.to(proxy, { p: 1, ease: "none", onUpdate: () => (p = proxy.p), scrollTrigger: { trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * 1.5), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
-    frame(0);
+    gsap.to(proxy, { p: 1, ease: "none", onUpdate: () => { p = proxy.p; frame(); }, scrollTrigger: { trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * 2.4), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
+    frame();
   }
 
   /* =================================================================== net worth */
