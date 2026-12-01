@@ -1,12 +1,14 @@
 /* TechFini · Collection Agent · "Against the current"
-   Hero: time runs left to right as a river of light (canvas streaks) that speeds up with every day past due. The four
-   borrowers ride it at their days past due; gold follow-up lines reach out from the agent and pull them back: a call
-   sends a ripple, a reminder travels the line, a promise draws a gold ring and holds the card upstream, an escalation lifts it.
-   Problem: pinned; 01 a calendar running late, 02 a blind labyrinth a gold line feels its way through, 03 a knot of
-   follow-up threads where money comes out and nobody can say which thread did it.
+   Hero: a channel of light opens from the agent at "Due" and widens and quickens with every day past due (canvas, three
+   depth layers: far mist, fine current lines with comets, near glints). The four borrowers ride it at their days past due;
+   gold follow-up lines reach out from the agent: a call sends a ripple, a reminder travels the line, a promise draws a gold
+   ring and pulls the card back upstream, an escalation lifts it. The canvas covers only the channel, so nothing spills.
+   Problem: pinned; 01 a calendar running late, 02 a blind labyrinth, 03 a knot of follow-up threads.
    How it works: a borrower token rides the rail, the clock stops and turns gold at the promise.
-   Then relief: ivory sections, cards on the drawing board, 38 tokens that seal and sort themselves and a growing coin stack,
-   audience cards with round seals. Every loop stops off screen. */
+   What it does: two living panels, a follow-up route that borrowers travel station by station, and a promise dial
+   counting down to the promised date beside a status ledger.
+   Overdue this week: pinned and scrubbed by scroll; 38 tokens land, 21 turn gold, they sort, coins stack to ₹1.4L,
+   and the pin lets go only once ₹1.4L has settled. Every loop stops off screen. */
 (() => {
   "use strict";
   const TF = window.TF; if (!TF) return;
@@ -19,12 +21,20 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const TAU = Math.PI * 2;
   const capDpr = () => Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75);
+  const onScreen = (el, cb, margin = "0px") => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin: margin }).observe(el);
 
   /* a soft gold glow, drawn once and stamped by the canvases */
   const glow = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, "rgba(255,250,225,1)"); r.addColorStop(.18, "rgba(244,224,122,.9)"); r.addColorStop(.45, "rgba(213,179,84,.28)"); r.addColorStop(1, "rgba(213,179,84,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
+  })();
+  /* a soft ivory bokeh for the near layer */
+  const bokeh = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(255,246,214,.9)"); r.addColorStop(.35, "rgba(240,214,140,.35)"); r.addColorStop(1, "rgba(213,179,84,0)");
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
   })();
   const sizeCanvas = (cv, ctx) => {
@@ -62,7 +72,7 @@
   if (toksHost) {
     let s = "";
     for (let i = 0; i < WK.n; i++) {
-      s += `<i class="ca-wt"><svg ${NS} viewBox="-5 -5 50 50"><circle class="ca-wt-ring" cx="20" cy="20" r="24"/><circle class="ca-wt-base" cx="20" cy="20" r="19.4"/><circle class="ca-wt-gold" cx="20" cy="20" r="19.4"/><circle class="ca-wt-p" cx="20" cy="15.6" r="4.6"/><path class="ca-wt-p" d="M11.4 30.6c1.4-5.2 4.7-7.6 8.6-7.6s7.2 2.4 8.6 7.6z"/></svg><span class="ca-wt-sheen"></span></i>`;
+      s += `<i class="ca-wt${i < WK.gold ? " is-gold" : ""}"><svg ${NS} viewBox="-5 -5 50 50"><circle class="ca-wt-ring" cx="20" cy="20" r="24"/><circle class="ca-wt-base" cx="20" cy="20" r="19.4"/><circle class="ca-wt-gold" cx="20" cy="20" r="19.4"/><circle class="ca-wt-p" cx="20" cy="15.6" r="4.6"/><path class="ca-wt-p" d="M11.4 30.6c1.4-5.2 4.7-7.6 8.6-7.6s7.2 2.4 8.6 7.6z"/></svg><span class="ca-wt-sheen"></span></i>`;
     }
     toksHost.innerHTML = s;
     toks.push(...$$(".ca-wt", toksHost));
@@ -78,7 +88,8 @@
     const gw = wkGrid.clientWidth, narrow = gw < 560;
     // wide: 3 rows x 13 columns; narrow: 7 rows x 6 columns. Either way the 21 promised fill whole columns.
     WK.rows = narrow ? 7 : 3; WK.cols = narrow ? 6 : 13;
-    WL.p = Math.min(gw / WK.cols, narrow ? 54 : 999); WL.ts = Math.round(WL.p * .8);
+    WL.p = narrow ? Math.min(gw / WK.cols, 50, Math.max(38, (innerHeight - 520) / 6.8)) : Math.min(gw / WK.cols, 96);
+    WL.ts = Math.round(WL.p * .8);
     WL.gh = Math.round(WL.p * (WK.rows - 1) + WL.ts);
     wkGrid.style.setProperty("--ca-ts", WL.ts + "px");
     wkGrid.style.setProperty("--ca-gh", WL.gh + "px");
@@ -86,54 +97,379 @@
     const fullW = WL.p * (WK.cols - 1) + WL.ts, goldW = WL.p * (Math.ceil(WK.gold / WK.rows) - 1) + WL.ts;
     bb.style.width = fullW + "px"; bb.style.top = "-20px";
     bp.style.width = goldW + "px"; bp.style.top = WL.gh + 8 + "px";
-    const sw = stackEl.clientWidth;
-    WL.cw = Math.round(Math.min(sw, innerWidth < 700 ? 140 : 180)); WL.cp = innerWidth < 700 ? 13 : 16;
+    const small = innerWidth < 700;
+    WL.cw = small ? 128 : Math.round(Math.min(stackEl.parentNode.clientWidth, 180)); WL.cp = small ? 9 : 16;
     stackEl.style.setProperty("--ca-cw", WL.cw + "px");
     stackEl.style.setProperty("--ca-sh", WL.cp * (WK.coins - 1) + 20 + 10 + "px");
   };
   // final arrangement: the 21 promised tokens first (column by column), then the rest
   const finalWeek = () => {
     layoutWeek();
-    toks.forEach((t, i) => { const [x, y] = slotXY(i); gsap ? gsap.set(t, { x, y, opacity: 1, scale: 1 }) : (t.style.transform = `translate(${x}px,${y}px)`); t.classList.toggle("is-gold", i < WK.gold); t.style.setProperty("--c", Math.floor(i / WK.rows)); });
+    toks.forEach((t, i) => { const [x, y] = slotXY(i); t.style.transform = `translate(${x}px,${y}px)`; t.style.opacity = 1; t.style.setProperty("--c", Math.floor(i / WK.rows)); });
     toks.forEach((t, i) => { if (i < WK.gold) { $(".ca-wt-ring", t).style.strokeDashoffset = 0; $(".ca-wt-gold", t).style.opacity = 1; } });
-    coins.forEach((c, i) => { const y = -i * WL.cp; gsap ? gsap.set(c, { x: 0, y, scaleX: 1, opacity: 1 }) : (c.style.transform = `translateY(${y}px)`); });
+    coins.forEach((c, i) => { c.style.transform = `translateY(${-i * WL.cp}px)`; c.style.opacity = 1; });
     $$("[data-ca-brk]").forEach((b) => (b.style.transform = "none"));
     wk?.classList.add("is-live");
   };
 
   /* =====================================================================
-     reduced motion: final states, nothing pinned, no loops
+     HERO · geometry: the channel opens at the agent and widens downstream; borrowers zig-zag inside it
      ===================================================================== */
   const hero = $(".ca-hero"), flow = $("[data-ca-flow]"), river = $("[data-ca-river]");
   const bws = $$(".ca-bw"), lanes = bws.slice().sort((a, b) => a.dataset.dpd - b.dataset.dpd);
   const agentEl = $("[data-ca-agent]"), ticks = $$(".ca-tk");
-  const G = { fx: 0, fy: 0, fw: 0, fh: 0, bw: 320, ch: 66, small: false, ax: 0, ay: 0, axisY: 0, hw: 0, hh: 0 };
-  const C = lanes.map((el, i) => ({ el, d: +el.dataset.dpd, act: el.dataset.act, i, x: 0, y: 0, ox: 0, oy: 0, ring: $(".ca-bw-r", el), cx: 0, cy: 0 }));
+  const G = { fx: 0, fy: 0, fw: 0, fh: 0, bw: 320, ch: 64, small: false, ax: 0, ay: 0, axisY: 0, top: 0, bot: 0, mid: 0, x0: 0, span: 0, hMin: 8, hMax: 100, rt: 0, rh: 0 };
+  const C = lanes.map((el, i) => ({ el, d: +el.dataset.dpd, act: el.dataset.act, i, x: 0, y: 0, ox: 0, oy: 0, ring: $(".ca-bw-r", el), lx: 0, cy: 0, kept: false }));
+  // where each borrower sits across the channel (-1 upper bank, +1 lower bank), in days-past-due order
+  const VPOS = [-.34, .62, -.86, .5];
   const fDpd = (d) => Math.sqrt(d / 30);
+  const uAt = (x) => clamp(0, 1, (x - G.fx - G.ax) / Math.max(1, G.fw - G.ax));
+  const halfAt = (x) => G.hMin + (G.hMax - G.hMin) * (1 - Math.pow(1 - uAt(x), 2.3));
   const layoutHero = () => {
     if (!flow) return;
     const hr = hero.getBoundingClientRect(), fr = flow.getBoundingClientRect();
-    G.hw = hr.width; G.hh = hr.height;
     G.fx = fr.left - hr.left; G.fy = fr.top - hr.top; G.fw = fr.width; G.fh = fr.height;
     G.small = G.fw < 640;
-    G.bw = G.small ? Math.min(G.fw - 34, 300) : Math.round(clamp(300, 340, G.fw * .26));
-    G.ch = G.small ? 58 : 66;
+    G.bw = G.small ? Math.round(Math.min(G.fw - 96, 238)) : Math.round(clamp(270, 296, G.fw * .22));
+    G.ch = G.small ? 50 : 58;
     flow.style.setProperty("--ca-bw", G.bw + "px");
-    const top = G.small ? 44 : 62, gap = G.small ? 18 : 24;
-    G.axisY = G.fh - 40;
-    const yMax = G.axisY - gap - G.ch, x0 = G.small ? 0 : Math.max(120, G.fw * .1), span = G.fw - G.bw - x0;
-    C.forEach((c, i) => { c.x = x0 + span * fDpd(c.d); c.y = top + (yMax - top) * i / 3; });
-    if (G.small) { G.ax = 4; G.ay = G.axisY; } else { G.ax = 0; G.ay = (top + yMax + G.ch) / 2; }
+    G.axisY = G.fh - 36;
+    G.top = G.small ? 36 : 44; G.bot = G.axisY - (G.small ? 12 : 16); G.mid = (G.top + G.bot) / 2;
+    G.ax = G.small ? 6 : 10; G.ay = G.mid;
+    G.hMin = G.small ? 5 : 8; G.hMax = (G.bot - G.top) / 2;
+    G.x0 = G.small ? 30 : Math.max(150, G.fw * .13); G.span = G.fw - G.bw - G.x0;
+    C.forEach((c, i) => {
+      c.x = G.x0 + G.span * fDpd(c.d);
+      if (G.small) c.y = G.top + 4 + (G.bot - G.top - 4 - G.ch) * i / 3;
+      else c.y = clamp(G.top, G.bot - G.ch, G.mid + VPOS[i] * halfAt(G.fx + c.x + G.bw / 2) - G.ch / 2);
+    });
+    // keep a clear gap between cards that share columns: push the one nearer the bank further out
+    if (!G.small) for (let pass = 0; pass < 3; pass++) for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
+      const A = C[a], B = C[b];
+      if (A.x + G.bw + 24 < B.x || B.x + G.bw + 24 < A.x) continue;
+      const gap = G.ch + 22, dy = B.y - A.y;
+      if (Math.abs(dy) >= gap) continue;
+      const need = gap - Math.abs(dy), s = dy >= 0 ? 1 : -1;
+      A.y = clamp(G.top, G.bot - G.ch, A.y - s * need / 2); B.y = clamp(G.top, G.bot - G.ch, B.y + s * need / 2);
+      if (Math.abs(B.y - A.y) < gap) { if (s > 0) A.y = Math.max(G.top, B.y - gap); else B.y = Math.max(G.top, A.y - gap); }
+    }
     agentEl.style.transform = `translate(${G.ax}px, ${G.ay}px)`;
-    const avc = G.small ? 7 + 19 : 10 + 22;
-    ticks.forEach((t) => { const d = +t.dataset.d; t.style.left = (d === 0 ? G.ax : x0 + span * fDpd(d) + avc) + "px"; });
+    const avc = G.small ? 7 + 18 : 10 + 21;
+    ticks.forEach((t) => { const d = +t.dataset.d; t.style.left = (d === 0 ? G.ax : G.x0 + G.span * fDpd(d) + avc) + "px"; });
+    // the canvas covers only the channel: from behind the masthead's lower edge down to the axis (the river bed)
+    G.rt = Math.max(0, Math.round(G.fy + G.top - (G.small ? 70 : 190)));
+    G.rh = Math.round(G.fy + G.axisY - G.rt);
+    river.style.setProperty("--ca-rt", G.rt + "px");
+    river.style.setProperty("--ca-rh", G.rh + "px");
+    river.style.setProperty("--ca-rf", Math.round(G.fy + G.top - G.rt) + "px");
   };
   const placeCards = () => C.forEach((c) => (c.el.style.transform = `translate3d(${(c.x + c.ox).toFixed(1)}px,${(c.y + c.oy).toFixed(1)}px,0)`));
 
+  /* =====================================================================
+     HERO · the river (canvas 2D, one loop on the gsap ticker, stopped off screen)
+     Lines are computed once per frame into a table; comets and glints read the same table, so everything rides one current.
+     ===================================================================== */
+  const rctx = river.getContext("2d");
+  const SMALL0 = innerWidth < 700;
+  const NF = SMALL0 ? 12 : 22, NM = SMALL0 ? 34 : 66, NLN = NF + NM, NP = SMALL0 ? 260 : 760, NG = SMALL0 ? 5 : 11;
+  const STEP = SMALL0 ? 10 : 12, MAXPT = 260;
+  const LN = Array.from({ length: NLN }, (_, k) => {
+    const far = k < NF, q = far ? k / (NF - 1) : (k - NF) / (NM - 1);
+    // far mist spreads upward past the bank (it rises behind the masthead); the current lines stay inside the channel
+    const v = far ? lerp(-1.95, .7, q) : lerp(-1.12, .98, q) + (Math.random() - .5) * .04;
+    const core = Math.max(0, 1 - Math.abs(v + (far ? .2 : .06)) / (far ? 1.9 : 1.1));
+    return { far, v, amp: far ? 10 + Math.random() * 16 : 3 + Math.random() * 7, f: (far ? .0022 : .004) + Math.random() * (far ? .002 : .006), sp: (far ? .35 : .7) + Math.random() * .6, ph: Math.random() * TAU,
+      a: far ? .02 + .05 * core * core : .04 + .18 * Math.pow(core, 1.3) * (.55 + Math.random() * .45) };
+  });
+  const LB = LN.map((l) => (l.far ? (l.a < .045 ? 0 : 1) : 2 + clamp(0, 3, Math.floor(l.a / .055))));
+  const LBW = [1.8, 2.2, .7, .8, .9, 1.05], LBA = [.035, .06, .05, .095, .15, .22];
+  const ly = new Float32Array(NLN * MAXPT), colU = new Float32Array(MAXPT), colH = new Float32Array(MAXPT), colM = new Float32Array(MAXPT);
+  // comets: x, line, gold timer, weight
+  const px = new Float32Array(NP), pk = new Int16Array(NP), pg = new Float32Array(NP), pa = new Float32Array(NP);
+  const BUCK = 6, seg = Array.from({ length: BUCK }, () => new Float32Array(NP * 4)), segN = new Int32Array(BUCK);
+  const BCOL = ["rgba(243,239,230,.16)", "rgba(246,240,226,.38)", "rgba(250,246,236,.75)", "rgba(213,179,84,.4)", "rgba(232,200,104,.7)", "rgba(252,236,160,1)"];
+  const gx = new Float32Array(NG), gk = new Int16Array(NG), gs = new Float32Array(NG), go = new Float32Array(NG), ga = new Float32Array(NG);
+  const DASH = [2, 5], NODASH = [];
+  const R = { w: 0, h: 0, t: 0, front: 1, speed: 1, out: 0, mx: -1e4, my: -1e4, mOn: 0, pmx: 0, npt: 0, grad: [] };
+  const ripples = Array.from({ length: 4 }, () => ({ x: 0, y: 0, t: -9, gold: 0 }));
+  let ripK = 0;
+  const ripple = (x, y, gold = 1) => { const r = ripples[ripK++ % ripples.length]; r.x = x; r.y = y; r.t = R.t; r.gold = gold; };
+  const speedAt = (x) => { const u = uAt(x); return (G.small ? 34 : 52) * (.4 + 2.6 * u * u * Math.sqrt(u)); };
+  const seedComet = (i, anyX) => {
+    px[i] = anyX ? Math.random() * R.w : -Math.random() * 120;
+    // comets favour the brighter core lines
+    let k; do { k = NF + ((Math.random() * NM) | 0); } while (Math.random() > LN[k].a * 4 + .15);
+    pk[i] = k; pa[i] = .25 + Math.random() * .75; pg[i] = Math.random() < .22 ? 9999 : 0;
+  };
+  const seedGlint = (i, anyX) => { gx[i] = anyX ? Math.random() * R.w : -60 - Math.random() * 200; gk[i] = NF + ((Math.random() * NM) | 0); gs[i] = 18 + Math.random() * 34; go[i] = (Math.random() - .5) * 30; ga[i] = .16 + Math.random() * .3; };
+  const sizeRiver = () => {
+    const s = sizeCanvas(river, rctx); R.w = s.w; R.h = s.h;
+    const d = capDpr(); rctx.setTransform(d, 0, 0, d, 0, -G.rt * d); // draw in hero coordinates
+    R.npt = Math.min(MAXPT, Math.ceil(R.w / STEP) + 1);
+    // horizontal tint per bucket: upstream of the agent fades in, the source is gold, downstream turns ivory
+    const sx = (G.fx + G.ax) / R.w;
+    R.grad = LBA.map((a, b) => {
+      const g = rctx.createLinearGradient(0, 0, R.w, 0), gold = b >= 2 ? `rgba(232,200,110,${Math.min(1, a * 2.6)})` : `rgba(213,179,84,${a * 1.6})`;
+      g.addColorStop(0, "rgba(213,179,84,0)");
+      g.addColorStop(clamp(0, .9, sx * .55), `rgba(213,179,84,${a * .5})`);
+      g.addColorStop(clamp(.001, .92, sx + .002), gold);
+      g.addColorStop(clamp(.01, .95, sx + .22), `rgba(236,214,160,${a * 1.25})`);
+      g.addColorStop(clamp(.02, .955, sx + .55), `rgba(240,228,200,${a * 1.1})`);
+      g.addColorStop(.97, `rgba(243,236,220,${a})`);
+      g.addColorStop(1, `rgba(243,236,220,${a * .4})`);
+      return g;
+    });
+  };
+
+  // follow-up lines
+  const TH = { c: null, p: 0, q: 0, a: 0, bead: -1, col: 1 };
+  const bez = (t, out) => {
+    const c = TH.c, sx = G.fx + G.ax, sy = G.fy + G.ay, ex = c.lx - 2, ey = c.cy;
+    const k = 1 - t, sway = Math.sin(R.t * 1.3) * 14;
+    const up = c.cy < sy ? -1 : 1;
+    const c1x = sx + (ex - sx) * .38, c1y = sy + up * (G.small ? 20 : 30) + sway, c2x = sx + (ex - sx) * .72, c2y = ey + sway * .4;
+    out.x = k * k * k * sx + 3 * k * k * t * c1x + 3 * k * t * t * c2x + t * t * t * ex;
+    out.y = k * k * k * sy + 3 * k * k * t * c1y + 3 * k * t * t * c2y + t * t * t * ey;
+    return out;
+  };
+  const pt = { x: 0, y: 0 };
+  const lineAt = (k, x) => { // the y of line k at any x, read from this frame's table
+    const f = clamp(0, R.npt - 1.001, x / STEP), j = f | 0, o = k * MAXPT + j;
+    return ly[o] + (ly[o + 1] - ly[o]) * (f - j);
+  };
+
+  const renderRiver = (dt) => {
+    R.t += dt;
+    const W = R.w, t = R.t, sp = R.speed * (1 + R.out * 3), front = R.front * (W + 120) - 60, npt = R.npt;
+    const yMax = G.fy + G.axisY - 3;
+    const out = R.out * G.fw;
+    // cards in hero coordinates (left edge, vertical centre) for the wake and the lines
+    for (let k = 0; k < C.length; k++) {
+      const c = C[k], bob = Math.sin(t * .9 + k * 1.9) * (G.small ? 2 : 3.5);
+      c.oyBob = bob;
+      c.lx = G.fx + c.x + c.ox + out * (.12 + k * .06);
+      c.cy = G.fy + c.y + c.oy + bob + G.ch / 2;
+    }
+    // per column: openness, half width, meander
+    for (let j = 0; j < npt; j++) {
+      const x = j * STEP, u = uAt(x);
+      colU[j] = u; colH[j] = halfAt(x);
+      colM[j] = G.fy + G.mid + (Math.sin(x * .0021 - t * .18) * 12 + Math.sin(x * .0049 + t * .13) * 5) * u;
+    }
+    // the line table: every line, every column, with the wake around each card, the pointer and the ripples
+    const hh = G.ch / 2 + (G.small ? 6 : 9), WA = hh + (G.small ? 18 : 28), mOn = R.mOn;
+    for (let k = 0; k < NLN; k++) {
+      const l = LN[k], base = k * MAXPT, ph = l.ph - t * l.sp * sp;
+      for (let j = 0; j < npt; j++) {
+        const x = j * STEP, u = colU[j];
+        let y = colM[j] + l.v * colH[j] + Math.sin(x * l.f + ph) * l.amp * (.2 + .8 * u);
+        if (!l.far) {
+          for (let c = 0; c < 4; c++) {
+            const cd = C[c], ddx = x - cd.lx;
+            if (ddx < -90 || ddx > G.bw + 170) continue;
+            const dy = y - cd.cy, ady = dy < 0 ? -dy : dy;
+            if (ady >= WA) continue;
+            // lines inside the card's lane are squeezed (in order) into a thin band along its edges: water parting round a stone
+            const f = ddx < 0 ? 1 + ddx / 90 : ddx > G.bw ? 1 - (ddx - G.bw) / 170 : 1;
+            const e = f * f * (3 - 2 * f), nd = hh + 4 + ady * (WA - hh - 4) / WA;
+            y += (dy < 0 ? -1 : 1) * (nd - ady) * e;
+          }
+          if (mOn) {
+            const dx = x - R.mx, dy = y - R.my, d2 = dx * dx + dy * dy;
+            if (d2 < 19600) { const f = 1 - Math.sqrt(d2) / 140; y += (dy < 0 ? -1 : 1) * 38 * f * f; }
+          }
+          for (let r = 0; r < 4; r++) {
+            const rp = ripples[r], age = t - rp.t; if (age > 1.4) continue;
+            const dx = x - rp.x, dy = y - rp.y, d = Math.sqrt(dx * dx + dy * dy) + .1, band = Math.abs(d - age * 300);
+            if (band < 34) y += dy / d * 22 * (1 - band / 34) * (1 - age / 1.4);
+          }
+        }
+        ly[base + j] = y > yMax ? yMax : y;
+      }
+    }
+
+    const ctx = rctx;
+    ctx.clearRect(0, G.rt, W, R.h);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const jEnd = Math.min(npt - 1, Math.ceil(front / STEP));
+    // far mist and current lines, batched by brightness
+    if (jEnd > 0) for (let b = 0; b < 6; b++) {
+      ctx.beginPath();
+      let any = false;
+      for (let k = 0; k < NLN; k++) {
+        if (LB[k] !== b) continue; any = true;
+        const base = k * MAXPT;
+        ctx.moveTo(0, ly[base]);
+        for (let j = 1; j <= jEnd; j++) ctx.lineTo(j * STEP, ly[base + j]);
+      }
+      if (!any) continue;
+      ctx.strokeStyle = R.grad[b]; ctx.lineWidth = LBW[b];
+      ctx.stroke();
+    }
+    // comets: they speed up downstream and leave longer tails; past a kept promise they run gold
+    segN.fill(0);
+    for (let i = 0; i < NP; i++) {
+      let x = px[i];
+      const k = pk[i], vx = speedAt(x) * sp * (.75 + pa[i] * .5);
+      x += vx * dt;
+      if (x > W + 30) { seedComet(i, false); continue; }
+      px[i] = x;
+      if (pg[i] > 0 && pg[i] < 9000) pg[i] -= dt;
+      if (x > front || x < 0) continue;
+      const y = lineAt(k, x);
+      for (let c = 0; c < 4; c++) {
+        const cd = C[c]; if (!cd.kept) continue;
+        const ddx = x - cd.lx; if (ddx > 0 && ddx < G.bw + 220 && Math.abs(y - cd.cy) < hh + 16) pg[i] = Math.max(pg[i], 2.2);
+      }
+      for (let r = 0; r < 4; r++) {
+        const rp = ripples[r], age = t - rp.t; if (age > 1.4 || !rp.gold) continue;
+        const dx = x - rp.x, dy = y - rp.y, band = Math.abs(Math.sqrt(dx * dx + dy * dy) - age * 300);
+        if (band < 30) pg[i] = Math.max(pg[i], 1);
+      }
+      const len = Math.max(4, vx * (.06 + colU[Math.min(npt - 1, (x / STEP) | 0)] * .2)), xt = Math.max(0, x - len);
+      const a = pa[i] * LN[k].a * 5 * Math.min(1, (W + 20 - x) / 140);
+      const b = (pg[i] > 0 ? 3 : 0) + (a < .35 ? 0 : a < .75 ? 1 : 2);
+      const n = segN[b] * 4, sg = seg[b];
+      sg[n] = xt; sg[n + 1] = lineAt(k, xt); sg[n + 2] = x; sg[n + 3] = y; segN[b]++;
+    }
+    for (let b = 0; b < BUCK; b++) {
+      const n = segN[b]; if (!n) continue;
+      const sg = seg[b];
+      ctx.strokeStyle = BCOL[b]; ctx.lineWidth = b === 2 || b === 5 ? 1.5 : 1.1;
+      ctx.beginPath();
+      for (let j = 0; j < n; j++) { const o = j * 4; ctx.moveTo(sg[o], sg[o + 1]); ctx.lineTo(sg[o + 2], sg[o + 3]); }
+      ctx.stroke();
+    }
+    // near layer: a few soft glints, faster and larger, with a little pointer parallax (translate only)
+    R.pmx += ((mOn ? (R.mx / W - .5) : 0) - R.pmx) * Math.min(1, dt * 3);
+    for (let i = 0; i < NG; i++) {
+      gx[i] += speedAt(gx[i]) * sp * 1.35 * dt;
+      if (gx[i] > W + 80) { seedGlint(i, false); continue; }
+      const x = gx[i]; if (x > front) continue;
+      const y = lineAt(gk[i], clamp(0, W, x)) + go[i] - R.pmx * 24, s = gs[i] * (.6 + .6 * colU[Math.min(npt - 1, Math.max(0, (x / STEP) | 0))]);
+      if (y > yMax - 6 || y < G.fy) continue;
+      ctx.globalAlpha = ga[i] * Math.min(1, (W + 40 - x) / 200) * Math.min(1, (x + 40) / 200);
+      ctx.drawImage(bokeh, x - R.pmx * 30 - s / 2, y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    // plumb lines from each borrower down to its day on the axis
+    if (R.front > .35) {
+      ctx.setLineDash(DASH); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(243,239,230,.2)";
+      ctx.beginPath();
+      const avc = G.small ? 25 : 31, ay = G.fy + G.axisY;
+      for (let k = 0; k < 4; k++) { const c = C[k]; ctx.moveTo(c.lx + avc, c.cy + G.ch / 2); ctx.lineTo(G.fx + c.x + avc, ay); }
+      ctx.stroke(); ctx.setLineDash(NODASH);
+    }
+    // the source: a soft glow where the channel opens
+    ctx.globalAlpha = .55 + Math.sin(t * 1.6) * .12;
+    ctx.drawImage(glow, G.fx + G.ax - 46, G.fy + G.ay - 46, 92, 92);
+    ctx.globalAlpha = 1;
+    // the follow-up line
+    if (TH.c && TH.a > 0) {
+      const p = TH.p, q = TH.q;
+      ctx.globalAlpha = TH.a;
+      ctx.strokeStyle = TH.col ? "rgba(244,224,122,.95)" : "rgba(243,239,230,.85)"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const N = 44;
+      for (let j = 0; j <= N; j++) { const s = q + (p - q) * j / N; bez(s, pt); j ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y); }
+      ctx.stroke();
+      ctx.globalAlpha = TH.a * .3; ctx.lineWidth = 6; ctx.stroke();
+      ctx.globalAlpha = TH.a;
+      if (p < 1) { bez(p, pt); ctx.drawImage(glow, pt.x - 22, pt.y - 22, 44, 44); }
+      if (TH.bead >= 0 && TH.bead <= 1) { bez(TH.bead, pt); ctx.drawImage(glow, pt.x - 16, pt.y - 16, 32, 32); }
+      ctx.globalAlpha = 1;
+    }
+    placeCardsLive();
+  };
+  const placeCardsLive = () => {
+    const out = R.out * G.fw;
+    for (let k = 0; k < C.length; k++) {
+      const c = C[k], x = c.x + c.ox + out * (.12 + k * .06), y = c.y + c.oy + (c.oyBob || 0);
+      c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    }
+  };
+  const relayout = () => { layoutHero(); sizeRiver(); };
+  relayout();
+  for (let i = 0; i < NP; i++) seedComet(i, true);
+  for (let i = 0; i < NG; i++) seedGlint(i, true);
+
+  /* ---------------- what it does: shared pieces (dial ticks, route tables) built for both modes ---------------- */
+  const DIAL = { C: 578.05, from: 8, due: 20, days: 30 };
+  (function buildDial() {
+    const g = $("[data-ca-ticks]"); if (!g) return;
+    let s = "";
+    for (let d = 1; d <= DIAL.days; d++) {
+      const a = d / DIAL.days * TAU - Math.PI / 2, p = d === DIAL.due, r0 = 104, r1 = p ? 113 : 111;
+      s += `<line${p ? ' class="is-p"' : ""} x1="${(120 + Math.cos(a) * r0).toFixed(1)}" y1="${(120 + Math.sin(a) * r0).toFixed(1)}" x2="${(120 + Math.cos(a) * r1).toFixed(1)}" y2="${(120 + Math.sin(a) * r1).toFixed(1)}"/>`;
+    }
+    g.innerHTML = s;
+    const pin = $("[data-ca-pin]"); if (pin) pin.style.transform = `rotate(${DIAL.due / DIAL.days * 360}deg)`;
+  })();
+  const dialEl = $("[data-ca-dial]"), dialArc = $("[data-ca-arc]"), dialHand = $("[data-ca-hand]"), dialLeft = $("[data-ca-left]");
+  const setDial = (d) => {
+    if (!dialEl) return;
+    dialArc.style.strokeDashoffset = (DIAL.C * (1 - d / DIAL.days)).toFixed(2);
+    dialHand.style.transform = `rotate(${(d / DIAL.days * 360).toFixed(2)}deg)`;
+    const left = Math.max(0, Math.round(DIAL.due - d));
+    dialLeft.textContent = String(left).padStart(2, "0");
+  };
+  // the follow-up route: three paths in the panel's 600 x 300 drawing space
+  const wf = $("[data-ca-wf]"), wfToks = $$(".ca-wtk", wf || document), wfSt = {};
+  $$(".ca-ws[data-st]", wf || document).forEach((s) => (wfSt[s.dataset.st] = s));
+  const ROUTE = {
+    a: "M36 140H552",
+    c: "M36 140H300c50 0 60 150 110 150H552",
+  };
+  // who travels where: the route, the stations they stop at, where they end and what their status becomes
+  const TRIP = [
+    { r: "a", stops: ["r", "c", "p"], end: "p", cls: "is-gold" },
+    { r: "a", stops: ["r", "c"], end: "c", cls: "" },
+    { r: "a", stops: ["r"], end: "r", cls: "" },
+    { r: "c", stops: ["r", "c", "f", "e"], end: "e", cls: "is-alert" },
+  ];
+  const STXY = { r: [170, 140], c: [300, 140], f: [410, 290], p: [552, 140], e: [552, 290] };
+  const LUT = {};
+  if (wf) {
+    const svg = $("svg", wf);
+    Object.entries(ROUTE).forEach(([k, d]) => {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); p.style.display = "none"; svg.appendChild(p);
+      const L = p.getTotalLength(), N = 320, xs = new Float32Array(N + 1), ys = new Float32Array(N + 1);
+      for (let i = 0; i <= N; i++) { const q = p.getPointAtLength(L * i / N); xs[i] = q.x; ys[i] = q.y; }
+      // the route length at each station
+      const at = {};
+      Object.entries(STXY).forEach(([s, [sx, sy]]) => { let best = 1e9, bi = 0; for (let i = 0; i <= N; i++) { const dd = (xs[i] - sx) ** 2 + (ys[i] - sy) ** 2; if (dd < best) { best = dd; bi = i; } } if (best < 30) at[s] = bi / N; });
+      LUT[k] = { xs, ys, N, at, L };
+      p.remove();
+    });
+  }
+  // each traveller drags a short gold trail along the route (five dots, transform only)
+  const TRAIL = 5, trails = wfToks.map(() => { const a = []; for (let k = 0; k < TRAIL; k++) { const d = document.createElement("i"); d.className = "ca-wtr"; wf.appendChild(d); a.push(d); } return a; });
+  let wfScale = 1;
+  const wfMeasure = () => { if (wf) wfScale = wf.clientWidth / 600; };
+  const wfXY = (r, s, o) => { const T = LUT[r], f = clamp(0, 1, s) * T.N, i = Math.min(T.N - 1, f | 0), u = f - i; o[0] = lerp(T.xs[i], T.xs[i + 1], u) * wfScale; o[1] = lerp(T.ys[i], T.ys[i + 1], u) * wfScale; return o; };
+  const wq = [0, 0];
+  const wfPlace = (el, r, s, trail, lag = 0, alpha = 1) => {
+    wfXY(r, s, wq);
+    el.style.transform = `translate3d(${wq[0].toFixed(1)}px,${wq[1].toFixed(1)}px,0)`;
+    if (!trail) return;
+    for (let k = 0; k < TRAIL; k++) {
+      const d = trail[k]; wfXY(r, s - lag * (k + 1) / TRAIL, wq);
+      d.style.transform = `translate3d(${wq[0].toFixed(1)}px,${wq[1].toFixed(1)}px,0) scale(${(1 - k / TRAIL * .7).toFixed(2)})`;
+      d.style.opacity = (alpha * (1 - k / TRAIL) * .85).toFixed(2);
+    }
+  };
+
+  /* =====================================================================
+     reduced motion: final states, nothing pinned, no loops (the river is painted once)
+     ===================================================================== */
   if (reduce) {
     body.classList.add("ca-static");
-    const still = () => { layoutHero(); placeCards(); finalWeek(); };
+    const still = () => {
+      relayout(); placeCards(); R.front = 1; R.t = 4; renderRiver(0); finalWeek();
+      wfMeasure(); wfToks.forEach((el, i) => { const T = TRIP[i]; wfPlace(el, T.r, LUT[T.r].at[T.end]); el.style.opacity = 1; el.classList.add("is-tag"); if (T.cls) el.classList.add(T.cls); });
+    };
     still(); addEventListener("resize", still);
+    setDial(DIAL.due);
     C.forEach((c) => { if (c.act === "promise") { c.el.classList.add("is-kept"); c.ring.style.strokeDashoffset = 0; } });
     $$(".ca-cal-x").forEach((e) => (e.style.opacity = 1));
     const how = $(".ca-how");
@@ -145,175 +481,18 @@
     return;
   }
 
-  const onScreen = (el, cb, margin = "0px") => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin: margin }).observe(el);
-
   /* =====================================================================
-     HERO · the river
+     HERO · live
      ===================================================================== */
-  const rctx = river.getContext("2d");
-  const NP = innerWidth < 700 ? 900 : 2000, NL = innerWidth < 700 ? 7 : 10;
-  // per particle: x, lane (-1 = loose dust), offset from the lane, wake displacement, loose y, weight, gold timer
-  const px = new Float32Array(NP), pl = new Int8Array(NP), po = new Float32Array(NP), pw = new Float32Array(NP), py = new Float32Array(NP), pa = new Float32Array(NP), pg = new Float32Array(NP);
-  const BUCK = 6, seg = Array.from({ length: BUCK }, () => new Float32Array(NP * 4)), segN = new Int32Array(BUCK);
-  const BCOL = ["rgba(243,239,230,.1)", "rgba(243,239,230,.24)", "rgba(243,239,230,.52)", "rgba(213,179,84,.32)", "rgba(226,194,98,.6)", "rgba(248,232,150,.95)"];
-  const DASH = [2, 5], NODASH = [];
-  const R = { w: 0, h: 0, t: 0, ph: 0, front: 0, speed: 1, out: 0, mx: -1e4, my: -1e4, mOn: 0 };
-  const LY = new Float32Array(NL);
-  const ripples = Array.from({ length: 4 }, () => ({ x: 0, y: 0, t: -9, gold: 0 }));
-  let ripK = 0;
-  const ripple = (x, y, gold = 1) => { const r = ripples[ripK++ % ripples.length]; r.x = x; r.y = y; r.t = R.t; r.gold = gold; };
-  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  // the current: each lane is a wave that travels downstream; waves get longer (faster) and rougher toward the late days
-  const laneY = (k, x) => {
-    const u = x / R.w, q = Math.sqrt(x + 40);
-    return LY[k] + Math.sin(q * .26 - R.ph * 1.1 + k * .9) * (5 + 18 * u) + Math.sin(q * .7 - R.ph * 1.9 + k * 1.7) * 4 * u;
-  };
-  const speedAt = (x) => { const u = Math.max(0, x / R.w); return (G.small ? 30 : 44) * (.45 + 2.7 * u * u * Math.sqrt(u)); };
-  const seed = (i, anyX) => {
-    px[i] = anyX ? Math.random() * R.w : -Math.random() * 80;
-    const loose = Math.random() < .14;
-    pl[i] = loose ? -1 : (Math.random() * NL) | 0;
-    po[i] = gauss() * (G.small ? 9 : 12); pw[i] = 0;
-    py[i] = loose ? Math.random() * R.h : 0;
-    pa[i] = loose ? .2 + Math.random() * .4 : .35 + (1 - Math.min(1, Math.abs(po[i]) / 14)) * .65 * Math.random() + .1;
-    pg[i] = Math.random() < .11 ? 9999 : 0;
-  };
-  const sizeRiver = () => {
-    const s = sizeCanvas(river, rctx); R.w = s.w; R.h = s.h;
-    const top = G.fy + (G.small ? 30 : 40), bot = G.fy + G.fh - (G.small ? 56 : 66);
-    for (let k = 0; k < NL; k++) LY[k] = top + (bot - top) * k / (NL - 1);
-  };
-
-  // follow-up lines
-  const TH = { c: null, p: 0, q: 0, a: 0, bead: -1, col: 1 };
-  const bez = (t, out) => {
-    const c = TH.c, sx = G.fx + G.ax, sy = G.fy + G.ay, ex = c.lx - 2, ey = c.cy;
-    const k = 1 - t, sway = Math.sin(R.t * 1.3) * 18;
-    const c1x = sx + (ex - sx) * .42, c1y = sy + (G.small ? -60 : -70) + sway, c2x = sx + (ex - sx) * .7, c2y = ey + sway * .5;
-    out.x = k * k * k * sx + 3 * k * k * t * c1x + 3 * k * t * t * c2x + t * t * t * ex;
-    out.y = k * k * k * sy + 3 * k * k * t * c1y + 3 * k * t * t * c2y + t * t * t * ey;
-    return out;
-  };
-  const pt = { x: 0, y: 0 };
-
-  const renderRiver = (dt) => {
-    R.t += dt;
-    const W = R.w, H = R.h, t = R.t, sp = R.speed * (1 + R.out * 3.2), front = R.front * (W + 80);
-    R.ph += dt * sp;
-    // cards in hero coordinates (left edge, vertical centre), for the wake and the lines
-    for (let k = 0; k < C.length; k++) {
-      const c = C[k], bob = Math.sin(t * .9 + k * 1.9) * (G.small ? 2.5 : 4);
-      c.oyBob = bob;
-      c.lx = G.fx + c.x + c.ox + R.out * G.fw * (.12 + k * .06);
-      c.cy = G.fy + c.y + c.oy + bob + G.ch / 2;
-    }
-    segN.fill(0);
-    const hh = G.ch / 2 + 14, mOn = R.mOn, ease = Math.min(1, dt * 5), L = .1;
-    for (let i = 0; i < NP; i++) {
-      let x = px[i];
-      const lane = pl[i];
-      let vx = speedAt(x) * sp, y, y0;
-      if (lane >= 0) y = laneY(lane, x) + po[i] * (1 + x / W * .8) + pw[i];
-      else { y = py[i] + Math.sin(x * .004 + t * .5 + i) * 6; }
-      // the wake: the current parts around each borrower; past a kept promise it runs gold
-      let tw = 0;
-      for (let k = 0; k < 4; k++) {
-        const c = C[k], dy = y - pw[i] - c.cy, ddx = x - c.lx;
-        if (ddx > -70 && ddx < G.bw + 10 && dy > -hh && dy < hh) {
-          const f = ddx < 0 ? 1 + ddx / 70 : 1;
-          tw = (dy < 0 ? -1 : 1) * (hh - Math.abs(dy)) * f; vx *= .7;
-          if (c.kept) pg[i] = Math.max(pg[i], 2.4);
-        }
-      }
-      // the pointer holds the current back and opens a gap
-      if (mOn) {
-        const dx = x - R.mx, dy = y - R.my, d2 = dx * dx + dy * dy;
-        if (d2 < 22500) { const d = Math.sqrt(d2) + 1, f = 1 - d / 150; vx *= 1 - f * .85; tw += (dy < 0 ? -1 : 1) * 46 * f; }
-      }
-      // ripples
-      for (let k = 0; k < ripples.length; k++) {
-        const r = ripples[k], age = t - r.t; if (age > 1.5) continue;
-        const rad = age * 320, dx = x - r.x, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy) + .1, band = Math.abs(d - rad);
-        if (band < 36) { const f = (1 - band / 36) * (1 - age / 1.5); vx += dx / d * 300 * f; tw += dy / d * 40 * f; if (r.gold) pg[i] = Math.max(pg[i], 1.1 * f); }
-      }
-      pw[i] += (tw - pw[i]) * ease;
-      x += vx * dt;
-      if (x > W + 40) { seed(i, false); continue; }
-      px[i] = x;
-      if (lane >= 0) y = laneY(lane, x) + po[i] * (1 + x / W * .8) + pw[i];
-      else y = py[i] + Math.sin(x * .004 + t * .5 + i) * 6;
-      if (pg[i] > 0 && pg[i] < 9000) pg[i] -= dt;
-      if (x > front || y < -20 || y > H + 20) continue;
-      // tail: where it was a moment ago, along the same lane
-      const xt = x - vx * (L + x / W * .3);
-      if (lane >= 0) y0 = laneY(lane, xt) + po[i] * (1 + xt / W * .8) + pw[i];
-      else y0 = y;
-      const a = pa[i] * Math.min(1, (x + 30) / 140) * Math.min(1, (W + 30 - x) / 160);
-      const b = (pg[i] > 0 ? 3 : 0) + (a < .3 ? 0 : a < .62 ? 1 : 2);
-      const n = segN[b] * 4, sg = seg[b];
-      sg[n] = xt; sg[n + 1] = y0; sg[n + 2] = x; sg[n + 3] = y; segN[b]++;
-    }
-    const ctx = rctx;
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = "round";
-    // the lane spines, very faint
-    if (R.front > 0) {
-      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(243,239,230,.05)";
-      ctx.beginPath();
-      const xe = Math.min(W, front);
-      for (let k = 0; k < NL; k++) for (let j = 0; j <= 72; j++) { const x = xe * j / 72, y = laneY(k, x); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      ctx.stroke();
-    }
-    for (let b = 0; b < BUCK; b++) {
-      const n = segN[b]; if (!n) continue;
-      const sg = seg[b];
-      ctx.strokeStyle = BCOL[b]; ctx.lineWidth = b === 2 || b === 5 ? 1.3 : 1;
-      ctx.beginPath();
-      for (let j = 0; j < n; j++) { const o = j * 4; ctx.moveTo(sg[o], sg[o + 1]); ctx.lineTo(sg[o + 2], sg[o + 3]); }
-      ctx.stroke();
-    }
-    // plumb lines from each borrower down to its day on the axis
-    const ay = G.fy + G.axisY;
-    ctx.setLineDash(DASH); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(243,239,230,.2)";
-    ctx.beginPath();
-    const avc = G.small ? 26 : 32;
-    if (R.front > .3) for (let k = 0; k < 4; k++) {
-      const c = C[k];
-      ctx.moveTo(c.lx + avc, c.cy + G.ch / 2); ctx.lineTo(G.fx + c.x + avc, ay);
-    }
-    ctx.stroke(); ctx.setLineDash(NODASH);
-    // the follow-up line
-    if (TH.c && TH.a > 0) {
-      const p = TH.p, q = TH.q;
-      ctx.globalAlpha = TH.a;
-      ctx.strokeStyle = TH.col ? "rgba(244,224,122,.95)" : "rgba(243,239,230,.85)"; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      const N = 44;
-      for (let j = 0; j <= N; j++) { const s = q + (p - q) * j / N; bez(s, pt); j ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y); }
-      ctx.stroke();
-      ctx.globalAlpha = TH.a * .35; ctx.lineWidth = 5; ctx.stroke();
-      ctx.globalAlpha = TH.a;
-      if (p < 1) { bez(p, pt); ctx.drawImage(glow, pt.x - 22, pt.y - 22, 44, 44); }
-      if (TH.bead >= 0 && TH.bead <= 1) { bez(TH.bead, pt); ctx.drawImage(glow, pt.x - 16, pt.y - 16, 32, 32); }
-      ctx.globalAlpha = 1;
-    }
-    placeCardsLive();
-  };
-  const placeCardsLive = () => {
-    for (let k = 0; k < C.length; k++) {
-      const c = C[k], x = c.x + c.ox + R.out * G.fw * (.12 + k * .06), y = c.y + c.oy + (c.oyBob || 0);
-      c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-    }
-  };
-
   let heroOn = true, ticking = false;
   const tick = (time, deltaMs) => renderRiver(Math.min(deltaMs, 50) / 1000);
   const setTicking = (on) => { if (on === ticking) return; ticking = on; on ? gsap.ticker.add(tick) : gsap.ticker.remove(tick); };
-  const relayout = () => { layoutHero(); sizeRiver(); };
-  relayout();
-  for (let i = 0; i < NP; i++) seed(i, true);
   let rw = innerWidth;
-  addEventListener("resize", () => { relayout(); if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; for (let i = 0; i < NP; i++) seed(i, true); } if (!ticking) renderRiver(0); });
+  addEventListener("resize", () => {
+    relayout();
+    if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; for (let i = 0; i < NP; i++) seedComet(i, true); for (let i = 0; i < NG; i++) seedGlint(i, true); }
+    if (!ticking) renderRiver(0);
+  });
 
   if (TF.fine) {
     hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); R.mx = e.clientX - r.left; R.my = e.clientY - r.top; R.mOn = 1; }, { passive: true });
@@ -332,15 +511,15 @@
     tl.to(TH, { p: 1, duration: .95, ease: "power2.inOut" }, 0);
     tl.add(() => {
       c.el.classList.add("is-hit");
-      if (c.act === "call") { ripple(c.lx + 30, c.cy, 1); setTimeout(() => ripple(c.lx + 30, c.cy, 1), 380); }
+      if (c.act === "call") { ripple(c.lx + 30, c.cy, 1); gsap.delayedCall(.38, () => ripple(c.lx + 30, c.cy, 1)); }
       if (c.act === "remind") gsap.fromTo(TH, { bead: 0 }, { bead: 1, duration: .8, ease: "power1.inOut", onComplete: () => { TH.bead = -1; ripple(c.lx + 30, c.cy, 1); } });
       if (c.act === "promise") {
         c.kept = true; c.el.classList.add("is-kept");
         gsap.fromTo(c.ring, { strokeDashoffset: 138.3 }, { strokeDashoffset: 0, duration: .9, ease: "power2.inOut" });
-        gsap.to(c, { ox: G.small ? -10 : -34, duration: 1.6, ease: "expo.out" });
+        gsap.to(c, { ox: G.small ? -12 : -40, duration: 1.6, ease: "expo.out" });
         ripple(c.lx + 30, c.cy, 1);
       }
-      if (c.act === "escalate") { gsap.to(c, { oy: G.small ? -6 : -14, duration: .9, ease: "expo.out" }); ripple(c.lx + 30, c.cy, 0); }
+      if (c.act === "escalate") { gsap.to(c, { oy: G.small ? -5 : -12, duration: .9, ease: "expo.out" }); ripple(c.lx + 30, c.cy, 0); }
     });
     tl.to(TH, { q: 1, duration: .7, ease: "power2.in" }, "+=1.25");
     tl.add(() => { c.el.classList.remove("is-on", "is-hit"); if (c.act === "escalate") gsap.to(c, { oy: 0, duration: 1.4, ease: "power3.inOut" }); if (c.act === "promise") gsap.to(c, { ox: 0, duration: 2.6, ease: "power2.inOut", delay: 1.4 }); }, "-=.3");
@@ -350,11 +529,12 @@
   const startLoop = () => {
     loopTl = gsap.timeline({ repeat: -1, repeatDelay: .2 });
     ORDER.forEach((c) => loopTl.add(follow(c), "+=.35"));
+    if (!heroOn) loopTl.pause();
   };
 
-  // scroll: time speeds up and carries the queue away
+  // scroll: time speeds up and carries the queue downstream; the masthead lifts away a little
   ST.create({ trigger: hero, start: "top top", end: "bottom top", scrub: true, onUpdate: (s) => { R.out = s.progress; } });
-  gsap.to(".ca-hero-top", { y: -70, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1 } });
+  gsap.to(".ca-mast", { y: -60, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1 } });
 
   onScreen(hero, (on) => {
     heroOn = on;
@@ -363,34 +543,30 @@
     if (loopTl) on ? loopTl.resume() : loopTl.pause();
   });
 
-  // intro, from the moment the curtain lifts
-  const h1Lines = $$(".ca-h1-l > span"), rise = $$(".ca-rise"), seal = $("[data-ca-seal]");
+  // intro, from the moment the curtain lifts: the channel draws itself downstream from the source
+  const h1Lines = $$(".ca-h1-l > span"), rise = $$(".ca-rise");
   gsap.set(h1Lines, { yPercent: 112 });
   gsap.set(rise, { opacity: 0, y: 26 });
   gsap.set(bws, { opacity: 0 });
   gsap.set(".ca-axis-l", { scaleX: 0 });
   gsap.set(ticks, { opacity: 0 });
   gsap.set(agentEl, { opacity: 0 });
-  gsap.set(".ca-seal-o", { strokeDashoffset: 351.9 });
-  gsap.set([".ca-seal-txt", ".ca-seal-q", ".ca-seal-i"], { opacity: 0 });
-  C.forEach((c) => (c.oy = 46));
+  C.forEach((c) => (c.oy = 40));
   R.front = 0;
   renderRiver(0);
   TF.ready.then(() => {
     const tl = gsap.timeline();
     tl.to(h1Lines, { yPercent: 0, duration: 1.25, stagger: .1, ease: "expo.out" }, 0)
       .to(rise, { opacity: 1, y: 0, duration: 1.1, stagger: .07, ease: "expo.out" }, .2)
-      .to(R, { front: 1, duration: 2.4, ease: "power2.out" }, 0)
-      .to(".ca-axis-l", { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, .3)
-      .to(ticks, { opacity: 1, duration: .6, stagger: .08 }, .9)
-      .to(agentEl, { opacity: 1, duration: .6 }, .7)
-      .to(".ca-seal-o", { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" }, 1)
-      .to([".ca-seal-i", ".ca-seal-txt", ".ca-seal-q"], { opacity: 1, duration: .8, stagger: .12 }, 1.6);
+      .to(agentEl, { opacity: 1, duration: .6 }, .2)
+      .to(R, { front: 1, duration: 2.4, ease: "power2.inOut" }, .2)
+      .to(".ca-axis-l", { scaleX: 1, duration: 1.8, ease: "expo.inOut" }, .3)
+      .to(ticks, { opacity: 1, duration: .6, stagger: .1 }, .9);
     C.forEach((c, k) => {
-      tl.to(c.el, { opacity: 1, duration: .7, ease: "power2.out" }, .55 + k * .16)
-        .to(c, { oy: 0, duration: 1.3, ease: "expo.out", onStart: () => ripple(G.fx + c.x + G.bw / 2, G.fy + c.y + G.ch / 2 + 20, 0) }, .55 + k * .16);
+      tl.to(c.el, { opacity: 1, duration: .7, ease: "power2.out" }, .8 + k * .18)
+        .to(c, { oy: 0, duration: 1.4, ease: "expo.out", onStart: () => ripple(G.fx + c.x + G.bw / 2, G.fy + c.y + G.ch / 2, 0) }, .8 + k * .18);
     });
-    tl.add(startLoop, 2.3);
+    tl.add(startLoop, 2.4);
     if (!heroOn) tl.progress(1);
   });
 
@@ -717,122 +893,185 @@
   onScreen(how, (on) => how.classList.toggle("ca-paused", !on));
 
   /* =====================================================================
-     WHAT IT DOES (light): cards rise in straight, staggered; the draft gets its label
+     WHAT IT DOES (light): two living panels rise at different rates; the route and the dial come alive in view
      ===================================================================== */
-  const doGrid = $("[data-ca-do]"), dcs = $$(".ca-dc"), dcStamp = $(".ca-dc-stamp");
+  const doSec = $(".ca-do"), pns = $$(".ca-pn"), pnWf = $(".ca-pn-wf"), pnPt = $(".ca-pn-pt");
+  // scroll parallax (translate only): the second panel trails the first
   const mm = gsap.matchMedia();
-  mm.add({ wide: "(min-width: 901px)", narrow: "(max-width: 900px)" }, (ctx) => {
-    const wide = ctx.conditions.wide;
-    const rest = wide ? [{ y: 0 }, { y: 34 }, { y: 10 }] : [{ y: 0 }, { y: 0 }, { y: 0 }];
-    gsap.set(dcStamp, { opacity: 0, y: -10 });
-    const slamDraft = () => gsap.to(dcStamp, { opacity: 1, y: 0, duration: .8, ease: "expo.out", delay: .2 });
-    if (wide) {
-      gsap.set(dcs, { opacity: 0 });
-      ST.create({ trigger: doGrid, start: "top 82%", once: true, onEnter: () => {
-        gsap.fromTo(dcs, { opacity: 0, y: 180, scale: .92 }, { opacity: 1, y: (i) => rest[i].y, scale: 1, duration: 1.5, stagger: .13, ease: "expo.out", onComplete: slamDraft });
-      } });
-    } else {
-      dcs.forEach((c, i) => {
-        gsap.set(c, { opacity: 0 });
-        ST.create({ trigger: c, start: "top 88%", once: true, onEnter: () => gsap.fromTo(c, { opacity: 0, y: 110, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: 1.3, ease: "expo.out", onComplete: i === 2 ? slamDraft : null }) });
+  mm.add("(min-width: 901px)", () => {
+    gsap.fromTo(pns, { y: (i) => [70, 190][i] }, { y: 0, ease: "none", scrollTrigger: { trigger: "[data-ca-pns]", start: "top bottom", end: "top 25%", scrub: 1 } });
+  });
+
+  // 01 · borrowers travel the follow-up route, stopping at each station; their status appears where they end up
+  const wfTls = [];
+  const wfBuild = () => {
+    wfMeasure();
+    wfToks.forEach((el, i) => {
+      const T = TRIP[i], lut = LUT[T.r], pr = { s: 0, lag: 0, a: 1 }, tr = trails[i];
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.1 + i * .2, delay: i * 1.45, paused: true });
+      // the trail stretches while the traveller moves and gathers under it when it stops
+      let last = 0;
+      const draw = () => { const v = Math.abs(pr.s - last); last = pr.s; pr.lag += (Math.min(.09, v * 7) - pr.lag) * .35; wfPlace(el, T.r, pr.s, tr, pr.lag, pr.a); };
+      tl.set(el, { opacity: 0 }).set(pr, { s: 0, lag: 0, a: 1, onComplete: () => { last = 0; draw(); } })
+        .add(() => el.classList.remove("is-gold", "is-alert", "is-tag"))
+        .to(el, { opacity: 1, duration: .35 });
+      let at = 0;
+      T.stops.forEach((st) => {
+        const to = lut.at[st], dist = (to - at) * lut.L;
+        tl.to(pr, { s: to, duration: .45 + dist / 300, ease: "power2.inOut", onUpdate: draw })
+          .to(pr, { lag: 0, duration: .3, onUpdate: () => wfPlace(el, T.r, pr.s, tr, pr.lag, pr.a) })
+          .add(() => { const s = wfStations[st]; if (!s) return; s.classList.remove("is-hit"); void s.offsetWidth; s.classList.add("is-hit"); });
+        if (st !== T.end) tl.to({}, { duration: .2 });
+        at = to;
       });
-    }
-  });
-  // pointer: the card lifts, a light follows the cursor (--mx/--my), and its drawing slides a few pixels (translate parallax)
-  if (TF.fine) $$(".ca-dc-in").forEach((el) => {
-    const art = $(".ca-dc-art", el), q = (t, p) => gsap.quickTo(t, p, { duration: .8, ease: "power3" });
-    const lift = q(el, "y"), ax = art ? q(art, "x") : null, ay = art ? q(art, "y") : null;
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
-      el.style.setProperty("--mx", `${(u * 100).toFixed(1)}%`); el.style.setProperty("--my", `${(v * 100).toFixed(1)}%`);
-      if (ax) { ax((u - .5) * 14); ay((v - .5) * 10); }
-    }, { passive: true });
-    el.addEventListener("pointerenter", () => { lift(-10); el.classList.add("is-lit"); });
-    el.addEventListener("pointerleave", () => { lift(0); if (ax) { ax(0); ay(0); } el.classList.remove("is-lit"); });
-  });
-  const doSec = $(".ca-do"); doSec.classList.add("ca-paused");
-  onScreen(doSec, (on) => doSec.classList.toggle("ca-paused", !on), "100px");
+      tl.add(() => { if (T.cls) el.classList.add(T.cls); el.classList.add("is-tag"); })
+        .to({}, { duration: 1.9 })
+        .to(el, { opacity: 0, duration: .45 })
+        .to(pr, { a: 0, duration: .45, onUpdate: () => wfPlace(el, T.r, pr.s, tr, pr.lag, pr.a) }, "<")
+        .add(() => el.classList.remove("is-tag"));
+      wfTls.push(tl);
+    });
+  };
+  const wfStations = wfSt;
+  if (wf) { wfBuild(); addEventListener("resize", () => { wfMeasure(); }); }
+
+  // 02 · the dial counts down to the promised date; the ledger is scanned row by row
+  const led = $("[data-ca-led]"), ledRows = $$(".ca-led-r", led || document), scan = $("[data-ca-scan]");
+  const dp = { d: DIAL.from };
+  const dialTl = gsap.timeline({ repeat: -1, paused: true, onUpdate: () => setDial(dp.d) });
+  dialTl.set(dp, { d: DIAL.from });
+  for (let d = DIAL.from + 1; d <= DIAL.due; d++) dialTl.to(dp, { d, duration: .34, ease: "power2.inOut" }, "+=.12");
+  dialTl.add(() => { dialEl.classList.remove("is-due"); void dialEl.offsetWidth; dialEl.classList.add("is-due"); scanTo(0); })
+    .to({}, { duration: 2.2 })
+    .to(dp, { d: DIAL.from, duration: 1.1, ease: "expo.inOut" })
+    .add(() => dialEl.classList.remove("is-due"))
+    .to({}, { duration: .5 });
+  setDial(DIAL.from);
+  const rowY = () => ledRows.map((r) => r.offsetTop);
+  let ry = [], scanI = 0;
+  const scanTo = (i) => {
+    if (!scan || !ledRows.length) return;
+    if (!ry.length) ry = rowY();
+    scanI = i;
+    gsap.to(scan, { y: ry[i], duration: .7, ease: "expo.out", overwrite: true });
+    const r = ledRows[i]; r.classList.remove("is-scan"); void r.offsetWidth; r.classList.add("is-scan");
+  };
+  const scanTl = gsap.timeline({ repeat: -1, paused: true });
+  [1, 2, 3].forEach((i) => scanTl.add(() => scanTo(i), "+=1.35"));
+  scanTl.to({}, { duration: 1.35 });
+  addEventListener("resize", () => { ry = rowY(); if (scan) gsap.set(scan, { y: ry[scanI] || 0 }); });
+
+  // entrance once, then the loops run only while each panel is on screen
+  const doEnter = (pn, parts, after) => {
+    gsap.set(parts, { opacity: 0, y: 18 });
+    ST.create({ trigger: pn, start: "top 78%", once: true, onEnter: () => gsap.to(parts, { opacity: 1, y: 0, duration: 1, stagger: .07, ease: "expo.out", onComplete: after }) });
+  };
+  let wfLive = false, ptLive = false, wfOn = false, ptOn = false;
+  const wfRun = () => wfTls.forEach((t) => (wfLive && wfOn ? t.resume() : t.pause()));
+  const ptRun = () => { [dialTl, scanTl].forEach((t) => (ptLive && ptOn ? t.resume() : t.pause())); };
+  if (pnWf) {
+    doEnter(pnWf, $$(".ca-ws", pnWf), () => { wfLive = true; wfRun(); });
+    onScreen(pnWf, (on) => { wfOn = on; pnWf.classList.toggle("ca-paused", !on); wfRun(); }, "60px");
+  }
+  if (pnPt) {
+    gsap.set(dialArc, { opacity: 0 });
+    doEnter(pnPt, [dialEl, ...ledRows], () => { gsap.to(dialArc, { opacity: 1, duration: .5 }); scanTo(0); ptLive = true; ptRun(); });
+    onScreen(pnPt, (on) => { ptOn = on; pnPt.classList.toggle("ca-paused", !on); ptRun(); }, "60px");
+  }
 
   /* =====================================================================
-     OVERDUE THIS WEEK (light): 38 tokens land, 21 are sealed gold by a promise and sort themselves to the front,
-     then the recovered money flies off the promised tokens and stacks up coin by coin
+     OVERDUE THIS WEEK (pinned, scrubbed): every stage follows the scroll position, and runs backwards on the way up.
+     1 tokens fly in and settle (38) · 2 twenty-one turn gold (21) · 3 they sort · 4 coins stack, Recovered counts to ₹1.4L · hold
      ===================================================================== */
-  const mtSec = $(".ca-mt");
+  const mtSec = $(".ca-mt"), mtPin = $("[data-ca-mtpin]"), mtBar = $("[data-ca-mtbar]");
   const [nB, nP, nR] = $$("[data-ca-n]", wk);
-  const setNum = (el, v) => { const dec = (el.dataset.caN.split(".")[1] || "").length; el.textContent = (el.dataset.prefix || "") + v.toFixed(dec) + (el.dataset.suffix || ""); };
   const shuffle = (n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const brB = $("[data-ca-brk='b']"), brP = $("[data-ca-brk='p']");
-  // token i (i < 21) is one of the promised; it starts in a random slot ("home") and ends in its sorted slot ("fin")
-  const home = shuffle(WK.n), fin = new Array(WK.n);
+  const brB = $("[data-ca-brk='b']"), brP = $("[data-ca-brk='p']"), stackBase = $(".ca-stack-base");
+  // token i (i < 21) is one of the promised; it lands in a random slot ("home") and ends in its sorted slot ("fin")
+  const home = shuffle(WK.n), fin = new Array(WK.n), landOrder = shuffle(WK.n), sealOrder = shuffle(WK.gold);
+  const scat = toks.map(() => [Math.random() * 1.1 - .05, Math.random() * 2.6 - .8, Math.random()]);
   { const g = [], r = []; for (let i = 0; i < WK.n; i++) (i < WK.gold ? g : r).push(i); g.sort((a, b) => home[a] - home[b]); r.sort((a, b) => home[a] - home[b]); g.forEach((ti, k) => (fin[ti] = k)); r.forEach((ti, k) => (fin[ti] = WK.gold + k)); }
-  let wkTl = null, wkDone = false;
-  const scatter = () => {
-    const gw = wkGrid.clientWidth;
-    toks.forEach((t) => gsap.set(t, { x: (Math.random() * 1.04 - .04) * gw, y: (Math.random() * 2.5 - .9) * WL.gh, scale: .35, opacity: 0 }));
+  const WT = { land: .05, landDur: .9, g0: 0, gStep: .075, s0: 0, c0: 0, cStep: .14, cDur: .85, cEnd: 0, end: 0 };
+  const lastN = { b: -1, p: -1, r: -1 };
+  const setN = (el, txt, key, v) => { if (lastN[key] === v) return; lastN[key] = v; el.textContent = txt; };
+  const renderCounts = (t) => {
+    const landed = t < .3 ? 0 : Math.min(WK.n, Math.floor((t - .3) / WT.land) + 1);
+    const sealed = t < WT.g0 + .3 ? 0 : Math.min(WK.gold, Math.floor((t - WT.g0 - .3) / WT.gStep) + 1);
+    const rec = Math.round(14 * clamp(0, 1, (t - WT.c0 - .2) / (WT.cEnd - WT.c0 - .2))) / 10;
+    setN(nB, String(landed), "b", landed);
+    setN(nP, String(sealed), "p", sealed);
+    setN(nR, "₹" + rec.toFixed(1) + "L", "r", rec);
+    wk.classList.toggle("is-live", t >= WT.cEnd);
   };
-  layoutWeek(); scatter();
-  gsap.set(coins, { opacity: 0 });
-  gsap.set([brB, brP], { scaleX: 0 });
-  gsap.set(".ca-stack-base", { scaleX: 0 });
-  [nB, nP, nR].forEach((n) => setNum(n, 0));
-  const finishWeek = () => { wkDone = true; finalWeek(); setNum(nB, WK.n); setNum(nP, WK.gold); nR.textContent = "₹1.4L"; };
-
-  const playWeek = () => {
+  let wkTl = null;
+  const buildWeek = () => {
+    const keep = wkTl ? wkTl.progress() : 0;
+    if (wkTl) wkTl.kill();
     layoutWeek();
-    const tl = (wkTl = gsap.timeline({ onComplete: finishWeek }));
-    // 1 · they land, in no particular order
-    let landed = 0;
-    shuffle(WK.n).forEach((ti, k) => {
-      const [x, y] = slotXY(home[ti]);
-      tl.to(toks[ti], { x, y, scale: 1, opacity: 1, duration: 1.1, ease: "expo.out", onStart: () => setNum(nB, ++landed) }, k * .03);
+    const tl = gsap.timeline({ paused: true, onUpdate: () => renderCounts(tl.time()) });
+    const gw = wkGrid.clientWidth;
+    // 1 · they fly in from all over and settle in no particular order
+    landOrder.forEach((ti, k) => {
+      const [x, y] = slotXY(home[ti]), [u, v] = scat[ti];
+      tl.fromTo(toks[ti], { x: u * gw, y: v * WL.gh - 40, scale: .3, opacity: 0 }, { x, y, scale: 1, opacity: 1, duration: WT.landDur, ease: "expo.out", immediateRender: true }, k * WT.land);
+      toks[ti].style.setProperty("--c", Math.floor(fin[ti] / WK.rows));
     });
-    tl.to(brB, { scaleX: 1, duration: 1.2, ease: "expo.inOut" }, .3)
-      .to(".ca-stack-base", { scaleX: 1, duration: 1.2, ease: "expo.inOut" }, .5);
+    const landEnd = (WK.n - 1) * WT.land + WT.landDur;
+    tl.fromTo(brB, { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "expo.inOut", immediateRender: true }, .3)
+      .fromTo(stackBase, { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "expo.inOut", immediateRender: true }, .5);
     // 2 · promises: a ring draws round each one, then it turns gold
-    let sealed = 0;
-    const t1 = 1.75;
-    shuffle(WK.gold).forEach((ti, k) => {
-      const t0 = t1 + k * .075, el = toks[ti];
-      tl.to($(".ca-wt-ring", el), { strokeDashoffset: 0, duration: .55, ease: "power2.inOut" }, t0)
-        .to($(".ca-wt-gold", el), { opacity: 1, duration: .35, ease: "power1.out", onStart: () => { el.classList.add("is-gold"); setNum(nP, ++sealed); } }, t0 + .35);
+    WT.g0 = landEnd + .35;
+    sealOrder.forEach((ti, k) => {
+      const t0 = WT.g0 + k * WT.gStep, el = toks[ti];
+      tl.fromTo($(".ca-wt-ring", el), { strokeDashoffset: 150.8 }, { strokeDashoffset: 0, duration: .5, ease: "power2.inOut", immediateRender: true }, t0)
+        .fromTo($(".ca-wt-gold", el), { opacity: 0 }, { opacity: 1, duration: .3, ease: "power1.out", immediateRender: true }, t0 + .3);
     });
     // 3 · they sort themselves: the promised hop forward over the top, the rest slide back underneath
-    const tS = t1 + WK.gold * .075 + .75;
+    WT.s0 = WT.g0 + (WK.gold - 1) * WT.gStep + .6 + .45;
     toks.forEach((el, ti) => {
-      const a = home[ti], b = fin[ti]; el.style.setProperty("--c", Math.floor(b / WK.rows));
+      const a = home[ti], b = fin[ti];
       if (a === b) return;
       const [, y0] = slotXY(a), [x1, y1] = slotXY(b), up = ti < WK.gold;
-      const mid = up ? Math.min(y0, y1) - WL.p * .34 : Math.max(y0, y1) + WL.p * .22;
-      const at = tS + b * .011;
+      const mid = up ? Math.min(y0, y1) - WL.p * .38 : Math.max(y0, y1) + WL.p * .24;
+      const at = WT.s0 + b * .012;
       tl.to(el, { x: x1, duration: 1.15, ease: "power2.inOut" }, at)
         .to(el, { keyframes: [{ y: mid, duration: .58, ease: "power2.out" }, { y: y1, duration: .57, ease: "power2.in" }] }, at);
     });
-    tl.to(brP, { scaleX: 1, duration: 1, ease: "expo.inOut" }, tS + 1.2);
-    // 4 · recovered: coins leave the promised tokens and stack up
-    const tC = tS + 1.5, rv = { v: 0 };
-    tl.add(() => wk.classList.add("is-live"), tC);
-    tl.to(rv, { v: 1.4, duration: WK.coins * .11 + .9, ease: "power1.inOut", onUpdate: () => setNum(nR, rv.v) }, tC);
+    tl.fromTo(brP, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "expo.inOut", immediateRender: true }, WT.s0 + 1.1);
+    // 4 · recovered: coins leave the promised tokens and stack up, and the number counts with them
+    WT.c0 = WT.s0 + 1.15 + WK.n * .012 + .3;
+    const gr = wkGrid.getBoundingClientRect(), sr = stackEl.getBoundingClientRect();
     coins.forEach((coin, i) => {
-      const src = (i * 5) % WK.gold, ty = -i * WL.cp, pr = { t: 0 };
-      let sx = 0, sy = 0;
-      tl.to(pr, {
-        t: 1, duration: .85, ease: "power1.inOut",
-        onStart: () => {
-          const gr = wkGrid.getBoundingClientRect(), sr = stackEl.getBoundingClientRect(), [x, y] = slotXY(src);
-          sx = gr.left + x + WL.ts / 2 - WL.cw / 2 - sr.left;
-          sy = gr.top + y + WL.ts / 2 - 10 - (sr.top + sr.height - 20);
-          gsap.set(coin, { opacity: 1 });
-          gsap.fromTo(toks[src], { scale: .86 }, { scale: 1, duration: .6, ease: "expo.out" });
-        },
-        onUpdate: () => { const t = pr.t; gsap.set(coin, { x: lerp(sx, 0, t), y: lerp(sy, ty, t) - Math.sin(Math.PI * t) * 120, scaleX: lerp(.16, 1, t) }); },
-      }, tC + i * .11);
+      const src = (i * 5) % WK.gold, [x, y] = slotXY(src), ty = -i * WL.cp, pr = { t: 0 };
+      const sx = gr.left + x + WL.ts / 2 - WL.cw / 2 - sr.left, sy = gr.top + y + WL.ts / 2 - 10 - (sr.top + sr.height - 20);
+      const draw = () => {
+        const t = pr.t, k = t * t * (3 - 2 * t);
+        coin.style.opacity = t > .001 ? 1 : 0;
+        coin.style.transform = `translate3d(${lerp(sx, 0, k).toFixed(1)}px,${(lerp(sy, ty, k) - Math.sin(Math.PI * t) * 110).toFixed(1)}px,0) scaleX(${lerp(.18, 1, k).toFixed(3)})`;
+      };
+      draw();
+      tl.fromTo(pr, { t: 0 }, { t: 1, duration: WT.cDur, ease: "none", onUpdate: draw, immediateRender: true }, WT.c0 + i * WT.cStep);
     });
+    WT.cEnd = WT.c0 + (WK.coins - 1) * WT.cStep + WT.cDur;
+    // 5 · it settles: ₹1.4L holds on screen before the pin lets go
+    tl.to({}, { duration: 1.6 }, WT.cEnd);
+    WT.end = tl.duration();
+    for (const k in lastN) lastN[k] = -1;
+    wkTl = tl;
+    tl.progress(keep);
+    renderCounts(tl.time());
   };
-  ST.create({ trigger: wk, start: "top 72%", once: true, onEnter: playWeek });
-  let wkW = innerWidth;
-  addEventListener("resize", () => { if (Math.abs(innerWidth - wkW) < 2) return; wkW = innerWidth; if (wkDone) finalWeek(); else if (wkTl) { wkTl.progress(1); } else { layoutWeek(); scatter(); } });
+  const wkP = { p: 0 };
+  const renderWk = () => { if (wkTl) wkTl.progress(wkP.p); if (mtBar) mtBar.style.transform = `scaleX(${wkP.p.toFixed(4)})`; };
+  buildWeek();
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: mtPin, start: "top top", end: () => "+=" + Math.round(innerHeight * (innerWidth < 700 ? 2.8 : 3.2)),
+      pin: mtPin, scrub: .7, anticipatePin: 1, invalidateOnRefresh: true,
+      onRefresh: () => { buildWeek(); renderWk(); },
+    },
+  }).to(wkP, { p: 1, ease: "none", onUpdate: renderWk });
   onScreen(mtSec, (on) => mtSec.classList.toggle("ca-paused", !on), "100px");
-
 
   /* =====================================================================
      WHO IT'S FOR (light): three cards slide straight apart from one stack; each round seal draws its ring
