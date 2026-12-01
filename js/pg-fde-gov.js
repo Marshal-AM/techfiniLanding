@@ -1,628 +1,600 @@
-/* TechFini · FDE · Security and governance · "A working day at your gate"   (styles: css/pg-fde-gov.css)
-   A pinned scene scrubbed by one clock, 10:02 to 15:20. A living dial (a sweeping second light, minute marks that light in
-   sequence, a glowing arc for the hours of the day) and rolling odometer digits keep time. One canvas draws everything that
-   moves in the background: a dotted board with data pulses, a field per environment (rising motes in Development, test lanes in
-   Testing, a lattice that ripples in Production), comets running the borders of live zones, the circuit traces the change rides,
-   the access token between Development and Testing, the change's trail and orbiting motes, shockwaves and sparks.
-   The DOM on top carries every fact: log rows type in with a scramble, the lock at your change control opens (bolts slide,
-   shackle lifts, a ring seal draws), Production lights in your colour, and the test access is cut.
-   Then the seven controls draw in on one audit line that a pulse keeps running through.
-   Transform and opacity only (plus stroke-dashoffset on small strokes). Every loop stops off screen. */
+/* TechFini · FDE page · Security and governance · "Rings of trust"
+   Three concentric rings of light: Development (outer), Testing, and Production (an ivory vault ring with one gate).
+   Gold is the FDE, ivory is your team. The FDE is a gold comet that weaves a seven-lobed orbit, only across the rings it
+   has been granted. One change (v3) spirals inward, is swept by a test pass, waits at your gate as CR-118, the gate opens
+   only when your ivory light closes the ring, your team carries the change into the core, the test access unwinds, and
+   finally the system settles to the centre and seven gold arcs seal it: one per control.
+   One WebGL canvas, two tiny programs: every ring, gate, tick and arc is one static mesh whose look comes from 22 uniform
+   slots; every comet and grain of light is one static point buffer animated in the vertex shader (plus 96 trail points).
+   The DOM carries only the words. Loaded deferred from the fd-gov section; reads window.TF from js/site.js. */
 (() => {
   "use strict";
   const TF = window.TF;
   const sec = document.querySelector(".fd-gov");
   if (!TF || !TF.gsap || !sec) return;
   const { gsap, ScrollTrigger: ST, $, $$, reduce } = TF;
-  const TAU = Math.PI * 2;
+  const stage = $("[data-fgv]", sec);
+  if (!stage) return;
+  const scene = $(".fgv-scene", stage), cv = $(".fgv-gl", stage);
+
+  const D = Math.PI / 180;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const sm = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const io3 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
-  const E = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const EO = (x) => 1 - Math.pow(1 - x, 3);
-  const isPhone = () => innerWidth < 761;
-  const DPR = () => Math.min(devicePixelRatio || 1, isPhone() ? 1.5 : 1.75);
-  const fx = (n) => n.toFixed(1);
-  // tiny deterministic random, so the fields look the same on every visit
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const bump = (x, a, b) => sm((x - a) / ((b - a) * 0.35)) * (1 - sm((x - a - (b - a) * 0.35) / ((b - a) * 0.65)));
+  const PORT_Q = "(max-width: 760px), (max-aspect-ratio: 9/10)";
 
-  /* ======================= elements ======================= */
-  const pinEl = $("[data-fd-gov]", sec), cv = $(".fdg-cv", sec), ctx = cv.getContext("2d");
-  const envs = $(".fd-envs", sec), dev = $(".is-dev", envs), test = $(".is-test", envs), prod = $(".is-prod", envs), gate = $(".fd-gate", envs);
-  const arm = $(".fd-gate-arm", gate), cr = $(".fd-cr", gate), lockEl = $(".fdg-lock", gate), bolts = $$(".fdg-bolts b", gate);
-  const seal = $(".l-seal", lockEl), shk = $(".l-shk", lockEl), hole = $(".l-hole", lockEl), okL = $(".l-ok", lockEl);
-  const pkt = $(".fd-pkt", envs), dial = $(".fdg-dial", sec), glow = $(".fdg-glow", sec);
-  const keys = [$(".fdg-key", dev), $(".fdg-key", test)], keyStroke = keys.map((k) => $$("circle, path:not(.fdg-x)", k)), slash = $(".fdg-x", keys[1]);
-  const avs = [$(".fd-av", dev), $(".fd-av", test)];
-  const bars = $$(".fdg-bar b", test), okT = $$(".fdg-ok path", test), okP = $$(".fdg-ok path", prod);
-  const log = $(".fd-log", sec), logs = $$("li", log);
-  const nowT = $(".fd-now-t", sec), nowS = $(".fd-now-s", sec);
-  const dayR = $(".fdg-day-r", sec), dayFill = $(".fdg-day-fill", sec), dayHead = $(".fdg-day-head", sec);
-  const TIMES = logs.map((l) => { const [h, m] = $("time", l).textContent.split(":").map(Number); return h * 60 + m; });
-  const TXT = logs.map((l) => [$("span", l).textContent, $("em", l).textContent]);
-  const D0 = 600, D1 = 960; // the day rail runs 10:00 to 16:00
+  /* =====================================================================
+     the drawing, in units of u (the Development ring's radius), angles clockwise from 3 o'clock (y down)
+     ===================================================================== */
+  const RD = 1, RT = 0.7, RP = 0.42, RS = 1.3, RH = 1.375, RL = 1.44;
+  const RT2 = 0.79, RP2 = 0.6;            // in the final seal the inner rings open up so the core can hold the words
+  const K = 7;                             // lobes of the FDE's woven orbit
+  const ARC = 360 / 7;
+  const E = { devB: 0, tstB: 1, prdB: 2, gateL: 3, gateR: 4, devG: 5, tstG: 6, prdL: 7, rip: 8, sHair: 9, arc: 10, devT: 17, sealT: 18, scan: 19, core: 20, posts: 21 };
+  const NE = 22;
+  const ELS = [];
+  const ring = (id, r, a0, a1) => ELS.push({ id, k: 0, r, a0: a0 * D, a1: a1 * D });
+  const ticks = (id, arr) => ELS.push({ id, k: 1, arr });
+  ring(E.devB, RD, -90, 270);
+  ring(E.tstB, RT, -90, 270);
+  ring(E.prdB, RP, -75, 255);              // eleven ivory segments: the twelfth cell is the gate
+  ring(E.gateL, RP, -101.7, -90);
+  ring(E.gateR, RP, -90, -78.3);
+  ring(E.devG, RD, -90, 270);
+  ring(E.tstG, RT, -90, 270);
+  ring(E.prdL, RP, -75, 255);
+  ring(E.rip, 1, -90, 270);
+  ring(E.sHair, RH, -90, 270);
+  for (let i = 0; i < 7; i++) { const c = -90 + i * ARC; ring(E.arc + i, RS, c - ARC / 2 + 3.4, c + ARC / 2 - 3.4); }
+  ticks(E.devT, Array.from({ length: 120 }, (_, i) => [-90 + i * 3, 1.035, i % 10 === 0 ? 1.085 : 1.058]));
+  ticks(E.sealT, Array.from({ length: 70 }, (_, i) => { const a = -90 + i * (360 / 70); return [a, RH + 0.018, i % 10 === 0 ? RH + 0.05 : RH + 0.034]; }));
+  ring(E.scan, RT, -90, 270);
+  ring(E.core, 0.16, -90, 270);
+  ticks(E.posts, [[-105, RP - 0.045, RP + 0.045], [-75, RP - 0.045, RP + 0.045]]);
 
-  /* ---------- odometer digits ---------- */
-  const mkCol = (n, cls = "") => {
-    const c = document.createElement("span"), s = document.createElement("span");
-    c.className = "fdg-col " + cls; s.className = "fdg-strip";
-    s.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span>${i % n}</span>`).join("");
-    c.appendChild(s); return s;
-  };
-  const hhEl = $(".fd-hh", sec), mmEl = $(".fd-mm", sec);
-  hhEl.textContent = ""; mmEl.textContent = "";
-  const strips = [mkCol(10, "is-one"), mkCol(10), mkCol(6), mkCol(10)];
-  hhEl.append(strips[0].parentNode, strips[1].parentNode); mmEl.append(strips[2].parentNode, strips[3].parentNode);
-  const lastPos = [-1, -1, -1, -1];
-  const setPos = (i, p) => { if (Math.abs(p - lastPos[i]) < .002) return; lastPos[i] = p; strips[i].style.transform = `translate3d(0,${(-p * 1.06).toFixed(4)}em,0)`; };
-  const odo = (m) => {
-    const mm = ((m % 60) + 60) % 60, h = Math.floor(m / 60);
-    // each minute sits, then rolls over quickly, like a mechanical counter
-    const fl = Math.floor(mm), q = mm - fl, k = q < .35 ? 0 : q > .75 ? 1 : (q - .35) / .4, r = k * k * (3 - 2 * k);
-    const ones = (fl % 10) + r, c1 = fl % 10 === 9 ? r : 0, cH = fl === 59 ? r : 0;
-    setPos(3, ones);
-    setPos(2, Math.floor(fl / 10) + c1);
-    setPos(1, (h % 10) + cH);
-    setPos(0, Math.floor(h / 10) + (h % 10 === 9 ? cH : 0));
-  };
-
-  /* ---------- log furniture: spine, highlight bars, flashes ---------- */
-  const spine = document.createElement("i"); spine.className = "fdg-spine"; spine.setAttribute("aria-hidden", "true"); spine.innerHTML = "<b></b><i></i>";
-  log.prepend(spine);
-  const spFill = $("b", spine), spHead = $("i", spine);
-  logs.forEach((l) => {
-    const hl = document.createElement("i"); hl.className = "fdg-hl"; l.prepend(hl);
-    const fl = document.createElement("i"); fl.className = "fdg-fl"; $("time", l).appendChild(fl);
-  });
-  const hls = logs.map((l) => $(".fdg-hl", l)), fls = logs.map((l) => $(".fdg-fl", l)), lspans = logs.map((l) => $("span", l));
-
-  /* ---------- day rail pips ---------- */
-  const pips = TIMES.map((m) => { const p = document.createElement("span"); p.className = "fdg-pip"; p.style.left = `${((m - D0) / (D1 - D0)) * 100}%`; p.innerHTML = `<b>${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}</b>`; dayR.appendChild(p); return p; });
-
-  /* ---------- text effects ---------- */
-  const GL = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789/#·:-";
-  const scramble = (el, txt, dur = .7) => {
-    if (el._tw) el._tw.kill();
-    const o = { p: 0 };
-    el._tw = gsap.to(o, { p: 1, duration: dur, ease: "none", onUpdate: () => {
-      const n = Math.floor(o.p * txt.length * 1.15);
-      let s = "";
-      for (let i = 0; i < txt.length; i++) s += i < n || txt[i] === " " ? txt[i] : GL[(Math.random() * GL.length) | 0];
-      el.textContent = s;
-    }, onComplete: () => { el.textContent = txt; } });
-  };
-  const words = (el, txt) => {
-    el.innerHTML = txt.split(" ").map((w) => `<span class="fdg-wd"><span>${w}</span></span>`).join("");
-    return $$(".fdg-wd > span", el);
+  const buildLines = () => {
+    const out = [];
+    const v = (th, r, s, id, t, k) => out.push(th, r, s, id, t, k);
+    ELS.forEach((e) => {
+      if (e.k === 0) {
+        const span = e.a1 - e.a0, n = Math.max(8, Math.ceil(Math.abs(span) / D));
+        for (let i = 0; i < n; i++) {
+          const ta = i / n, tb = (i + 1) / n, A = e.a0 + span * ta, B = e.a0 + span * tb;
+          v(A, e.r, -1, e.id, ta, 0); v(A, e.r, 1, e.id, ta, 0); v(B, e.r, 1, e.id, tb, 0);
+          v(A, e.r, -1, e.id, ta, 0); v(B, e.r, 1, e.id, tb, 0); v(B, e.r, -1, e.id, tb, 0);
+        }
+      } else {
+        const n = e.arr.length;
+        e.arr.forEach(([th, r0, r1], i) => {
+          const t = n > 1 ? i / (n - 1) : 0, a = th * D;
+          v(a, r0, -1, e.id, t, 1); v(a, r0, 1, e.id, t, 1); v(a, r1, 1, e.id, t, 1);
+          v(a, r0, -1, e.id, t, 1); v(a, r1, 1, e.id, t, 1); v(a, r1, -1, e.id, t, 1);
+        });
+      }
+    });
+    return new Float32Array(out);
   };
 
-  /* ======================= geometry (pin-local CSS px) ======================= */
-  let W = 0, H = 0, G = {}, ROUTE = null;
-  const rel = (el) => { const P = pinEl.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - P.left, y: r.top - P.top, w: r.width, h: r.height, cx: r.left - P.left + r.width / 2, cy: r.top - P.top + r.height / 2 }; };
-  // 45° router: straight, then one diagonal in the middle, then straight
-  const route = (a, b) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], ax = Math.abs(dx), ay = Math.abs(dy), sx = Math.sign(dx), sy = Math.sign(dy);
-    if (ay < .5 || ax < .5) return [a, b];
-    if (ax >= ay) { const h = (ax - ay) / 2; return [a, [a[0] + sx * h, a[1]], [b[0] - sx * h, b[1]], b]; }
-    const v = (ay - ax) / 2; return [a, [a[0], a[1] + sy * v], [b[0], b[1] - sy * v], b];
+  /* =====================================================================
+     WebGL
+     ===================================================================== */
+  const LVS = `
+  precision highp float;
+  attribute vec4 aG; attribute vec2 aK;
+  uniform vec2 uRes, uC, uRot; uniform float uU, uDpr;
+  uniform vec4 uA[${NE}]; uniform vec4 uB[${NE}];
+  varying float vD, vT, vHW, vGl; varying vec4 vA; varying float vDash;
+  void main() {
+    int id = int(aG.w + 0.5);
+    vec4 A = uA[id]; vec4 B = uB[id];
+    float th = aG.x + (id == 17 ? uRot.x : id == 18 ? uRot.y : 0.0);
+    vec2 dir = vec2(cos(th), sin(th));
+    vec2 p = uC + dir * aG.y * B.z * uU;
+    vec2 n = aK.y < 0.5 ? dir : vec2(-dir.y, dir.x);
+    float hw = B.x * 0.5 + B.y + 1.0;
+    p += n * aG.z * hw;
+    vD = aG.z * hw * uDpr; vHW = B.x * 0.5 * uDpr; vGl = B.y * uDpr; vT = aK.x; vA = A; vDash = B.w;
+    if (A.x < 0.002 || A.w <= A.z) p = vec2(-1.0e4);
+    vec2 c = p / uRes * 2.0 - 1.0;
+    gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
+  }`;
+  const LFS = `
+  precision mediump float;
+  varying float vD, vT, vHW, vGl; varying vec4 vA; varying float vDash;
+  vec3 hue(float h) {
+    vec3 g0 = vec3(0.78, 0.76, 0.71), g1 = vec3(0.96, 0.76, 0.33), g2 = vec3(1.0, 0.965, 0.9);
+    return h < 1.0 ? mix(g0, g1, h) : mix(g1, g2, h - 1.0);
+  }
+  void main() {
+    float d = abs(vD);
+    float core = clamp(vHW + 0.55 - d, 0.0, 1.0);
+    float gs = max(vGl * 0.5, 0.001);
+    float glow = vGl > 0.0 ? exp(-d * d / (gs * gs)) * 0.3 + exp(-d / (gs * 1.6)) * 0.08 : 0.0;
+    float t = vT;
+    float m = smoothstep(vA.z - 0.0015, vA.z + 0.0015, t) * (1.0 - smoothstep(vA.w - 0.0015, vA.w + 0.0015, t));
+    if (vDash > 0.0) { float f = abs(fract(t * vDash) - 0.5); m *= 1.0 - smoothstep(0.382, 0.398, f); }
+    float hb = vA.w < 1.0 ? exp(-max(vA.w - t, 0.0) * 70.0) * 1.6 : 0.0;
+    float I = (core + glow) * vA.x * m * (1.0 + hb);
+    if (I < 0.002) discard;
+    gl_FragColor = vec4(hue(vA.y) * I, 1.0);
+  }`;
+  const PVS = `
+  precision highp float;
+  attribute vec4 aP; attribute vec4 aQ;
+  uniform vec2 uRes, uC; uniform float uU, uDpr, uT, uAmb;
+  uniform vec4 uRos, uBand, uCore;
+  uniform vec4 uH[4]; uniform vec3 uHc[4];
+  varying vec3 vC; varying float vA, vK;
+  void main() {
+    vec3 GOLD = vec3(0.95, 0.74, 0.32), GOLDL = vec3(1.0, 0.89, 0.55), IVY = vec3(1.0, 0.97, 0.9);
+    float ty = aP.x; vec2 p = vec2(-1.0e4); float sz = 2.0; float a = 0.0; vec3 c = GOLD; vK = 0.0;
+    if (ty < 0.5) {
+      float th = uRos.z - aP.y * 2.7;
+      float r = uRos.x + uRos.y * sin(${K}.0 * th);
+      p = uC + vec2(cos(th), sin(th)) * r * uU;
+      float f = 1.0 - aP.y;
+      a = pow(f, 1.6) * uRos.w * (0.8 + 0.4 * aQ.x);
+      sz = 1.1 + 1.9 * f * f;
+      c = mix(GOLD, GOLDL, f * f);
+    } else if (ty < 1.5) {
+      float th = aP.y + uT * (0.015 + 0.04 * aP.w);
+      float r = mix(uBand.x, uBand.y, aP.z);
+      float rr = uRos.x + uRos.y * sin(${K}.0 * th);
+      float nr = exp(-pow((r - rr) / 0.03, 2.0));
+      p = uC + vec2(cos(th), sin(th)) * r * uU + vec2(sin(uT * 0.7 + aQ.x * 40.0), cos(uT * 0.6 + aQ.y * 40.0)) * 1.4;
+      float tw = 0.55 + 0.45 * sin(uT * (0.8 + aQ.y * 2.0) + aQ.x * 60.0);
+      a = uBand.z * (0.16 + 0.84 * nr) * tw * (0.45 + aQ.z * 0.8);
+      sz = 0.9 + 1.5 * aQ.z;
+      c = mix(GOLD, GOLDL, nr);
+    } else if (ty < 2.5) {
+      float th = aP.y + uT * 0.07 * (0.4 + aP.w);
+      float r = pow(aP.z, 0.55) * uCore.x * (0.62 + 0.38 * uCore.z);
+      p = uC + vec2(cos(th), sin(th)) * r * uU;
+      float tw = 0.6 + 0.4 * sin(uT * (1.0 + aQ.y * 2.4) + aQ.x * 50.0);
+      a = uCore.y * tw * (1.0 - 0.55 * aP.z);
+      sz = 0.9 + 1.6 * aQ.z;
+      c = mix(GOLDL, IVY, 0.35 + 0.65 * uCore.z);
+    } else if (ty < 3.5) {
+      p = vec2(aP.y, aP.z) * uRes;
+      a = uAmb * (0.35 + 0.65 * sin(uT * (0.25 + aQ.y * 0.6) + aQ.x * 40.0)) * aQ.z;
+      sz = 0.8 + aQ.z * 1.2;
+    } else if (ty < 4.5) {
+      int i = int(aP.y + 0.5);
+      vec4 h = uH[i]; p = h.xy; sz = h.z; a = h.w; c = uHc[i]; vK = i == 1 ? 2.0 : 1.0;
+    } else {
+      p = vec2(aP.y, aP.z); a = aP.w; sz = aQ.y; c = mix(GOLDL, IVY, aQ.x);
+    }
+    gl_PointSize = sz * uDpr * (vK > 0.5 ? 1.0 : 2.4);
+    vA = a; vC = c;
+    if (a < 0.003) p = vec2(-1.0e4);
+    vec2 q = p / uRes * 2.0 - 1.0;
+    gl_Position = vec4(q.x, -q.y, 0.0, 1.0);
+  }`;
+  const PFS = `
+  precision mediump float;
+  varying vec3 vC; varying float vA, vK;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5; float d = dot(q, q) * 4.0;
+    if (d > 1.0) discard;
+    float a;
+    if (vK < 0.5) a = exp(-d * 4.5) * (1.0 - d);
+    else if (vK < 1.5) a = (exp(-d * 30.0) * 1.5 + exp(-d * 6.0) * 0.32 + exp(-d * 2.0) * 0.06) * (1.0 - d);
+    else { float r = sqrt(d); a = (exp(-d * 70.0) * 2.0 + exp(-d * 12.0) * 0.3 + exp(-pow((r - 0.56) / 0.028, 2.0)) * 0.75 + exp(-pow((r - 0.56) / 0.09, 2.0)) * 0.08) * (1.0 - d); }
+    gl_FragColor = vec4(vC * a * vA, 1.0);
+  }`;
+
+  let gl = null, glOK = false, LP = null, PP = null, lBuf = null, pBuf = null, dBuf = null, lN = 0, pN = 0;
+  const LU = {}, PU = {};
+  const UA = new Float32Array(NE * 4), UB = new Float32Array(NE * 4);
+  const NT = 96, DYN = new Float32Array(NT * 8);
+  const UH = new Float32Array(16), UHC = new Float32Array(12);
+
+  const prog = (vs, fs, names) => {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+    const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+    if (!v || !f) return null;
+    const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f);
+    gl.bindAttribLocation(p, 0, names[0]); gl.bindAttribLocation(p, 1, names[1]);
+    gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
   };
-  const poly = (pts) => {
-    const P = [pts[0]]; pts.forEach((p, i) => { if (i && (Math.abs(p[0] - P[P.length - 1][0]) > .1 || Math.abs(p[1] - P[P.length - 1][1]) > .1)) P.push(p); });
-    const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    return { P, S, L: S[S.length - 1] };
-  };
-  const at = (R, s, out) => {
-    const { P, S } = R; s = clamp(s, 0, R.L);
-    let i = 1; while (i < S.length - 1 && S[i] < s) i++;
-    const f = (s - S[i - 1]) / ((S[i] - S[i - 1]) || 1);
-    out[0] = lerp(P[i - 1][0], P[i][0], f); out[1] = lerp(P[i - 1][1], P[i][1], f); return out;
-  };
-  const sOf = (R, pt) => { let best = 0, bd = 1e9; const o = [0, 0]; for (let s = 0; s <= R.L; s += 2) { at(R, s, o); const d = Math.hypot(o[0] - pt[0], o[1] - pt[1]); if (d < bd) { bd = d; best = s; } } return best; };
-  const tracePath = (R, s0, s1) => {
-    const { P, S } = R; const o = [0, 0];
-    at(R, s0, o); ctx.moveTo(o[0], o[1]);
-    for (let i = 1; i < P.length; i++) if (S[i] > s0 && S[i] < s1) ctx.lineTo(P[i][0], P[i][1]);
-    at(R, s1, o); ctx.lineTo(o[0], o[1]);
+  const initGL = () => {
+    try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
+    if (!gl) return false;
+    LP = prog(LVS, LFS, ["aG", "aK"]); PP = prog(PVS, PFS, ["aP", "aQ"]);
+    if (!LP || !PP) return false;
+    ["uRes", "uC", "uRot", "uU", "uDpr", "uA", "uB"].forEach((n) => (LU[n] = gl.getUniformLocation(LP, n)));
+    ["uRes", "uC", "uU", "uDpr", "uT", "uAmb", "uRos", "uBand", "uCore", "uH", "uHc"].forEach((n) => (PU[n] = gl.getUniformLocation(PP, n)));
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.clearColor(7 / 255, 8 / 255, 13 / 255, 1);
+    gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+    const L = buildLines(); lN = L.length / 6;
+    lBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lBuf); gl.bufferData(gl.ARRAY_BUFFER, L, gl.STATIC_DRAW);
+    pBuf = gl.createBuffer(); dBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, dBuf); gl.bufferData(gl.ARRAY_BUFFER, DYN.byteLength, gl.DYNAMIC_DRAW);
+    pN = 0;
+    return true;
   };
 
-  const fields = [];
+  // the grains: a woven trail, the granted band, the core, faint stars, four heads
+  let rnd = Math.random;
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const buildPoints = () => {
+    rnd = mulberry(118);
+    const nR = P ? 640 : 1000, nB = P ? 1500 : 2600, nC = P ? 600 : 1000, nA = P ? 220 : 480;
+    const out = new Float32Array((nR + nB + nC + nA + 4) * 8);
+    let o = 0;
+    const put = (a, b, c, d, e, f, g, h) => { out[o++] = a; out[o++] = b; out[o++] = c; out[o++] = d; out[o++] = e; out[o++] = f; out[o++] = g; out[o++] = h; };
+    for (let i = 0; i < nR; i++) put(0, i / nR, 0, 0, rnd(), 0, 0, 0);
+    for (let i = 0; i < nB; i++) { const g = (rnd() + rnd() + rnd()) / 3; put(1, rnd() * Math.PI * 2, rnd() < 0.7 ? g : rnd(), rnd(), rnd(), rnd(), Math.pow(rnd(), 1.6), 0); }
+    for (let i = 0; i < nC; i++) put(2, rnd() * Math.PI * 2, rnd(), rnd(), rnd(), rnd(), Math.pow(rnd(), 1.5), 0);
+    for (let i = 0; i < nA; i++) put(3, rnd(), rnd(), 0, rnd(), rnd(), Math.pow(rnd(), 2.2), 0);
+    for (let i = 0; i < 4; i++) put(4, i, 0, 0, 0, 0, 0, 0);
+    pN = out.length / 8;
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+  };
+
+  /* =====================================================================
+     layout
+     ===================================================================== */
+  let W = 0, H = 0, P = false, dpr = 1, gut = 24, laid = false;
+  const C0 = { x: 0, y: 0, u: 1 }, CF = { x: 0, y: 0, u: 1 };
+  const mq = matchMedia(PORT_Q);
+  const rls = $$(".fgv-rl", stage), pk = $(".fgv-pk", stage), pkChk = $(".fgv-pk path", stage), cr = $(".fgv-cr", stage);
+  const seal = $(".fgv-seal", stage), ctrls = $(".fgv-ctrls", stage), lis = $$(".fgv-ctrls li", stage), btns = $$(".fgv-w", stage);
+  const read = $(".fgv-read", stage), readT = $(".fgv-read-t", stage), readD = $(".fgv-read-d", stage), scope = $(".fgv-scope", stage);
+  const lxs = $$(".fgv-lx", stage), lede = $(".fgv-lede", stage), il = $(".fgv-il", stage), key = $(".fgv-key", stage);
+  const beats = $$(".fgv-beats li", stage), kick = $(".fgv-kick", stage);
+  const DATA = lis.map((li) => ({ t: $(".sr", li).textContent.trim(), d: $("p.sr", li).textContent.trim() }));
+
   const measure = () => {
-    const r = pinEl.getBoundingClientRect(); W = r.width; H = r.height;
-    const ph = isPhone(), dpr = DPR();
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const D = rel(dev), T = rel(test), Pr = rel(prod), Ga = rel(gate), Lk = rel(lockEl), En = rel(envs), Di = rel(dial);
-    const sy = (q) => q.y + q.h * (ph ? .6 : .62), inset = ph ? 30 : 48;
-    const dS = [D.x + D.w - inset, sy(D)], tS = [T.x + T.w - inset, sy(T)], pS = [Pr.x + Pr.w - inset, sy(Pr)];
-    const LR = Lk.w / 2, gap = ph ? 24 : 30;
-    const wait = [Lk.cx - LR - gap, Lk.cy], exit = [Lk.cx + LR + gap, Lk.cy];
-    const pts = [...route(dS, tS), ...route(tS, wait).slice(1), exit, ...route(exit, pS).slice(1)];
-    ROUTE = poly(pts);
-    G = { ph, D, T, Pr, Ga, Lk, En, Di, dS, tS, pS, wait, exit, LR,
-      sT: sOf(ROUTE, tS), sW: sOf(ROUTE, wait), sX: sOf(ROUTE, exit), sP: ROUTE.L };
-    // the route the packet would have taken without the gate, drawn dim ahead of it
-    // branch traces: each item in a zone is wired to the bus
-    G.br = [];
-    if (!ph) [[dev, D, dS, "g"], [test, T, tS, "g"], [prod, Pr, pS, "w"]].forEach(([el, Z, slot, col]) => {
-      $$("li", el).forEach((li, k) => {
-        const rg = document.createRange(); rg.selectNodeContents(li); const b = rg.getBoundingClientRect(), P = pinEl.getBoundingClientRect();
-        const a = [b.right - P.left + 12, b.top - P.top + b.height / 2], j = [slot[0] - 40 - k * 16, slot[1]];
-        if (j[0] - a[0] < 24) return;
-        G.br.push({ R: poly(route(a, j)), col, zone: el, ph: rnd() });
+    W = scene.clientWidth; H = scene.clientHeight;
+    if (!W || !H) return false;
+    P = mq.matches;
+    stage.classList.toggle("is-port", P);
+    gut = parseFloat(getComputedStyle(kick).left) || Math.min(64, Math.max(16, W * 0.04));
+    if (P) {
+      C0.u = Math.min(W * 0.4, H * 0.2); C0.x = W / 2; C0.y = H * 0.495;
+      CF.u = Math.min(W * 0.29, H * 0.15); CF.x = W / 2; CF.y = H * 0.37;
+    } else {
+      C0.u = Math.min(H * 0.375, W * 0.27); C0.x = W - gut - C0.u * 1.12; C0.y = H * 0.53;
+      CF.u = Math.min(H * 0.252, W * 0.19); CF.x = W / 2; CF.y = H * 0.54;
+    }
+    dpr = Math.min(devicePixelRatio || 1, P ? 1.5 : 1.75);
+    return true;
+  };
+  const place = () => {
+    // the seven words around the finished seal (desktop), or wrapped beneath it (phones)
+    if (!P) {
+      ctrls.style.transform = "";
+      lis.forEach((li, i) => {
+        const a = (-90 + i * ARC) * D, c = Math.cos(a), s = Math.sin(a);
+        const ax = c > 0.35 ? 0 : c < -0.35 ? -100 : -50, ay = s > 0.35 ? 0 : s < -0.35 ? -100 : -50;
+        const x = CF.x + c * RL * CF.u, y = CF.y + s * RL * CF.u;
+        li.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(${ax}%,${ay}%)`;
       });
+      const rw = Math.round(RP2 * CF.u * 2 * 0.8);
+      stage.style.setProperty("--rw", rw + "px");
+      read.style.transform = `translate3d(${(CF.x - rw / 2).toFixed(1)}px,${CF.y.toFixed(1)}px,0) translateY(-50%)`;
+    } else {
+      lis.forEach((li) => (li.style.transform = ""));
+      const top = CF.y + (RH + 0.06) * CF.u + 10;
+      ctrls.style.transform = `translate3d(0,${top.toFixed(1)}px,0)`;
+      const hh = ctrls.getBoundingClientRect().height;
+      read.style.transform = `translate3d(0,${(top + hh + 14).toFixed(1)}px,0)`;
+    }
+  };
+  const sizeCanvas = () => { const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
+
+  /* =====================================================================
+     the story, scrubbed through the pin
+     ===================================================================== */
+  const S = { draw: 0, acc: 0, trav: 0, test: 0, gate: 0, cr: 0, cab: 0, rel: 0, close: 0, seal: 0 };
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  tl.to(S, { acc: 1, duration: 1.0 }, 0.4)
+    .to(S, { trav: 1, duration: 1.1 }, 1.7)
+    .to(S, { test: 1, duration: 0.85 }, 2.8)
+    .to(S, { gate: 1, duration: 0.7 }, 3.9)
+    .to(S, { cr: 1, duration: 0.5 }, 4.55)
+    .to(S, { cab: 1, duration: 1.05 }, 5.35)
+    .to(S, { rel: 1, duration: 1.15 }, 6.7)
+    .to(S, { close: 1, duration: 0.9 }, 8.15)
+    .to(S, { seal: 1, duration: 2.0 }, 9.4)
+    .to({}, { duration: 0.55 }, 11.4);
+  const BT = [0.35, 1.65, 3.85, 5.3, 6.65, 8.1, 9.4];   // when each caption takes over
+  const LEN = 0.42;                                    // viewports of scroll per unit of the story
+
+  // where the change is, for a journey position q in 0..4 (travel, test, to the gate, release)
+  const J = { x: 0, y: 0 };
+  let rt = RT, rp = RP;
+  const path = (q) => {
+    let th, r;
+    if (q <= 1) { const e = sm(q) * 0.25 + q * 0.75; th = lerp(125, 228, e); r = lerp(RD, rt, sm((th - 186) / 36)); }
+    else if (q <= 2) { th = lerp(228, 246, q - 1); r = rt; }
+    else if (q <= 3) { const e = sm(q - 2); th = lerp(246, 270, e); r = lerp(rt, rp + 0.075, sm((q - 2) * 1.15)); }
+    else { th = 270; r = (rp + 0.075) * (1 - io3(clamp((q - 3) / 0.62, 0, 1))); }
+    J.x = Math.cos(th * D) * r; J.y = Math.sin(th * D) * r;
+  };
+
+  let st = null, flat = false;
+  let on = false, ready = false, t0 = performance.now(), last = t0, qPrev = 0, qV = 0, sel = -1;
+  const GOLDL = [1, 0.89, 0.55], IVY = [1, 0.97, 0.9];
+  const el = (id, a, h, t0_, t1_, w, g, rs, dash) => {
+    const o = id * 4;
+    UA[o] = a; UA[o + 1] = h; UA[o + 2] = t0_ <= 0 ? -1 : t0_; UA[o + 3] = t1_ >= 1 ? 2 : t1_;
+    UB[o] = w; UB[o + 1] = g; UB[o + 2] = rs; UB[o + 3] = dash || 0;
+  };
+  const head = (i, x, y, sz, a, c) => { UH[i * 4] = x; UH[i * 4 + 1] = y; UH[i * 4 + 2] = sz; UH[i * 4 + 3] = a; UHC[i * 3] = c[0]; UHC[i * 3 + 1] = c[1]; UHC[i * 3 + 2] = c[2]; };
+  const mixc = (a, b, t, out) => { out[0] = lerp(a[0], b[0], t); out[1] = lerp(a[1], b[1], t); out[2] = lerp(a[2], b[2], t); return out; };
+  const cTmp = [0, 0, 0];
+
+  // live values shared with the words
+  const V = { cx: 0, cy: 0, u: 1, mv: 0, pkx: 0, pky: 0, pkA: 0, gx: 0, gy: 0 };
+
+  const frame = () => {
+    if (!on || !ready) return;
+    const now = performance.now(), t = (now - t0) / 1000, dt = Math.max(0.001, Math.min(0.1, (now - last) / 1000)); last = now;
+    const tau = tl.time();
+    // the system glides to the centre for the seal
+    const mv = io3(clamp(S.seal / 0.38, 0, 1));
+    const cx = lerp(C0.x, CF.x, mv), cy = lerp(C0.y, CF.y, mv), u = lerp(C0.u, CF.u, mv);
+    rt = lerp(RT, RT2, mv); rp = lerp(RP, RP2, mv);
+    V.cx = cx; V.cy = cy; V.u = u; V.mv = mv;
+    const dim = 1 - 0.38 * mv;
+    const dr = S.draw;
+
+    // ---- the rings ----
+    const flashT = bump(S.test, 0.82, 1.0);
+    const ripE = clamp((S.rel - 0.46) / 0.54, 0, 1), ripR = lerp(rp, 1.5, io3(ripE)), ripA = Math.sin(Math.PI * ripE) * 0.9;
+    const hit = (r) => Math.exp(-Math.pow((ripR - r) / 0.05, 2)) * ripA;
+    el(E.devB, (0.46 + hit(RD) * 1.4) * dim, 0, 0, sm(dr * 1.35), 1, 0, 1);
+    el(E.devT, 0.3 * dim, 0, 0, sm(dr * 1.35 - 0.1), 1, 0, 1);
+    el(E.tstB, (0.44 + flashT * 1.2 + hit(rt) * 1.4) * dim, flashT * 1.6, 0, sm(dr * 1.35 - 0.15), 1, 0, rt / RT);
+    const cabRun = clamp(S.cab / 0.78, 0, 1);
+    const open = sm((S.cab - 0.8) / 0.2) * (1 - sm((S.rel - 0.42) / 0.2));
+    const wait = S.cr * (1 - sm(cabRun / 0.2));
+    const prdA = (0.36 + 0.4 * sm(cabRun) + 0.2 * sm((S.rel - 0.45) / 0.3)) * (1 - 0.25 * mv) + hit(rp);
+    el(E.prdB, 0.34 * sm(dr * 1.4 - 0.3), 2, 0, sm(dr * 1.35 - 0.3), 1.6, 4, rp / RP, 11);
+    el(E.prdL, prdA * (cabRun > 0 ? 1 : 0), 2, 0.5 - cabRun * 0.5, 0.5 + cabRun * 0.5, 1.9, 9, rp / RP, 11);
+    const gA = (0.8 + 0.6 * wait * (0.5 + 0.5 * Math.sin(t * 5.5)) + 0.9 * bump(S.cab, 0.72, 0.95) + 0.4 * sm(cabRun)) * sm(dr * 1.6 - 0.5);
+    el(E.gateL, gA, 2, 0, 1 - open, 2.6, 9, rp / RP);
+    el(E.gateR, gA, 2, open, 1, 2.6, 9, rp / RP);
+    el(E.posts, 0.55 * sm(dr * 1.6 - 0.5) * (1 + wait * 0.6), 2, 0, 1, 1.4, 3, rp / RP);
+    // access: gold sweeps both granted rings; on closing, the test ring's gold unwinds
+    const accD = sm(S.acc * 1.3), accT = sm(S.acc * 1.3 - 0.3);
+    el(E.devG, 0.56 * dim, 1, 0, accD, 1.25, 7, 1);
+    el(E.tstG, 0.56 * dim, 1, 0, accT * (1 - io3(S.close)), 1.25, 7, rt / RT);
+    // the test pass: a bright sweep once around the test ring
+    const sw = S.test * 1.25;
+    el(E.scan, Math.sin(Math.PI * clamp(S.test, 0, 1)) * 1.1, 1.6, sw - 0.2, Math.min(sw, 0.999), 2.2, 14, rt / RT);
+    el(E.rip, ripA, 1.7, 0, 1, 1.3, 18, ripR);
+    const bloom = sm((S.rel - 0.42) / 0.3);
+    el(E.core, (0.15 + 0.55 * bloom) * (1 - mv), 2, 0, 1, 1.2, 8, rp / RP * (0.9 + 0.1 * bloom));
+    // the seal: seven gold arcs, a hairline and minute ticks
+    const sA = sm((S.seal - 0.25) / 0.3);
+    el(E.sHair, 0.32 * sA, 0, 0, sA, 1, 0, 1);
+    el(E.sealT, 0.34 * sA, 0, 0, sA, 1, 0, 1);
+    for (let i = 0; i < 7; i++) {
+      const a = sm((S.seal - 0.3 - i * 0.075) / 0.17);
+      el(E.arc + i, a > 0 ? 0.85 + (i === sel ? 0.8 : 0) : 0, i === sel ? 1.45 : 1.05, 0, a, i === sel ? 2.8 : 2, i === sel ? 16 : 10, 1);
+    }
+
+    // ---- the FDE: waits outside, then weaves the granted rings ----
+    const enter = sm((S.acc - 0.42) / 0.45);
+    const cl = io3(S.close);
+    const mid = lerp((RD + rt) / 2, RD, cl), amp = lerp((RD - rt) / 2, 0, cl);
+    const th = -2.4 + t * 0.32;
+    const rr = mid + amp * Math.sin(K * th);
+    const ox = Math.cos(-140 * D) * 1.18, oy = Math.sin(-140 * D) * 1.18;
+    const fx = lerp(ox, Math.cos(th) * rr, enter), fy = lerp(oy, Math.sin(th) * rr, enter);
+    const focus = sm(S.trav / 0.15) * (1 - sm((S.rel - 0.6) / 0.35));
+    const fA = sm((dr - 0.55) / 0.35) * (0.55 + 0.45 * enter) * (1 - 0.3 * mv) * (1 - 0.4 * focus);
+    head(0, cx + fx * u, cy + fy * u, (P ? 34 : 46) * (1 + 0.12 * Math.sin(t * 2.2) * (1 - enter)), fA, GOLDL);
+
+    // ---- the change: born on Dev, swept in Test, waits at your gate, carried in by your team ----
+    const q = S.trav + S.test + S.gate + S.rel;
+    path(q);
+    const vq = Math.abs(q - qPrev) / dt; qPrev = q; qV += (vq - qV) * Math.min(1, dt * 6);
+    const pkA = sm(S.trav / 0.05) * (1 - sm((S.rel - 0.48) / 0.14));
+    const hue = sm((S.rel - 0.08) / 0.18);
+    const px = cx + J.x * u, py = cy + J.y * u;
+    V.pkx = px; V.pky = py; V.pkA = pkA;
+    const birth = bump(S.trav, 0, 0.16);
+    head(1, px, py, (P ? 46 : 60) * (1 + birth * 0.8 + wait * 0.18 * Math.sin(t * 5.5)), pkA * 0.95, mixc(GOLDL, IVY, hue, cTmp));
+    let o = 0;
+    const span = Math.min(0.09, qV * 0.07);
+    for (let j = 0; j < 44; j++) {
+      const f = j / 43;
+      path(Math.max(0, q - span * f));
+      DYN[o++] = 5; DYN[o++] = cx + J.x * u; DYN[o++] = cy + J.y * u; DYN[o++] = span > 0.002 ? pkA * Math.pow(1 - f, 1.4) * 0.9 : 0;
+      DYN[o++] = hue; DYN[o++] = 2.6 - f * 1.4; DYN[o++] = 0; DYN[o++] = 0;
+    }
+    // your ivory light closes the production ring from both sides and meets at the gate
+    const cabA = sm(cabRun / 0.04) * (1 - sm((cabRun - 0.94) / 0.06));
+    for (let s = 0; s < 2; s++) {
+      const sg = s ? -1 : 1, a0 = 90 + sg * cabRun * 180;
+      head(2 + s, cx + Math.cos(a0 * D) * rp * u, cy + Math.sin(a0 * D) * rp * u, P ? 24 : 32, cabA * 0.95, IVY);
+      for (let j = 0; j < 26; j++) {
+        const f = j / 25, a = (a0 - sg * f * 26) * D;
+        DYN[o++] = 5; DYN[o++] = cx + Math.cos(a) * rp * u; DYN[o++] = cy + Math.sin(a) * rp * u; DYN[o++] = cabA * Math.pow(1 - f, 1.5) * 0.85;
+        DYN[o++] = 1; DYN[o++] = 2.4 - f; DYN[o++] = 0; DYN[o++] = 0;
+      }
+    }
+    V.gx = cx; V.gy = cy - (rp + 0.075) * u;
+
+    // ---- draw ----
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(LP);
+    gl.bindBuffer(gl.ARRAY_BUFFER, lBuf);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16);
+    gl.uniform2f(LU.uRes, W, H); gl.uniform2f(LU.uC, cx, cy); gl.uniform2f(LU.uRot, t * 0.012, -t * 0.02); gl.uniform1f(LU.uU, u); gl.uniform1f(LU.uDpr, dpr);
+    gl.uniform4fv(LU.uA, UA); gl.uniform4fv(LU.uB, UB);
+    gl.drawArrays(gl.TRIANGLES, 0, lN);
+
+    gl.useProgram(PP);
+    gl.uniform2f(PU.uRes, W, H); gl.uniform2f(PU.uC, cx, cy); gl.uniform1f(PU.uU, u); gl.uniform1f(PU.uDpr, dpr); gl.uniform1f(PU.uT, t);
+    gl.uniform1f(PU.uAmb, 0.32 * sm(dr));
+    gl.uniform4f(PU.uRos, mid, amp, th, enter * enter * (1 - 0.3 * mv) * (1 - 0.5 * focus));
+    gl.uniform4f(PU.uBand, lerp(rt + 0.015, RD - 0.03, cl), lerp(RD - 0.015, RD + 0.03, cl), sm((S.acc - 0.3) / 0.5) * (1 - 0.45 * cl) * (1 - 0.3 * mv), 0);
+    gl.uniform4f(PU.uCore, rp * 0.84, (0.1 + 0.75 * bloom) * (1 - 0.75 * mv) * sm(dr * 1.5 - 0.5), bloom, 0);
+    gl.uniform4fv(PU.uH, UH); gl.uniform3fv(PU.uHc, UHC);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+    gl.drawArrays(gl.POINTS, 0, pN);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, DYN);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+    gl.drawArrays(gl.POINTS, 0, NT);
+
+    words(tau);
+  };
+
+  /* ---------------- the words, driven by the same scroll ---------------- */
+  const setO = (e, o, y) => {
+    o = Math.round(o * 250) / 250; if (y !== null) y = Math.round(y * 2) / 2;
+    if (e._o === o && e._y === y) return;
+    e._o = o; e._y = y;
+    e.style.opacity = o;
+    if (y !== null) e.style.transform = y ? `translate3d(0,${y}px,0)` : "";
+  };
+  const setP = (e, x, y, o, al) => {
+    o = Math.round(o * 250) / 250; x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
+    if (e._o === o && e._x === x && e._y === y) return;
+    e._o = o; e._x = x; e._y = y;
+    e.style.opacity = o;
+    if (o > 0) e.style.transform = `translate3d(${x}px,${y}px,0) translate(${al})`;
+  };
+  let chkV = -1, live = null;
+  const words = (tau) => {
+    const dr = S.draw, mv = V.mv;
+    const out = sm((tau - BT[6] - 0.02) / 0.35);
+    if (!flat) {
+    // headline rises with the entry, leaves for the seal
+    lxs.forEach((e, j) => { const a = sm((dr - 0.22 - j * 0.1) / 0.4); setO(e, a * (1 - out), (1 - a) * 46 - out * 28); });
+    setO(lede, sm((dr - 0.45) / 0.35) * (1 - sm((tau - 0.1) / 0.3)), 0);
+    const ilA = sm((tau - 0.25) / 0.3) * (1 - out);
+    setO(il, ilA, 0); setO(key, ilA, 0);
+    beats.forEach((li, i) => {
+      const a = sm((tau - BT[i] + 0.05) / 0.3), b = i < 5 ? sm((tau - BT[i + 1] + 0.12) / 0.24) : out;
+      setO(li, a * (1 - b), b > 0 ? -b * 16 : (1 - a) * 20);
     });
-    // token line: the FDE's access spans Development and Testing
-    const kD = rel(keys[0]), aT = rel(avs[1]);
-    G.tok = { a: [kD.x + kD.w + 8, kD.cy], b: [aT.x - 8, aT.cy], cut: (D.x + D.w + T.x) / 2 };
-    // zone fields
-    fields.length = 0; seed = 11;
-    const mk = (Z, kind, n) => { const f = { Z, kind, p: [] }; for (let i = 0; i < n; i++) f.p.push({ x: rnd() * Z.w, y: rnd() * Z.h, v: .3 + rnd() * .7, ph: rnd() * TAU, l: (rnd() * 5) | 0 }); fields.push(f); return f; };
-    G.fD = mk(D, "rise", ph ? 16 : 34); G.fT = mk(T, "lane", ph ? 16 : 30);
-    const lat = { Z: Pr, kind: "lat", p: [] }, st = ph ? 16 : 20;
-    for (let y = st / 2 + 6; y < Pr.h - 4; y += st) for (let x = st / 2 + 6; x < Pr.w - 4; x += st) lat.p.push({ x, y, ph: rnd() * TAU });
-    fields.push(lat); G.fP = lat;
-    // board pulses
-    G.grid = 40;
-    [D, T, Pr].forEach((Z) => { const n = 480, lut = new Float32Array(n * 2), o = [0, 0]; for (let i = 0; i < n; i++) { perim(Z, ph ? 18 : 24, i / n, o); lut[i * 2] = o[0]; lut[i * 2 + 1] = o[1]; } Z.lut = lut; Z.n = n; });
-    // dial geometry
-    G.ticks = new Float32Array(60 * 5);
-    for (let i = 0; i < 60; i++) { const a = i / 60 * TAU - Math.PI / 2, big = i % 5 === 0, R = Di.w / 2, r0 = R * (big ? .8 : .86), r1 = R * .94; G.ticks.set([Di.cx + Math.cos(a) * r0, Di.cy + Math.sin(a) * r0, Di.cx + Math.cos(a) * r1, Di.cy + Math.sin(a) * r1, a], i * 5); }
-    G.dayW = dayR.offsetWidth;
+    }
+    // ring labels sit just under each ring at six o'clock
+    const lab = sm((dr - 0.5) / 0.4) * (1 - sm(mv / 0.5));
+    const rs = [1.085 * V.u + 10, rt * V.u + 9, rp * V.u + 9];
+    rls.forEach((e, i) => setP(e, V.cx, V.cy + rs[i], lab, "-50%,0"));
+    // the change and its request
+    setP(pk, V.pkx + 22, V.pky - 12, V.pkA * (1 - sm((S.rel - 0.04) / 0.14)), "0,-100%");
+    const ck = Math.round(sm((S.test - 0.78) / 0.2) * 100) / 100;
+    if (ck !== chkV) { chkV = ck; pkChk.style.strokeDashoffset = 1 - ck; }
+    setP(cr, V.gx - 24, V.gy - 12, sm((S.cr - 0.05) / 0.5) * (1 - sm((S.rel - 0.06) / 0.16)), "-100%,-100%");
+    // the seal: words light with their arcs; the centre speaks last
+    lis.forEach((li, i) => { const a = sm((S.seal - 0.36 - i * 0.075) / 0.15); setO(li._w || (li._w = li.firstElementChild), a, (1 - a) * 10); });
+    setO(read, sm((S.seal - 0.84) / 0.14), null);
+    setO(scope, sm((S.seal - 0.8) / 0.16), 0);
+    const lv = S.seal > 0.9;
+    if (lv !== live) { live = lv; seal.classList.toggle("is-live", lv); }
   };
 
-  /* ======================= scrubbed state ======================= */
-  const S = { t: reduce ? 5.99 : 0 };
-  let beat = -1, mNow = TIMES[0], mPrev = TIMES[0], vel = 0, sPk = 0, sPrev = 0, pMove = 0, approved = false, released = false, cut = false;
-  const o2 = [0, 0];
-  const qHead = gsap.quickTo(spHead, "y", { duration: .6, ease: "expo.out" }), qFill = gsap.quickTo(spFill, "scaleY", { duration: .6, ease: "expo.out" });
-  let rowY = [], logH = 1;
-  const measureLog = () => { const L = log.getBoundingClientRect(); logH = L.height || 1; rowY = logs.map((l) => { const r = l.getBoundingClientRect(); return r.top - L.top + r.height / 2; }); };
-
-  const onBeat = (b) => {
-    // log rows
-    logs.forEach((l, k) => { l.classList.toggle("is-now", k === b); l.classList.toggle("is-past", k < b); });
-    hls.forEach((h, k) => gsap.to(h, { scaleX: k === b ? 1 : 0, opacity: k === b ? 1 : 0, duration: k === b ? .9 : .4, ease: "expo.out", overwrite: true }));
-    pips.forEach((p, k) => p.classList.toggle("is-past", k <= b));
-    if (rowY.length) { qHead(rowY[b]); qFill(rowY[b] / logH); gsap.to(spHead, { opacity: 1, duration: .3 }); }
-    if (!reduce) {
-      scramble(lspans[b], TXT[b][0], .55 + TXT[b][0].length * .008);
-      gsap.fromTo(fls[b], { opacity: .95 }, { opacity: 0, duration: .9, ease: "power2.out", overwrite: true });
-      // the now line
-      const ws = words(nowT, TXT[b][0]);
-      gsap.fromTo(ws, { yPercent: 115 }, { yPercent: 0, duration: .75, stagger: .035, ease: "expo.out" });
-      nowS.innerHTML = `${TXT[b][1]}<i></i>`;
-      gsap.fromTo(nowS, { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, delay: .12, ease: "back.out(2.4)", overwrite: true });
-      gsap.fromTo($("i", nowS), { scale: 1, opacity: .9 }, { scale: 1.7, opacity: 0, duration: .9, delay: .25, ease: "power2.out" });
-    } else { nowT.textContent = TXT[b][0]; nowS.textContent = TXT[b][1]; }
+  /* ---------------- the controls: hover, focus or tap one to read it ---------------- */
+  const pick = (i) => {
+    if (i === sel) return;
+    sel = i;
+    btns.forEach((b, k) => b.classList.toggle("is-on", k === i));
+    if (i >= 0) { readT.textContent = DATA[i].t; readD.textContent = DATA[i].d; }
+    read.classList.toggle("is-on", i >= 0);
+    if (!on) requestAnimationFrame(() => { const w = on; on = true; frame(); on = w; });
   };
-
-  const HITS = [.3, 1.95, 2.3, 3.32, 4.62, 5.15];
-  let lastT = S.t;
-  const syncSpine = () => { if (beat >= 0 && rowY.length) { gsap.set(spHead, { y: rowY[beat], opacity: 1 }); gsap.set(spFill, { scaleY: rowY[beat] / logH }); } };
-  const ss = (el, p, v) => { const c = el._fc || (el._fc = {}); if (c[p] !== v) { c[p] = v; el.style[p] = v; } };
-  const render = (t) => {
-    const b = Math.min(5, Math.floor(t)), fr = t - b, nx = Math.min(5, b + 1);
-    const m = lerp(TIMES[b], TIMES[nx], E(seg(fr, .55, 1)) * (b < 5 ? 1 : 0));
-    mNow = m; odo(m);
-    if (b !== beat) { beat = b; onBeat(b); }
-    // a pulse where each stage completes (forward only)
-    if (!reduce) HITS.forEach((h, i) => { if (lastT < h && t >= h) pulseFor(i); });
-    lastT = t;
-    // day rail
-    const dp = clamp((m - D0) / (D1 - D0), 0, 1);
-    ss(dayFill, "transform", `scaleX(${dp.toFixed(4)})`);
-    ss(dayHead, "transform", `translate3d(${fx(dp * (G.dayW || 0))}px,0,0)`);
-    // zones
-    dev.classList.toggle("is-on", t > .25);
-    dev.classList.toggle("is-build", t > .25 && t < 1.12);
-    test.classList.toggle("is-on", t > .25 && t < 5.3);
-    test.classList.toggle("is-testing", t > 1.45 && t < 2.05);
-    cut = t > 5.15; test.classList.toggle("is-cut", cut);
-    released = t > 4.62; prod.classList.toggle("is-on", released);
-    // access keys: drawn on grant, the test key struck through on close
-    const kd = 1 - EO(seg(t, .3, .75));
-    keyStroke.forEach((ks) => ks.forEach((p) => ss(p, "strokeDashoffset", kd.toFixed(3))));
-    ss(slash, "strokeDashoffset", (1 - E(seg(t, 5.12, 5.32))).toFixed(3));
-    // test runs and security checks
-    bars[0] && ss(bars[0], "transform", `scaleX(${E(seg(t, 1.48, 1.8)).toFixed(3)})`);
-    bars[1] && ss(bars[1], "transform", `scaleX(${E(seg(t, 1.6, 1.95)).toFixed(3)})`);
-    ss(okT[0], "strokeDashoffset", (1 - seg(t, 1.8, 1.9)).toFixed(3));
-    ss(okT[1], "strokeDashoffset", (1 - seg(t, 1.95, 2.05)).toFixed(3));
-    ss(okP[0], "strokeDashoffset", (1 - seg(t, 4.7, 4.82)).toFixed(3));
-    ss(okP[1], "strokeDashoffset", (1 - seg(t, 4.8, 4.92)).toFixed(3));
-    // change control
-    const crIn = EO(seg(t, 2.2, 2.45));
-    ss(cr, "opacity", crIn.toFixed(3)); ss(cr, "transform", `translate3d(0,${fx((1 - crIn) * 14)}px,0)`);
-    gate.classList.toggle("is-rev", t > 2.4 && t < 3.15);
-    approved = t > 3.3; gate.classList.toggle("is-open", approved);
-    ss(seal, "strokeDashoffset", (1 - E(seg(t, 3.0, 3.35))).toFixed(3));
-    bolts.forEach((bo, i) => {
-      const o = E(seg(t, 3.12 + i * .05, 3.34 + i * .05)), dir = i % 2 ? 1 : -1;
-      ss(bo, "transform", G.ph ? `translate3d(0,${fx(dir * o * 22)}px,0)` : `translate3d(${fx(dir * o * 30)}px,0,0)`);
-      ss(bo, "opacity", (1 - o * .9).toFixed(3));
+  btns.forEach((b, i) => {
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(i); });
+    b.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && document.activeElement !== b) pick(-1); });
+    b.addEventListener("focus", () => {
+      pick(i);
+      if (st && S.seal < 0.98) TF.scrollTo(Math.round(st.end) - 2, { duration: 1.2 });
     });
-    const op = E(seg(t, 3.3, 3.5));
-    ss(shk, "transform", `translate3d(0,${fx(-op * 7)}px,0)`);
-    ss(hole, "opacity", (1 - op).toFixed(3));
-    ss(okL, "strokeDashoffset", (1 - seg(t, 3.38, 3.56)).toFixed(3));
-    const ao = E(seg(t, 3.36, 3.8));
-    ss(arm, "transform", G.ph ? `translate3d(${fx(ao * 101)}%,0,0)` : `translate3d(0,${fx(-ao * 101)}%,0)`);
-    // the change
-    if (!ROUTE) return;
-    let s = 0;
-    if (t >= 1.1) s = lerp(0, G.sT, E(seg(t, 1.1, 1.75)));
-    if (t >= 2.1) s = lerp(G.sT, G.sW, E(seg(t, 2.1, 2.65)));
-    if (t >= 4.1) s = lerp(G.sW, G.sP, E(seg(t, 4.1, 4.8)));
-    sPk = s;
-    at(ROUTE, s, o2);
-    const pin = EO(seg(t, .45, .8));
-    ss(pkt, "opacity", pin.toFixed(3));
-    ss(pkt, "transform", `translate3d(${fx(o2[0] - G.En.x)}px,${fx(o2[1] - G.En.y)}px,0) scale(${(.5 + pin * .5).toFixed(3)})`);
-    pkt.classList.toggle("is-ours", released);
-    pkt.classList.toggle("is-scan", t > 1.72 && t < 2.06);
-    if (reduce) draw(0);
+    b.addEventListener("blur", () => pick(-1));
+    b.addEventListener("click", () => pick(i));
+  });
+
+  /* =====================================================================
+     lifecycle
+     ===================================================================== */
+  const layout = () => {
+    if (!measure()) return;
+    if (glOK) { sizeCanvas(); buildPoints(); }
+    place();
+    [...lxs, lede, il, key, ...beats, ...rls, pk, cr, read, scope].forEach((e) => (e._o = -1));
+    lis.forEach((li) => li._w && (li._w._o = -1));
+    laid = true;
   };
 
-  /* ======================= canvas: sprites, effects ======================= */
-  const sprite = (inner, outer) => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, inner); gr.addColorStop(.25, outer); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
-  const SPG = sprite("rgba(255,246,214,1)", "rgba(213,179,84,.45)"), SPW = sprite("rgba(255,255,255,1)", "rgba(243,239,230,.4)");
-  const blob = (sp, x, y, r, a) => { ctx.globalAlpha = a; ctx.drawImage(sp, x - r, y - r, r * 2, r * 2); };
-  const waves = [], sparks = [];
-  const wave = (x, y, R, col, life = 1.1, w = 1.6) => { if (waves.length < 14) waves.push({ x, y, R, col, life, age: 0, w }); };
-  const burst = (x, y, n, col, spd = 160) => { for (let i = 0; i < n && sparks.length < 90; i++) { const a = Math.random() * TAU, v = spd * (.35 + Math.random() * .9); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, age: 0, life: .5 + Math.random() * .6, col }); } };
-  const pulseFor = (b) => {
-    if (!ROUTE) return;
-    const g = "213,179,84", w = "243,239,230";
-    if (b === 0) { [0, 1].forEach((k) => { const a = rel(avs[k]); wave(a.cx, a.cy, 46, g); burst(a.cx, a.cy, 10, g, 90); }); gsap.fromTo(avs, { scale: .6 }, { scale: 1, duration: .8, ease: "back.out(3)", overwrite: true }); }
-    if (b === 1) { wave(G.tS[0], G.tS[1], 80, g); burst(G.tS[0], G.tS[1], 14, g, 120); }
-    if (b === 2) wave(G.Lk.cx, G.Lk.cy, 70, g, 1);
-    if (b === 3) { wave(G.Lk.cx, G.Lk.cy, 150, g, 1.3, 2.2); wave(G.Lk.cx, G.Lk.cy, 90, g, .9); burst(G.Lk.cx, G.Lk.cy, 34, g, 220); }
-    if (b === 4) { rip = 0; wave(G.pS[0], G.pS[1], 120, w, 1.3, 2); burst(G.pS[0], G.pS[1], 20, w, 150); }
-    if (b === 5) { const c = G.tok; burst(c.cut, c.a[1], 42, g, 240); wave(c.cut, c.a[1], 60, g, .8); }
-  };
-  let rip = 9;
-
-  // perimeter of a rounded rect, for the comets
-  const perim = (Z, r, u, out) => {
-    const w = Z.w - 1, h = Z.h - 1, x0 = Z.x + .5, y0 = Z.y + .5, sw = w - 2 * r, sh = h - 2 * r, arc = Math.PI * r / 2, L = 2 * sw + 2 * sh + 4 * arc;
-    let d = ((u % 1) + 1) % 1 * L;
-    const seg2 = [[sw, (q) => [x0 + r + q, y0]], [arc, (q) => { const a = -Math.PI / 2 + q / r; return [x0 + w - r + Math.cos(a) * r, y0 + r + Math.sin(a) * r]; }], [sh, (q) => [x0 + w, y0 + r + q]], [arc, (q) => { const a = q / r; return [x0 + w - r + Math.cos(a) * r, y0 + h - r + Math.sin(a) * r]; }],
-      [sw, (q) => [x0 + w - r - q, y0 + h]], [arc, (q) => { const a = Math.PI / 2 + q / r; return [x0 + r + Math.cos(a) * r, y0 + h - r + Math.sin(a) * r]; }], [sh, (q) => [x0, y0 + h - r - q]], [arc, (q) => { const a = Math.PI + q / r; return [x0 + r + Math.cos(a) * r, y0 + r + Math.sin(a) * r]; }]];
-    for (const [len, f] of seg2) { if (d <= len) { const p = f(d); out[0] = p[0]; out[1] = p[1]; return out; } d -= len; }
-    out[0] = x0 + r; out[1] = y0; return out;
-  };
-
-  // board pulses along the dotted grid
-  const flows = [];
-  const spawnFlow = (f) => {
-    const g = G.grid || 40, hz = Math.random() < .6;
-    f.hz = hz; f.v = (70 + Math.random() * 130) * (Math.random() < .5 ? -1 : 1); f.len = 50 + Math.random() * 90;
-    if (hz) { f.y = (1 + ((Math.random() * (H / g - 1)) | 0)) * g + .5; f.x = f.v > 0 ? -f.len : W + f.len; }
-    else { f.x = (1 + ((Math.random() * (W / g - 1)) | 0)) * g + .5; f.y = f.v > 0 ? -f.len : H + f.len; }
-    f.a = .25 + Math.random() * .35;
-  };
-  for (let i = 0; i < 12; i++) { const f = {}; flows.push(f); }
-  let flowsInit = false;
-
-  /* ======================= canvas frame ======================= */
-  let time = 0, glowA = 0;
-  const draw = (dt) => {
-    if (!ROUTE) return;
-    time += dt;
-    const t = S.t, ph = G.ph;
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
-    const devOn = t > .25 ? 1 : 0, testOn = t > .25 && t < 5.3 ? 1 : 0, pOn = E(seg(t, 4.55, 4.9));
-
-    // 1 · board pulses
-    if (!flowsInit) { flows.forEach((f) => { spawnFlow(f); if (f.hz) f.x = Math.random() * W; else f.y = Math.random() * H; }); flowsInit = true; }
-    ctx.fillStyle = "rgb(213,179,84)";
-    for (const f of flows) {
-      if (f.hz) f.x += f.v * dt; else f.y += f.v * dt;
-      if (f.x < -200 || f.x > W + 200 || f.y < -200 || f.y > H + 200) spawnFlow(f);
-      const n = 10, dir = Math.sign(f.v);
-      for (let k = 0; k < n; k++) {
-        ctx.globalAlpha = f.a * (1 - k / n) * .55;
-        const q = k * f.len / n;
-        if (f.hz) ctx.fillRect(f.x - dir * q - 3, f.y - .5, 6, 1); else ctx.fillRect(f.x - .5, f.y - dir * q - 3, 1, 6);
-      }
-      ctx.globalAlpha = f.a * .5; ctx.drawImage(SPG, (f.x - 6), (f.y - 6), 12, 12);
-    }
-
-    // 2 · zone fields
-    const fD = G.fD, fT = G.fT, fP = G.fP;
-    { // development: motes rising out of the work
-      const Z = fD.Z, a0 = .12 + devOn * .4;
-      ctx.fillStyle = "rgb(232,200,110)";
-      for (const p of fD.p) {
-        p.y -= (8 + p.v * 16) * dt * (devOn ? 1 : .4); if (p.y < 4) { p.y = Z.h - 4; p.x = 8 + Math.random() * (Z.w - 16); }
-        const x = Z.x + p.x + Math.sin(time * .9 + p.ph) * 5, y = Z.y + p.y, edge = Math.min(1, p.y / 40, (Z.h - p.y) / 40);
-        ctx.globalAlpha = a0 * edge * (.5 + .5 * Math.sin(time * 2 + p.ph)) + .03;
-        const s = 1 + p.v * 1.3; ctx.fillRect(x, y, s, s);
-      }
-    }
-    { // testing: data running in lanes, faster while the tests run
-      const Z = fT.Z, a0 = .1 + testOn * .38, boost = t > 1.45 && t < 2.05 ? 2.6 : 1, lanes = 5;
-      ctx.fillStyle = "rgb(244,224,122)";
-      for (const p of fT.p) {
-        p.x += (24 + p.v * 50) * dt * boost * (testOn ? 1 : .3); if (p.x > Z.w - 6) p.x = 6;
-        const y = Z.y + Z.h * (.46 + .3 * (p.l + .5) / lanes), x = Z.x + p.x, edge = Math.min(1, p.x / 40, (Z.w - p.x) / 40);
-        ctx.globalAlpha = a0 * edge; ctx.fillRect(x, y, 4 + p.v * 8, 1);
-      }
-      if (testOn) { ctx.fillStyle = "rgb(213,179,84)"; ctx.globalAlpha = .07; for (let l = 0; l < lanes; l++) ctx.fillRect(Z.x + 12, Z.y + Z.h * (.46 + .3 * (l + .5) / lanes) + .5, Z.w - 24, .6); }
-    }
-    { // production: a lattice that ripples when your release lands
-      const Z = fP.Z; rip += dt;
-      const ox = G.pS[0] - Z.x, oy = G.pS[1] - Z.y, R = rip * 420, band = 46;
-      ctx.fillStyle = "rgb(243,239,230)";
-      for (const p of fP.p) {
-        const d = Math.hypot(p.x - ox, p.y - oy), wv = rip < 2.5 ? Math.max(0, 1 - Math.abs(d - R) / band) * (1 - rip / 2.5) : 0;
-        const a = .05 + pOn * (.08 + .07 * Math.sin(time * 1.6 + p.ph + d * .02)) + wv * .9;
-        ctx.globalAlpha = a; const s = 1.3 + wv * 1.6; ctx.fillRect(Z.x + p.x - s / 2, Z.y + p.y - s / 2, s, s);
-      }
-    }
-
-    // 3 · comets on the borders of live zones
-    const comet = (Z, u, col, sp, a) => {
-      const L = Z.lut, n = Z.n, i0 = Math.floor((((u % 1) + 1) % 1) * n);
-      ctx.fillStyle = col;
-      for (let k = 0; k < 26; k++) { const j = ((i0 - k * 2) % n + n) % n; ctx.globalAlpha = a * (1 - k / 26); ctx.fillRect(L[j * 2] - 1.1, L[j * 2 + 1] - 1.1, 2.2, 2.2); }
-      blob(sp, L[i0 * 2], L[i0 * 2 + 1], 14, a * .8);
-    };
-    if (devOn) { comet(G.D, time * .11, "rgb(244,224,122)", SPG, .9); comet(G.D, time * .11 + .5, "rgb(244,224,122)", SPG, .45); }
-    if (testOn) { comet(G.T, time * .13 + .25, "rgb(244,224,122)", SPG, .9); comet(G.T, time * .13 + .75, "rgb(244,224,122)", SPG, .45); }
-    if (pOn > .01) { comet(G.Pr, time * .09 + .1, "rgb(255,250,240)", SPW, pOn); comet(G.Pr, time * .09 + .6, "rgb(255,250,240)", SPW, pOn * .5); }
-
-    // 4 · circuit traces
-    const pin = seg(t, .45, .8);
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    // branches from every item to the bus
-    for (const br of G.br) {
-      const on = br.zone === prod ? pOn : br.zone === test ? testOn : devOn;
-      const gc = br.col === "w" ? "243,239,230" : "213,179,84";
-      ctx.globalAlpha = .1 + on * .22; ctx.strokeStyle = `rgb(${gc})`; ctx.lineWidth = 1;
-      ctx.beginPath(); tracePath(br.R, 0, br.R.L); ctx.stroke();
-      const a0 = br.R.P[0]; ctx.globalAlpha = .25 + on * .5; ctx.beginPath(); ctx.arc(a0[0], a0[1], 2.6, 0, TAU); ctx.stroke();
-      if (on > .01) {
-        const sp = br.zone === test && t > 1.45 && t < 2.05 ? 1.4 : .45, u = ((time * sp + br.ph) % 1);
-        at(br.R, u * br.R.L, o2); blob(br.col === "w" ? SPW : SPG, o2[0], o2[1], 9, on * Math.sin(u * Math.PI));
-      }
-    }
-    // the main route: dim ahead, bright where the change has been
-    ctx.globalAlpha = .16; ctx.strokeStyle = "rgb(213,179,84)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 6]);
-    ctx.beginPath(); tracePath(ROUTE, 0, ROUTE.L); ctx.stroke(); ctx.setLineDash([]);
-    if (pin > 0 && sPk > 1) {
-      ctx.strokeStyle = "rgb(213,179,84)"; ctx.globalAlpha = .18 * pin; ctx.lineWidth = 7; ctx.beginPath(); tracePath(ROUTE, 0, sPk); ctx.stroke();
-      ctx.strokeStyle = "rgb(244,224,122)"; ctx.globalAlpha = .85 * pin; ctx.lineWidth = 1.6; ctx.beginPath(); tracePath(ROUTE, 0, Math.min(sPk, G.sX)); ctx.stroke();
-      if (sPk > G.sX) { ctx.strokeStyle = "rgb(243,239,230)"; ctx.beginPath(); tracePath(ROUTE, G.sX, sPk); ctx.stroke(); }
-    }
-    // vias at the stations
-    [G.dS, G.tS, G.wait, G.exit, G.pS].forEach((p, i) => { ctx.globalAlpha = .35 + .4 * pin; ctx.strokeStyle = i === 4 ? "rgb(243,239,230)" : "rgb(213,179,84)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, TAU); ctx.stroke(); });
-    // data on the bus: it queues at your gate until the change is approved
-    if (devOn) {
-      const lim = approved ? ROUTE.L : G.sW - 8;
-      for (let k = 0; k < 9; k++) {
-        const u = (time * 70 + k * (ROUTE.L / 9)) % ROUTE.L;
-        if (u > lim) continue;
-        const near = approved ? 1 : clamp((lim - u) / 60, 0, 1);
-        at(ROUTE, u, o2); const white = u > G.sX;
-        blob(white ? SPW : SPG, o2[0], o2[1], 7, .5 * near * Math.min(1, u / 30));
-      }
-    }
-
-    // 5 · the access token: from the key in Development to the FDE in Testing; cut at 15:20
-    const tg = EO(seg(t, .35, .8)), tk = G.tok;
-    if (tg > 0) {
-      const x1 = lerp(tk.a[0], tk.b[0], tg), y = tk.a[1];
-      const cutK = E(seg(t, 5.15, 5.6)), xEnd = cut ? lerp(tk.cut, tk.cut - 30, cutK) : x1;
-      ctx.strokeStyle = "rgb(244,224,122)"; ctx.lineWidth = 1.2; ctx.globalAlpha = .55; ctx.setLineDash([2, 4]); ctx.lineDashOffset = -time * 22;
-      ctx.beginPath(); ctx.moveTo(tk.a[0], y); ctx.lineTo(xEnd, y); ctx.stroke();
-      if (cut) { ctx.globalAlpha = .55 * (1 - cutK); ctx.beginPath(); ctx.moveTo(lerp(tk.cut, tk.cut + 40, cutK), y); ctx.lineTo(tk.b[0], y); ctx.stroke(); }
-      ctx.setLineDash([]); ctx.lineDashOffset = 0;
-      if (!cut) for (let k = 0; k < 3; k++) { const u = ((time * .35 + k / 3) % 1); blob(SPG, lerp(tk.a[0], x1, u), y, 7, .7 * Math.sin(u * Math.PI)); }
-      else { blob(SPG, xEnd, y, 10, .8); }
-    }
-
-    // 6 · the change: trail, glow, orbiting motes
-    if (pin > 0) {
-      const ds = Math.abs(sPk - sPrev); sPrev = sPk; pMove = lerp(pMove, Math.min(1, ds / 6), .12);
-      at(ROUTE, sPk, o2); const px = o2[0], py = o2[1], ours = released;
-      const sp = ours ? SPW : SPG, dirS = Math.sign(sPk - (pPrevS = lerp(pPrevS, sPk, .2))) || 1;
-      const tl = 160 * pMove;
-      if (tl > 2) for (let k = 0; k < 28; k++) { at(ROUTE, sPk - dirS * k * tl / 28, o2); blob(sp, o2[0], o2[1], 10 - k * .25, .55 * (1 - k / 28) * pin); }
-      blob(sp, px, py, 46, .35 * pin);
-      ctx.fillStyle = ours ? "rgb(255,250,240)" : "rgb(255,240,190)";
-      for (let k = 0; k < 7; k++) {
-        const a = time * (1.1 + k * .17) + k * 2.1, rx = (ph ? 30 : 36) + (k % 3) * 5, ry = rx * (.45 + (k % 2) * .25);
-        const x = px + Math.cos(a) * rx, y = py + Math.sin(a) * ry;
-        ctx.globalAlpha = pin * (.45 + .45 * Math.sin(a * 2)) * (Math.sin(a) > 0 ? 1 : .55);
-        ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
-      }
-    }
-
-    // 7 · the gate: an aura while it waits, a bloom when it opens
-    { const L = G.Lk, a = t > 2.3 && !approved ? .25 + .15 * Math.sin(time * 4) : approved ? .35 : .1; blob(SPG, L.cx, L.cy, L.w * .95, a); }
-
-    // 8 · the dial
-    {
-      const Di = G.Di, cx = Di.cx, cy = Di.cy, R = Di.w / 2, m = mNow;
-      const sw = (time * TAU / 6) % TAU, mA = ((m % 60) / 60) * TAU - Math.PI / 2, hA = (((m / 60) % 12) / 12) * TAU - Math.PI / 2;
-      ctx.lineCap = "round";
-      ctx.globalAlpha = .18; ctx.strokeStyle = "rgb(213,179,84)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R - .5, 0, TAU); ctx.stroke();
-      // 60 minute marks: lit by the second light sweeping past and by the minute hand's wake
-      const TK = G.ticks;
-      // all marks at rest in one path, then only the lit ones on top
-      ctx.globalAlpha = .16; ctx.strokeStyle = "rgb(213,179,84)"; ctx.lineWidth = 1.3; ctx.beginPath();
-      for (let i = 0; i < 60; i++) { ctx.moveTo(TK[i * 5], TK[i * 5 + 1]); ctx.lineTo(TK[i * 5 + 2], TK[i * 5 + 3]); }
-      ctx.stroke();
-      for (let i = 0; i < 60; i++) {
-        const a = TK[i * 5 + 4], dS = ((sw - Math.PI / 2 - a) % TAU + TAU) % TAU, dM = ((mA - a) % TAU + TAU) % TAU;
-        const lit = Math.max(Math.max(0, 1 - dS / 1.4) * .9, dM < .5 ? 1 - dM / .5 : 0);
-        if (lit < .04) continue;
-        ctx.globalAlpha = lit * .84; ctx.strokeStyle = lit > .3 ? "rgb(255,238,180)" : "rgb(213,179,84)"; ctx.lineWidth = i % 5 ? 1.1 : 1.8;
-        ctx.beginPath(); ctx.moveTo(TK[i * 5], TK[i * 5 + 1]); ctx.lineTo(TK[i * 5 + 2], TK[i * 5 + 3]); ctx.stroke();
-      }
-      // the working day so far, a glowing arc on the hour ring
-      const rA = R * .66, a0 = (((TIMES[0] / 60) % 12) / 12) * TAU - Math.PI / 2;
-      ctx.strokeStyle = "rgba(213,179,84,1)"; ctx.globalAlpha = .12; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, rA, 0, TAU); ctx.stroke();
-      if (hA > a0 + .001) {
-        ctx.globalAlpha = .22; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx, cy, rA, a0, hA); ctx.stroke();
-        ctx.globalAlpha = .95; ctx.lineWidth = 2.4; ctx.strokeStyle = "rgb(244,224,122)"; ctx.beginPath(); ctx.arc(cx, cy, rA, a0, hA); ctx.stroke();
-      }
-      blob(SPG, cx + Math.cos(hA) * rA, cy + Math.sin(hA) * rA, 14, .9);
-      TIMES.forEach((tm, i) => {
-        const a = (((tm / 60) % 12) / 12) * TAU - Math.PI / 2, x = cx + Math.cos(a) * rA, y = cy + Math.sin(a) * rA, past = m >= tm - .01;
-        ctx.globalAlpha = past ? 1 : .4; ctx.fillStyle = past ? "rgb(255,240,190)" : "rgb(213,179,84)";
-        ctx.beginPath(); ctx.arc(x, y, i === beat ? 3 : 2, 0, TAU); ctx.fill();
-        if (i === beat) { const k = (time * .8) % 1; ctx.globalAlpha = .7 * (1 - k); ctx.strokeStyle = "rgb(244,224,122)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 3 + k * 10, 0, TAU); ctx.stroke(); }
-      });
-      // hands
-      ctx.globalAlpha = .9; ctx.strokeStyle = "rgb(243,239,230)"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hA) * R * .42, cy + Math.sin(hA) * R * .42); ctx.stroke();
-      ctx.strokeStyle = "rgb(213,179,84)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mA) * R * .74, cy + Math.sin(mA) * R * .74); ctx.stroke();
-      // the sweeping second light, with a fading wake
-      const sA = sw - Math.PI / 2;
-      for (let k = 0; k < 14; k++) {
-        const a = sA - k * .035; ctx.globalAlpha = (1 - k / 14) * (k ? .22 : .95); ctx.strokeStyle = "rgb(255,240,190)"; ctx.lineWidth = k ? 2.2 : 1.1;
-        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * .16, cy + Math.sin(a) * R * .16); ctx.lineTo(cx + Math.cos(a) * R * .97, cy + Math.sin(a) * R * .97); ctx.stroke();
-      }
-      blob(SPG, cx + Math.cos(sA) * R * .97, cy + Math.sin(sA) * R * .97, 12, .9);
-    }
-
-    // 9 · shockwaves and sparks
-    for (let i = waves.length - 1; i >= 0; i--) {
-      const w = waves[i]; w.age += dt; const k = w.age / w.life; if (k >= 1) { waves.splice(i, 1); continue; }
-      ctx.globalAlpha = (1 - k) * .8; ctx.strokeStyle = `rgb(${w.col})`; ctx.lineWidth = w.w * (1 - k * .6);
-      ctx.beginPath(); ctx.arc(w.x, w.y, 6 + EO(k) * w.R, 0, TAU); ctx.stroke();
-    }
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const p = sparks[i]; p.age += dt; const k = p.age / p.life; if (k >= 1) { sparks.splice(i, 1); continue; }
-      p.vx *= .965; p.vy = p.vy * .965 + 220 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      ctx.globalAlpha = 1 - k; ctx.strokeStyle = `rgb(${p.col})`; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); ctx.stroke();
-    }
-
-    // the clock's glow follows how fast time is running
-    const dm = Math.abs(mNow - mPrev); mPrev = mNow; vel = lerp(vel, Math.min(1, dm / 3), .15);
-    const ga = Math.max(vel, .18);
-    if (Math.abs(ga - glowA) > .01) { glowA = ga; glow.style.opacity = ga.toFixed(2); }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  };
-  let pPrevS = 0;
-
-  /* ======================= wiring ======================= */
-  let on = false, last = performance.now();
-  const tick = () => { if (!on) return; const n = performance.now(), dt = Math.min(.05, (n - last) / 1000); last = n; draw(dt); };
-  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; last = performance.now(); sec.classList.toggle("fdg-run", on); }, { rootMargin: "60px 0px" });
-  // the readout keeps the height of its longest entry, so nothing below it ever jumps
-  const nowEl = nowT.parentNode;
-  const fitNow = () => {
-    nowEl.style.minHeight = ""; const kT = nowT.innerHTML, kS = nowS.innerHTML; let mx = 0;
-    TXT.forEach(([a, b]) => { nowT.textContent = a; nowS.textContent = b; mx = Math.max(mx, nowEl.offsetHeight); });
-    nowT.innerHTML = kT; nowS.innerHTML = kS; nowEl.style.minHeight = mx + "px";
-  };
-  const relayout = () => { fitNow(); measure(); measureLog(); syncSpine(); render(S.t); };
-
-  if (reduce) {
-    // final states, no pin, one still frame
-    logs.forEach((l) => l.classList.add("is-past"));
-    const still = () => { relayout(); time = 1.3; draw(0); };
-    requestAnimationFrame(still); addEventListener("load", still);
-    new ResizeObserver(still).observe(envs);
-  } else {
-    sec.classList.add("is-pinned");
-    relayout();
-    io.observe(pinEl);
-    gsap.ticker.add(tick);
-    const tw = gsap.to(S, { t: 5.99, ease: "none", onUpdate: () => render(S.t),
-      scrollTrigger: { trigger: pinEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.4), pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true, onRefresh: relayout } });
-    const st = tw.scrollTrigger;
-    new ResizeObserver(() => { if (!ST.isRefreshing) relayout(); }).observe(envs);
-    // created after the page's own pins: let ScrollTrigger order everything by position on the next refresh
-    ST.sort();
-    // keep the viewer's place inside the pin across a resize (F11, window drag)
-    let keep = null;
-    ST.addEventListener("refreshInit", () => { keep = st.isActive ? st.progress : null; });
-    ST.addEventListener("refresh", () => {
-      if (keep === null) return; const p = keep; keep = null;
-      const y = Math.round(st.start + p * (st.end - st.start));
-      if (TF.lenis) TF.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
-      st.update();
-    });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  glOK = initGL();
+  if (!glOK) { stage.classList.add("is-nogl"); }
+  if (gl) {
+    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); glOK = false; ready = false; }, false);
+    cv.addEventListener("webglcontextrestored", () => { glOK = initGL(); if (glOK) { layout(); ready = true; } }, false);
   }
 
-  /* ======================= the seven controls ======================= */
-  const list = $(".fd-ctrls", sec), wrap = $(".fd-ctrl-wrap", sec), items = $$("li", list), aside = $(".fd-atscope", sec);
-  const NS = "http://www.w3.org/2000/svg";
-  items.forEach((li) => { const ic = $(".fdg-ic", li); ic.insertAdjacentHTML("afterbegin", '<svg class="fdg-icr" viewBox="0 0 54 54"><circle class="r-t" cx="27" cy="27" r="23" pathLength="1"/><circle class="r-o" cx="27" cy="27" r="26.4" pathLength="1" transform="rotate(-90 27 27)"/></svg>'); });
-  const au = document.createElementNS(NS, "svg"); au.setAttribute("class", "fdg-audit"); au.setAttribute("aria-hidden", "true");
-  au.innerHTML = '<path class="a-base"/><path class="a-draw" pathLength="1"/>';
-  list.prepend(au);
-  const aBase = $(".a-base", au), aDraw = $(".a-draw", au);
-  const apulse = document.createElement("span"); apulse.className = "fdg-apulse"; apulse.setAttribute("aria-hidden", "true"); list.appendChild(apulse);
-  let AR = null, nodes = [];
-  const layoutAudit = () => {
-    const L = list.getBoundingClientRect();
-    au.setAttribute("width", L.width); au.setAttribute("height", L.height); au.setAttribute("viewBox", `0 0 ${L.width} ${L.height}`);
-    // layout offsets, not boxes: the rows may still be mid-entrance (translated)
-    const cs = items.map((li) => { const ic = $(".fdg-ic", li); return [li.offsetLeft + ic.offsetLeft + ic.offsetWidth / 2, li.offsetTop + ic.offsetTop + ic.offsetHeight / 2]; });
-    // the line rides the separators between rows, so it never crosses the copy
-    const tops = items.map((li) => li.offsetTop), c = 10;
-    let pts = [cs[0]];
-    for (let i = 1; i < cs.length; i++) {
-      const a = cs[i - 1], b = cs[i], y = tops[i];
-      if (Math.abs(a[0] - b[0]) < 1) { pts.push(b); continue; }
-      const sx = Math.sign(b[0] - a[0]), sy = Math.sign(y - a[1]) || -1;
-      pts.push([a[0], y - sy * c], [a[0] + sx * c, y], [b[0] - sx * c, y], [b[0], y + c], b);
-    }
-    AR = poly(pts);
-    nodes = cs.map((c) => sOf(AR, c));
-    const d = "M" + AR.P.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
-    aBase.setAttribute("d", d); aDraw.setAttribute("d", d);
-  };
-  layoutAudit();
-  new ResizeObserver(layoutAudit).observe(list);
-
-  const glyphs = items.map((li) => $$(".fdg-ic > svg:not(.fdg-icr) > :not(.g-dot):not(.g-scan):not(g), .fdg-ic > svg:not(.fdg-icr) g > path", li));
-  const rings = items.map((li) => $(".r-o", li)), ticks = items.map((li) => $(".r-t", li));
-  const sealS = $$(".s-o, .s-c", aside);
+  // reduced motion: no pin, the finished state
   if (reduce) {
-    items.forEach((li) => li.classList.add("is-in"));
-    aDraw.style.strokeDashoffset = 0;
-  } else {
-    gsap.set(glyphs.flat(), { strokeDashoffset: 1 }); gsap.set(rings, { strokeDashoffset: 1 }); gsap.set(ticks, { opacity: 0 }); gsap.set(sealS, { strokeDashoffset: 1 });
-    gsap.set(items, { opacity: 0, y: 34 });
-    ST.create({ trigger: list, start: "top 78%", once: true, onEnter: () => {
-      const tl = gsap.timeline();
-      tl.to(aDraw, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 0);
-      items.forEach((li, k) => {
-        const d = .1 + k * .14;
-        tl.to(li, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", onStart: () => li.classList.add("is-in") }, d)
-          .to(rings[k], { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, d)
-          .to(ticks[k], { opacity: 1, duration: .8 }, d + .3)
-          .to(glyphs[k], { strokeDashoffset: 0, duration: 1, stagger: .12, ease: "power2.inOut" }, d + .25);
-      });
-      tl.to(sealS, { strokeDashoffset: 0, duration: 1.2, stagger: .3, ease: "power2.inOut" }, .4);
-      tl.call(() => { pulseOn = true; }, null, 1.6);
-    } });
+    flat = true; stage.classList.add("is-flat");
+    Object.keys(S).forEach((k) => (S[k] = 1));
+    tl.progress(1);
+    const still = () => { if (!glOK) return; layout(); ready = true; const w = on; on = true; frame(); on = w; };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) still(); }, { rootMargin: "100% 0px" }).observe(scene);
+    let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(still, 160); });
+    return;
   }
-  // the audit pulse: runs the line, lights each control as it passes
-  let pulseOn = false, pu = 0, pLive = false, lastHit = -1;
-  const pIO = new IntersectionObserver(([e]) => { pLive = e.isIntersecting; wrap.classList.toggle("fdg-live", pLive); }, { rootMargin: "40px 0px" });
-  pIO.observe(wrap);
-  if (!reduce) gsap.ticker.add(() => {
-    if (!pLive || !pulseOn || !AR) return;
-    const dt = Math.min(.05, gsap.ticker.deltaRatio() / 60);
-    pu = (pu + dt * 150) % (AR.L + 260);
-    const s = Math.min(pu, AR.L);
-    at(AR, s, o2);
-    apulse.style.transform = `translate3d(${fx(o2[0])}px,${fx(o2[1])}px,0)`;
-    apulse.style.opacity = pu > AR.L ? Math.max(0, 1 - (pu - AR.L) / 60).toFixed(2) : Math.min(1, pu / 40).toFixed(2);
-    const hit = nodes.findIndex((n) => Math.abs(n - s) < 14);
-    if (hit !== lastHit) {
-      if (hit >= 0) { const li = items[hit]; li.classList.add("is-hit"); setTimeout(() => li.classList.remove("is-hit"), 420); }
-      lastHit = hit;
-    }
+
+  if (!glOK) { // no WebGL: the words still tell the whole story
+    flat = true; stage.classList.add("is-flat", "is-nogl");
+    if (measure()) place();
+    addEventListener("resize", () => { if (measure()) place(); });
+    return;
+  }
+
+  // lay out and compile before it is needed, so the first visible frame is cheap
+  let primed = false;
+  const prime = () => {
+    if (primed) return; primed = true;
+    layout(); ready = true;
+    const w = on; on = true; frame(); on = w;
+  };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) prime(); }, { rootMargin: "150% 0px" }).observe(sec);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => prime(), { timeout: 3000 });
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { prime(); last = performance.now(); } }, { rootMargin: "0px" }).observe(stage);
+  gsap.ticker.add(frame);
+
+  // the rings draw themselves as the scene rises into view
+  gsap.to(S, { draw: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 92%", end: "top 8%", scrub: 0.8, refreshPriority: 5 } });
+
+  // the pin
+  st = ST.create({
+    trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * LEN * tl.duration()),
+    pin: true, anticipatePin: 1, scrub: 1, animation: tl, refreshPriority: 5,
+  });
+
+  // keep the viewer's place inside the pin across a resize or F11
+  // (the resize event runs before the browser's scroll-anchoring nudge reaches ScrollTrigger, so freeze the place there)
+  let keep = null, frozen = null, fT;
+  addEventListener("resize", () => { if (frozen == null && st.isActive) frozen = st.progress; clearTimeout(fT); fT = setTimeout(() => (frozen = null), 1500); });
+  ST.addEventListener("refreshInit", () => { keep = frozen != null ? frozen : st.isActive ? st.progress : null; });
+  ST.addEventListener("refresh", () => {
+    if (keep == null) return;
+    const y = Math.round(st.start + keep * (st.end - st.start)); keep = null; frozen = null;
+    if (TF.lenis) TF.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    st.update();
+  });
+
+  let rT, rw = innerWidth, rh = innerHeight;
+  addEventListener("resize", () => {
+    clearTimeout(rT);
+    rT = setTimeout(() => {
+      if (innerWidth === rw && Math.abs(innerHeight - rh) < 90 && P) return;
+      rw = innerWidth; rh = innerHeight;
+      if (primed) { layout(); if (!on) { on = true; frame(); on = false; } }
+    }, 140);
   });
 })();

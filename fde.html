@@ -683,68 +683,60 @@
   <p class="wrap fd-note fd-care-note">Scope, response times and duration are agreed in the support agreement.</p>
 </section>
 
-<!-- ============ SECURITY AND GOVERNANCE · a working day at your gate: a living clock scrubs one change from Development
-     through Testing, holds it at your change control until the lock opens, lets your team release it, then cuts the test access.
-     Styles css/pg-fde-gov.css, motion js/pg-fde-gov.js (one canvas draws the fields, traces, dial and sparks) ============ -->
+<!-- ============ SECURITY AND GOVERNANCE · "Rings of trust": Development, Testing and Production as three rings of light.
+     The FDE is a gold comet that can only weave the rings it has been granted; Production is your ivory vault ring with a gate
+     only your colour opens. One change (v3) spirals inward, waits at your gate, is released by your team; the test access
+     unwinds; then seven gold arcs seal the system, one per control. Styles css/pg-fde-gov.css, motion js/pg-fde-gov.js
+     (one WebGL canvas draws every ring, comet and particle; the DOM carries the words) ============ -->
 <section class="fd-gov" data-theme="dark" aria-labelledby="fd-gov-h">
   <link rel="stylesheet" href="css/pg-fde-gov.css">
   <script src="js/pg-fde-gov.js" defer></script>
-  <div class="wrap fd-head">
-    <div>
-      <p class="mono kicker"><i></i>Security and governance</p>
-      <h2 class="h2" id="fd-gov-h"><span class="ln"><span class="ln-in">Your systems,</span></span><span class="ln"><span class="ln-in"><em class="serif gold-text">your rules.</em></span></span></h2>
-    </div>
-    <p class="lede" data-reveal>Access, data and changes stay under your control for the whole engagement.</p>
-  </div>
-
-  <div class="fd-gate-pin" data-fd-gov>
-    <canvas class="fdg-cv" aria-hidden="true"></canvas>
-    <div class="fdg-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="wrap fd-gate-in">
-      <div class="fd-clock" aria-hidden="true">
-        <p class="mono fdg-lbl">Your environments <span class="fd-il">Illustrative</span></p>
-        <div class="fdg-inst">
-          <div class="fdg-dial"><span class="fdg-dial-c"></span></div>
-          <div class="fdg-read">
-            <p class="fd-time"><span class="fdg-glow"></span><span class="fd-hh">10</span><i>:</i><span class="fd-mm">02</span></p>
-            <p class="fd-now"><span class="fd-now-t">FDE access granted · Dev, Test</span><em class="fd-now-s">Approved</em></p>
-          </div>
+  <div class="fgv" data-fgv>
+    <div class="fgv-scene">
+      <canvas class="fgv-gl" aria-hidden="true"></canvas>
+      <div class="fgv-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="fgv-labs" aria-hidden="true">
+        <span class="fgv-rl">Development</span>
+        <span class="fgv-rl">Testing</span>
+        <span class="fgv-rl is-y">Production</span>
+        <span class="fgv-pk mono"><b>v3</b><svg viewBox="0 0 16 16"><path pathLength="1" d="M3.2 8.6l3 2.9L12.8 4.8"/></svg></span>
+        <span class="fgv-cr mono">CR-118</span>
+      </div>
+      <div class="fgv-seal">
+        <ul class="fgv-ctrls">
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Access</span><span class="sr">Approved access</span></button></h3><p class="sr">Access only to the systems and data your team approves, for the time it’s needed.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Least privilege</span><span class="sr">Least-privilege permissions</span></button></h3><p class="sr">The narrowest permissions that let the agreed work get done.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Data</span><span class="sr">Customer data handling</span></button></h3><p class="sr">Customer data handled under your policies and the arrangements agreed at scoping.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Separation</span><span class="sr">Environment separation</span></button></h3><p class="sr">Development, testing and production kept apart.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Change control</span><span class="sr">Change control</span></button></h3><p class="sr">Changes go through your change process before they reach production.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Audit</span><span class="sr">Auditability</span></button></h3><p class="sr">Work and changes recorded so they can be reviewed, where your systems support it.</p></li>
+          <li><h3><button type="button" class="fgv-w"><span aria-hidden="true">Updates</span><span class="sr">Updates after go-live</span></button></h3><p class="sr">Patches, updates and upgrades follow the same change control once it is live.</p></li>
+        </ul>
+        <div class="fgv-read" aria-hidden="true">
+          <p class="fgv-read-0">Your systems, <em class="serif gold-text">your rules.</em></p>
+          <div class="fgv-read-1"><p class="fgv-read-t"></p><p class="fgv-read-d"></p></div>
         </div>
       </div>
-      <div class="fd-envs">
-        <div class="fd-env is-dev"><span class="fdg-led" aria-hidden="true"></span><p class="mono">Development</p><ul><li>Workflow config<i class="fdg-caret" aria-hidden="true"></i></li><li>API adapters</li></ul><p class="fd-acc"><span class="fd-av is-g">FDE</span>Scoped access<svg class="fdg-key" viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="7" cy="12" r="3.6"/><path pathLength="1" d="M10.6 12H21M18 12v3M15 12v2.4"/><path class="fdg-x" pathLength="1" d="M4 4l16 16"/></svg></p></div>
-        <div class="fd-env is-test"><span class="fdg-led" aria-hidden="true"></span><span class="fdg-scan" aria-hidden="true"></span><p class="mono">Testing</p><ul><li>Test runs<i class="fdg-bar" aria-hidden="true"><b></b></i><svg class="fdg-ok" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5l3.2 3L13 4.5"/></svg></li><li>Security checks<i class="fdg-bar" aria-hidden="true"><b></b></i><svg class="fdg-ok" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5l3.2 3L13 4.5"/></svg></li></ul><p class="fd-acc"><span class="fd-av is-g">FDE</span>Scoped access<svg class="fdg-key" viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="7" cy="12" r="3.6"/><path pathLength="1" d="M10.6 12H21M18 12v3M15 12v2.4"/><path class="fdg-x" pathLength="1" d="M4 4l16 16"/></svg></p></div>
-        <div class="fd-gate"><p class="mono">Your change control</p>
-          <span class="fd-gate-post" aria-hidden="true"><i class="fd-gate-arm"></i></span>
-          <span class="fdg-bolts" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
-          <span class="fdg-lock" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="l-trk" cx="50" cy="50" r="44"/><circle class="l-tk" cx="50" cy="50" r="38" pathLength="60"/><g class="l-rev"><circle cx="50" cy="50" r="44" pathLength="1"/></g><circle class="l-seal" cx="50" cy="50" r="44" pathLength="1" transform="rotate(-90 50 50)"/><g class="l-pad"><path class="l-shk" d="M41 47v-7a9 9 0 0 1 18 0v7"/><rect x="36" y="46" width="28" height="22" rx="5"/><circle class="l-hole" cx="50" cy="56" r="2.6"/><path class="l-ok" pathLength="1" d="M43.5 57.5l4.5 4 8.5-9"/></g></svg></span>
-          <span class="fd-cr mono" aria-hidden="true"><i></i>CR-118</span></div>
-        <div class="fd-env is-prod"><span class="fdg-led" aria-hidden="true"></span><p class="mono">Production</p><ul><li>Approved release<svg class="fdg-ok" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5l3.2 3L13 4.5"/></svg></li><li>Released by your team<svg class="fdg-ok" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5l3.2 3L13 4.5"/></svg></li></ul></div>
-        <span class="fd-pkt" aria-hidden="true"><i class="fdg-pscan"></i><b class="mono">v3</b></span>
-      </div>
-      <ol class="fd-log mono">
-        <li><time>10:02</time><span>FDE access granted · Dev, Test</span><em>Approved</em></li>
-        <li><time>10:41</time><span>Workflow config v3 · Test</span><em>Passed</em></li>
-        <li><time>11:15</time><span>Change request CR-118 raised</span><em>In review</em></li>
-        <li><time>12:30</time><span>CR-118 approved by your CAB</span><em>Approved</em></li>
-        <li><time>14:05</time><span>Release to production by your team</span><em>Released</em></li>
-        <li><time>15:20</time><span>FDE access to Test closed</span><em>Closed</em></li>
-      </ol>
-      <div class="fdg-day" aria-hidden="true"><span class="fdg-day-l mono">10:00</span><span class="fdg-day-r"><i class="fdg-day-fill"></i><i class="fdg-day-head"></i></span><span class="fdg-day-l mono">16:00</span></div>
+      <p class="fgv-scope"><span class="mono">At scoping</span><span>Deployment and data access arrangements are agreed during scoping. Public demonstrations use synthetic or approved data only.</span></p>
     </div>
-  </div>
 
-  <div class="wrap fd-ctrl-wrap">
-    <ul class="fd-ctrls" data-fd-ctrls>
-      <li class="c-key"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle pathLength="1" cx="8" cy="15" r="4"/><path pathLength="1" d="m11 12 8-8"/><path class="g-tth" pathLength="1" d="M16 7l2 2M14 9l2 2"/><circle class="g-dot g-glint" cx="8" cy="15" r="1.1"/></svg></span><div><h3>Approved access</h3><p>Access only to the systems and data your team approves, for the time it’s needed.</p></div></li>
-      <li class="c-lock"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect pathLength="1" x="5" y="10" width="14" height="10" rx="2.5"/><path class="g-shk" pathLength="1" d="M8 10V7a4 4 0 0 1 8 0v3"/><circle class="g-dot g-hole" cx="12" cy="15" r="1.2"/></svg></span><div><h3>Least-privilege permissions</h3><p>The narrowest permissions that let the agreed work get done.</p></div></li>
-      <li class="c-db"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse pathLength="1" cx="12" cy="6" rx="7" ry="3"/><path pathLength="1" d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/><path class="g-scan" d="M7 0h10"/></svg></span><div><h3>Customer data handling</h3><p>Customer data handled under your policies and the arrangements agreed at scoping.</p></div></li>
-      <li class="c-sep"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect pathLength="1" x="3" y="4" width="7.5" height="16" rx="2"/><rect pathLength="1" x="13.5" y="4" width="7.5" height="16" rx="2"/><circle class="g-dot g-a" cx="6.75" cy="8" r="1.2"/><circle class="g-dot g-b" cx="17.25" cy="16" r="1.2"/></svg></span><div><h3>Environment separation</h3><p>Development, testing and production kept apart.</p></div></li>
-      <li class="c-cyc"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/><g class="g-orb"><circle class="g-dot" cx="12" cy="4" r="1.2"/></g></svg></span><div><h3>Change control</h3><p>Changes go through your change process before they reach production.</p></div></li>
-      <li class="c-doc"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M7 3h7l5 5v13H7z"/><path pathLength="1" d="M14 3v5h5"/><path class="g-ln g-l1" pathLength="1" d="M10 13h6"/><path class="g-ln g-l2" pathLength="1" d="M10 17h4"/><circle class="g-dot g-pen" cx="10" cy="13" r="1.1"/></svg></span><div><h3>Auditability</h3><p>Work and changes recorded so they can be reviewed, where your systems support it.</p></div></li>
-      <li class="c-up"><span class="fdg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="g-arw"><path pathLength="1" d="M12 3v12M7 10l5 5 5-5"/></g><path class="g-tray" pathLength="1" d="M4 20h16"/></svg></span><div><h3>Updates after go-live</h3><p>Patches, updates and upgrades follow the same change control once it is live.</p></div></li>
-    </ul>
-    <aside class="fd-atscope"><span class="fdg-seal" aria-hidden="true"><svg viewBox="0 0 60 60"><circle class="s-o" cx="30" cy="30" r="27" pathLength="1"/><circle class="s-i" cx="30" cy="30" r="21" pathLength="1"/><path class="s-c" pathLength="1" d="M21 30.5l6 5.5 12-12"/><g class="s-orb"><circle cx="30" cy="3" r="2"/></g></svg></span><p class="mono">At scoping</p><p>Deployment and data access arrangements are agreed during scoping. Public demonstrations use synthetic or approved data only.</p></aside>
+    <p class="fgv-kick mono kicker"><i></i>Security and governance</p>
+    <div class="fgv-intro">
+      <h2 class="fgv-h2" id="fd-gov-h"><span class="fgv-ln"><span class="fgv-lx">Your systems,</span></span> <span class="fgv-ln"><span class="fgv-lx"><em class="serif gold-text">your rules.</em></span></span></h2>
+    </div>
+    <div class="fgv-story">
+      <p class="fgv-lede">Access, data and changes stay under your control for the whole engagement.</p>
+      <p class="fgv-il mono">Illustrative example</p>
+      <ol class="fgv-beats">
+        <li><span class="fgv-n mono" aria-hidden="true">01<i>/06</i></span><p class="fgv-cap"><span class="sr">10:02. </span>FDE access granted to <em class="serif">Dev and Test.</em></p></li>
+        <li><span class="fgv-n mono" aria-hidden="true">02<i>/06</i></span><p class="fgv-cap"><span class="sr">10:41. </span>Workflow config v3 <em class="serif">passes in Test.</em></p></li>
+        <li><span class="fgv-n mono" aria-hidden="true">03<i>/06</i></span><p class="fgv-cap"><span class="sr">11:15. </span>Change request <em class="serif">CR-118 is raised.</em></p></li>
+        <li><span class="fgv-n mono" aria-hidden="true">04<i>/06</i></span><p class="fgv-cap"><span class="sr">12:30. </span>CR-118 approved <em class="serif">by your CAB.</em></p></li>
+        <li><span class="fgv-n mono" aria-hidden="true">05<i>/06</i></span><p class="fgv-cap"><span class="sr">14:05. </span>Your team <em class="serif">releases to production.</em></p></li>
+        <li><span class="fgv-n mono" aria-hidden="true">06<i>/06</i></span><p class="fgv-cap"><span class="sr">15:20. </span>FDE access to Test <em class="serif">is closed.</em></p></li>
+      </ol>
+      <p class="fgv-key mono" aria-hidden="true"><span><i class="is-g"></i>FDE</span><span><i class="is-y"></i>Your team</span></p>
+    </div>
   </div>
 </section>
 
