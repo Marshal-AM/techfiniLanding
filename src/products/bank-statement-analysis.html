@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <!-- marginalia: the run in one quiet line, the balance trace, the counter at the head, the money poured into glass -->
+    <!-- marginalia: the run in one quiet line, the balance trace, the counter at the head, where the money goes -->
     <div class="bsa-margin">
       <p class="bsa-sr">Example run APP-000054, running: analysing Mohan_K_statement_6m.pdf. Now checking every balance, typically about 45 seconds, step 6 of 9. The agent looks for life patterns (medical, loans, gambling), matches every balance to the row before, reads salary credits and EMIs, and flags cash deposits and bounced cheques. Money in: UPI sales, salary, cash. Money out: suppliers, EMIs, rent, bills.</p>
 
@@ -43,10 +43,25 @@
 
       <p class="bsa-meter" data-bsa-meter><b data-bsa-read>687</b><span>transactions read</span><em class="mono"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 2c7 0 7 10 0 10s-7 0 0 0c7 0 7 10 0 10"/><circle cx="3" cy="2" r="1.6"/><circle cx="3" cy="12" r="1.6"/><circle cx="3" cy="22" r="1.6"/></svg>every balance matches the row before</em></p>
 
-      <div class="bsa-vials" data-bsa-vials aria-hidden="true">
-        <div class="bsa-vg bsa-vg-in" data-bsa-vg="in"></div>
-        <div class="bsa-vg bsa-vg-out" data-bsa-vg="out"></div>
-        <p class="bsa-vt mono"><span>In <b data-bsa-tin>₹26.3L</b></span><span>Out <b data-bsa-tout>₹20.0L</b></span></p>
+      <!-- where the money goes: two fine rings on one scale. Outer: money in by category. Inner: money out, on the same scale, so the open gap is what stays -->
+      <div class="bsa-flow" data-bsa-flow>
+        <p class="bsa-fl-k mono">Where the money goes</p>
+        <div class="bsa-fl-body">
+          <div class="bsa-ring" data-bsa-ring aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="bsa-rg-tick" cx="60" cy="60" r="58.5" pathLength="120"/>
+              <circle class="bsa-rg-trk" cx="60" cy="60" r="51"/>
+              <circle class="bsa-rg-trk" cx="60" cy="60" r="42"/>
+              <g data-bsa-arcs></g>
+              <path class="bsa-rg-zero" d="M60 -3.5V12.5"/>
+            </svg>
+            <p class="bsa-rg-c"><span class="bsa-rg-in" data-bsa-rc><b data-bsa-rcn>Salary</b><strong data-bsa-rcp>54%</strong><em class="mono" data-bsa-rcs>of money in</em></span></p>
+          </div>
+          <dl class="bsa-fl-t">
+            <div class="bsa-fl-i"><dt class="mono"><i aria-hidden="true"></i>In</dt><dd data-bsa-tin>₹26.2L</dd></div>
+            <div class="bsa-fl-o"><dt class="mono"><i aria-hidden="true"></i>Out</dt><dd data-bsa-tout>₹19.8L</dd></div>
+          </dl>
+        </div>
       </div>
 
       <aside class="bsa-ex" data-bsa-ex aria-label="Example: a 500-page statement (illustrative)">

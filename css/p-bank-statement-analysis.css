@@ -203,38 +203,29 @@ body.pp-bsa .bsa-meter > em { flex-basis: 100%; display: flex; align-items: cent
 body.pp-bsa .bsa-meter svg { flex: none; width: 8px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.1; }
 body.pp-bsa .bsa-meter svg circle { fill: currentColor; stroke: none; }
 
-/* where the money goes: seven glass vials, three in, four out, filled by the categories the head pours into them */
-body.pp-bsa .bsa-vials { --vh: clamp(108px, 16vh, 172px); position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--hh) / 2 + 52px);
-  display: grid; grid-template-columns: 3fr 4fr; column-gap: clamp(14px, 1.4vw, 22px); }
-body.pp-bsa .bsa-vg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(6px, .6vw, 10px); }
-body.pp-bsa .bsa-vl { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-body.pp-bsa .bsa-vl-g {
-  position: relative; width: 100%; max-width: 30px; height: var(--vh); overflow: hidden; border-radius: 3px 3px 999px 999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(255, 253, 247, .25) 45%, rgba(11, 15, 26, .035));
-  box-shadow: inset 0 0 0 1px rgba(11, 15, 26, .13), inset -3px 0 6px -3px rgba(11, 15, 26, .12);
-}
-/* graduations, then the glint of the glass, over the liquid */
-body.pp-bsa .bsa-vl-g::before { content: ""; position: absolute; z-index: 2; right: 0; top: 10%; bottom: 18%; width: 5px; background: repeating-linear-gradient(to bottom, rgba(11, 15, 26, .22) 0 1px, transparent 1px 12px); }
-body.pp-bsa .bsa-vl-g::after { content: ""; position: absolute; z-index: 2; left: 22%; top: 6%; bottom: 14%; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, rgba(255, 255, 255, .9), rgba(255, 255, 255, .25)); }
-body.pp-bsa .bsa-vl-lip { position: absolute; top: -2px; left: 50%; width: calc(min(100%, 30px) + 6px); height: 4px; margin-left: calc(min(100%, 30px) / -2 - 3px); border-radius: 2px; background: var(--bsa-paper); box-shadow: inset 0 0 0 1px rgba(11, 15, 26, .16); z-index: 3; }
-body.pp-bsa .bsa-vl-q { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: linear-gradient(to bottom, var(--lq1), var(--lq2)); }
-body.pp-bsa .bsa-vg-in { --lq1: #8cc59a; --lq2: #2b6a3c; --lqw: #8cc59a; }
-body.pp-bsa .bsa-vg-out { --lq1: #e6c773; --lq2: #a8781c; --lqw: #e6c773; }
-body.pp-bsa .bsa-vl-w { position: absolute; left: 0; bottom: 100%; width: 200%; height: 5px; margin-bottom: -1px; animation: bsaWave 2.6s linear infinite; animation-play-state: paused; }
-body.pp-bsa .bsa-vl-w svg { display: block; width: 100%; height: 100%; fill: var(--lqw); }
-body.pp-bsa .bsa-hero.is-on .bsa-vl-w { animation-play-state: running; }
-@keyframes bsaWave { to { transform: translate3d(-50%, 0, 0); } }
-body.pp-bsa .bsa-vl-f { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%); opacity: 0; }
-body.pp-bsa .bsa-vl-d { position: absolute; z-index: 1; left: 50%; top: 0; width: 6px; height: 8px; margin-left: -3px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--lq2); opacity: 0; }
-body.pp-bsa .bsa-vl-ic { width: 15px; height: 15px; margin-top: 10px; fill: none; stroke: var(--fg-3); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s; }
-body.pp-bsa .bsa-vl.hit .bsa-vl-ic { stroke: var(--bsa-ink); transition: stroke .1s; }
-body.pp-bsa .bsa-vl-n { position: absolute; left: 50%; top: calc(100% + 4px); font: 500 8.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: var(--bsa-ink); opacity: 0; transform: translate3d(var(--nx, -50%), -4px, 0); transition: opacity .5s, transform .6s var(--e-out); }
-body.pp-bsa .bsa-vg-in .bsa-vl:first-child .bsa-vl-n { left: 0; --nx: 0%; }
-body.pp-bsa .bsa-vg-out .bsa-vl:last-child .bsa-vl-n { left: auto; right: 0; --nx: 0%; }
-body.pp-bsa .bsa-vl.hit .bsa-vl-n { opacity: 1; transform: translate3d(var(--nx, -50%), 0, 0); transition: opacity .15s, transform .4s var(--e-out); }
-body.pp-bsa .bsa-vt { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 4fr; column-gap: inherit; margin-top: 24px; padding-top: 9px; border-top: 1px solid rgba(11, 15, 26, .12); font-size: 9.5px; color: var(--fg-3); }
-body.pp-bsa .bsa-vt b { margin-left: 4px; font-weight: 500; color: var(--bsa-ink); font-variant-numeric: tabular-nums; }
-body.pp-bsa .bsa-vt span:first-child b { color: #2b6a3c; }
+/* where the money goes: two fine rings on one scale. Outer: money in by category. Inner: money out,
+   drawn on the same scale, so the arc it leaves open is what stays. The category just read sits in the centre. */
+body.pp-bsa .bsa-flow { --rs: clamp(124px, 10.4vw, 170px); position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--hh) / 2 + 40px); }
+body.pp-bsa .bsa-fl-k { padding-top: 8px; border-top: 1px solid var(--bsa-ink); font-size: 9px; color: var(--fg-3); }
+body.pp-bsa .bsa-fl-body { display: grid; grid-template-columns: var(--rs) minmax(0, 1fr); align-items: center; column-gap: clamp(14px, 1.5vw, 24px); margin-top: 14px; }
+body.pp-bsa .bsa-ring { position: relative; width: var(--rs); height: var(--rs); }
+body.pp-bsa .bsa-ring svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
+body.pp-bsa .bsa-rg-tick { stroke: rgba(11, 15, 26, .2); stroke-width: 2.4; stroke-dasharray: .1 .9; }
+body.pp-bsa .bsa-rg-trk { stroke: rgba(11, 15, 26, .07); stroke-width: 1; }
+body.pp-bsa .bsa-rg-zero { stroke: var(--bsa-ink); stroke-width: .9; }
+body.pp-bsa .bsa-arc { stroke-width: 4; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+body.pp-bsa .bsa-arc-glow { stroke-width: 10; stroke-dasharray: 100 100; stroke-dashoffset: 100; opacity: 0; }
+body.pp-bsa .bsa-rg-c { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+body.pp-bsa .bsa-rg-in { display: flex; flex-direction: column; align-items: center; }
+body.pp-bsa .bsa-rg-in b { font: 600 11px/1 var(--f-sans); font-variant-caps: all-small-caps; letter-spacing: .13em; color: var(--bsa-ink); white-space: nowrap; }
+body.pp-bsa .bsa-rg-in strong { margin-top: 5px; font: 500 calc(var(--rs) * .19)/1 var(--f-sans); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--bsa-ink); }
+body.pp-bsa .bsa-rg-in em { margin-top: 5px; font-style: normal; font-size: 7.5px; letter-spacing: .1em; color: var(--fg-3); white-space: nowrap; }
+body.pp-bsa .bsa-fl-t { display: grid; row-gap: 16px; margin: 0; }
+body.pp-bsa .bsa-fl-t dt { display: flex; align-items: center; gap: 7px; font-size: 9px; color: var(--fg-3); }
+body.pp-bsa .bsa-fl-t dt i { width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2b6a3c, #a8cbb1); }
+body.pp-bsa .bsa-fl-o dt i { background: linear-gradient(90deg, #a8781c, #ead9a6); }
+body.pp-bsa .bsa-fl-t dd { margin: 6px 0 0; font: 500 clamp(18px, 1.45vw, 26px)/1 var(--f-sans); letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--bsa-ink); }
+body.pp-bsa .bsa-fl-i dd { color: #2b6a3c; }
 
 /* the example, verified */
 body.pp-bsa .bsa-ex {
@@ -658,12 +649,13 @@ body.pp-bsa .bsa-fast-f { margin-top: 26px; color: var(--fg-2); }
   body.pp-bsa .bsa-head-tab { left: 8px; font-size: 8px; padding: 5px 9px 4px; }
   body.pp-bsa .bsa-head-wire { display: none; }
   body.pp-bsa .bsa-margin { display: flex; flex-direction: column; margin-top: 6px; }
-  body.pp-bsa .bsa-trace, body.pp-bsa .bsa-meter, body.pp-bsa .bsa-vials, body.pp-bsa .bsa-ex { position: relative; left: auto; right: auto; top: auto; bottom: auto; }
+  body.pp-bsa .bsa-trace, body.pp-bsa .bsa-meter, body.pp-bsa .bsa-flow, body.pp-bsa .bsa-ex { position: relative; left: auto; right: auto; top: auto; bottom: auto; }
   body.pp-bsa .bsa-ex { width: auto; }
   body.pp-bsa .bsa-meter { order: 1; }
   body.pp-bsa .bsa-meter > b { font-size: 50px; }
-  body.pp-bsa .bsa-vials { order: 2; --vh: 118px; margin-top: 30px; column-gap: 18px; }
-  body.pp-bsa .bsa-vg { column-gap: 10px; }
+  body.pp-bsa .bsa-flow { order: 2; --rs: 150px; margin-top: 30px; }
+  body.pp-bsa .bsa-fl-body { column-gap: 28px; }
+  body.pp-bsa .bsa-fl-t dd { font-size: 26px; }
   body.pp-bsa .bsa-trace { order: 3; margin-top: 34px; }
   body.pp-bsa .bsa-tr-box { height: 84px; }
   body.pp-bsa .bsa-ex { order: 4; margin-top: 26px; }

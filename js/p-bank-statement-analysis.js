@@ -99,35 +99,49 @@
         + `<svg class="bsa-ch" viewBox="0 0 16 ${H}"><path pathLength="1" d="M2 0C13 0 13 ${H} 2 ${H}"/><circle cx="2" cy="${H}" r="1.9"/></svg>`;
     };
 
-    // where the money goes: seven glass vials, filled to each category's share
+    // where the money goes: two fine rings on one scale. Outer: money in, by category.
+    // Inner: money out, on the same scale, so the gap it leaves open is what stays in the account.
     const lakh = (v) => (v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L` : `₹${Math.round(v / 1e3)}k`);
-    const ICON = [
-      '<rect x="5" y="1.8" width="6" height="12.4" rx="1.3"/><path d="M7.3 12h1.4"/>',
-      '<rect x="2" y="5" width="12" height="8.5" rx="1.3"/><path d="M6 5V3.5h4V5M2 8.6h12"/>',
-      '<rect x="1.5" y="4.2" width="13" height="7.6" rx="1"/><circle cx="8" cy="8" r="1.9"/>',
-      '<path d="M2.4 5.2L8 2.6l5.6 2.6v6L8 13.8l-5.6-2.6zM2.4 5.2L8 7.8l5.6-2.6M8 7.8v6"/>',
-      '<rect x="2.2" y="3.4" width="11.6" height="10.4" rx="1.3"/><path d="M2.2 6.6h11.6M5.4 2v2.6M10.6 2v2.6M5.6 10h1.6"/>',
-      '<path d="M2.4 7.4L8 2.8l5.6 4.6v6.4H2.4zM6.6 13.8v-3.6h2.8v3.6"/>',
-      '<path d="M9.2 1.8L4 9.2h3.6l-1 5L12 6.8H8.4z"/>',
-    ];
-    const WAVE = '<svg viewBox="0 0 40 5" preserveAspectRatio="none"><path d="M0 2.5C5 0 5 0 10 2.5S15 5 20 2.5S25 0 30 2.5S35 5 40 2.5V5H0z"/></svg>';
-    const vg = { in: $('[data-bsa-vg="in"]', sec), out: $('[data-bsa-vg="out"]', sec) };
-    LANES.forEach(([n, dir], k) => {
-      vg[dir].insertAdjacentHTML("beforeend", `<div class="bsa-vl"><i class="bsa-vl-lip"></i><div class="bsa-vl-g"><div class="bsa-vl-q"><i class="bsa-vl-w">${WAVE}</i><i class="bsa-vl-f"></i></div><i class="bsa-vl-d"></i></div><svg class="bsa-vl-ic" viewBox="0 0 16 16">${ICON[k]}</svg><span class="bsa-vl-n">${n}</span></div>`);
-    });
-    const vls = [...$$(".bsa-vl", vg.in), ...$$(".bsa-vl", vg.out)];
-    const liq = vls.map((v) => $(".bsa-vl-q", v)), flash = vls.map((v) => $(".bsa-vl-f", v)), drop = vls.map((v) => $(".bsa-vl-d", v)), wav = vls.map((v) => $(".bsa-vl-w", v));
-    wav.forEach((w, k) => { w.style.animationDelay = `${(-k * .83).toFixed(2)}s`; w.style.animationDuration = `${(2.3 + (k % 3) * .35).toFixed(2)}s`; });
-    const lvl = (k) => { const m = Math.max(...tot); return .07 + .83 * tot[k] / m; };
-    const drawTotals = () => { setText(tinEl, lakh(tot[0] + tot[1] + tot[2])); setText(toutEl, lakh(tot[3] + tot[4] + tot[5] + tot[6])); };
+    const COL = ["#6fa47e", "#2b6a3c", "#a8cbb1", "#a8781c", "#d9bb66", "#6f4f12", "#ead9a6"];
+    const NS = "http://www.w3.org/2000/svg", arcsG = $("[data-bsa-arcs]", sec), ringEl = $("[data-bsa-ring]", sec), tick = $(".bsa-rg-tick", sec);
+    const rc = $("[data-bsa-rc]", sec), rcN = $("[data-bsa-rcn]", sec), rcP = $("[data-bsa-rcp]", sec), rcS = $("[data-bsa-rcs]", sec);
+    const mk = (r, cls) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", "60"); c.setAttribute("cy", "60"); c.setAttribute("r", r); c.setAttribute("pathLength", "100"); c.setAttribute("class", cls); arcsG.append(c); return c; };
+    const isIn = (k) => LANES[k][1] === "in";
+    const glow = [mk(51, "bsa-arc-glow"), mk(42, "bsa-arc-glow")];
+    const arcs = LANES.map((l, k) => { const c = mk(isIn(k) ? 51 : 42, "bsa-arc"); c.setAttribute("stroke", COL[k]); return c; });
+    const GAP = 1.2;
+    const cur = LANES.map(() => ({ s: 0, l: 0 })), tgt = LANES.map(() => ({ s: 0, l: 0 })), was = LANES.map(() => ({ s: 0, l: 0 }));
+    const sideT = (k) => (isIn(k) ? tot[0] + tot[1] + tot[2] : tot[3] + tot[4] + tot[5] + tot[6]);
+    const aim = () => {
+      const sc = 100 / Math.max(sideT(0), sideT(3), 1), at = [0, 0];
+      LANES.forEach((l, k) => { const i = isIn(k) ? 0 : 1, len = tot[k] * sc; tgt[k].s = at[i]; tgt[k].l = len; at[i] += len; });
+    };
+    const put = (c, a) => { c.setAttribute("transform", `rotate(${(a.s * 3.6 - 90).toFixed(2)} 60 60)`); c.style.strokeDashoffset = (100 - Math.max(0, a.l - GAP)).toFixed(3); };
+    const drawArcs = () => arcs.forEach((c, k) => put(c, cur[k]));
+    const drawTotals = () => { setText(tinEl, lakh(sideT(0))); setText(toutEl, lakh(sideT(3))); };
+    const pct = (k) => `${Math.round(tot[k] / sideT(k) * 100)}%`;
+    let shown = 1;
+    const label = (k, anim) => {
+      if (k === shown || !anim) { shown = k; setText(rcN, LANES[k][0]); setText(rcP, pct(k)); setText(rcS, isIn(k) ? "of money in" : "of money out"); return; }
+      shown = k;
+      gsap.killTweensOf(rc);
+      gsap.timeline()
+        .to(rc, { y: -6, opacity: 0, duration: .16, ease: "power2.in" })
+        .add(() => label(shown, false))
+        .fromTo(rc, { y: 7, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "expo.out" });
+    };
+    const mv = { p: 1 };
     const drawLanes = (k = -1) => {
-      liq.forEach((q, j) => {
-        const y = (1 - lvl(j)) * 100;
-        if (j === k) gsap.to(q, { yPercent: y, duration: 1.6, ease: "elastic.out(1, .45)", overwrite: true });
-        else if (k < 0) gsap.set(q, { yPercent: y });
-        else gsap.to(q, { yPercent: y, duration: 1.2, ease: "power2.out", overwrite: true });
-      });
-      drawTotals();
+      aim(); drawTotals();
+      if (k < 0) { tgt.forEach((t, j) => { cur[j].s = t.s; cur[j].l = t.l; }); drawArcs(); label(shown, false); return; }
+      // the arcs ease to their new share; the arc that just grew swells softly
+      cur.forEach((c, j) => { was[j].s = c.s; was[j].l = c.l; });
+      mv.p = 0;
+      gsap.to(mv, { p: 1, duration: 1.3, ease: "power3.inOut", overwrite: true, onUpdate: () => { const e = mv.p; cur.forEach((c, j) => { c.s = lerp(was[j].s, tgt[j].s, e); c.l = lerp(was[j].l, tgt[j].l, e); }); drawArcs(); } });
+      const g = glow[isIn(k) ? 0 : 1];
+      put(g, tgt[k]); g.setAttribute("stroke", COL[k]);
+      gsap.fromTo(g, { opacity: .3 }, { opacity: 0, duration: 1.4, ease: "power2.out", overwrite: true });
+      label(k, true);
     };
 
     // the reading head: the row under it, split into its parts
@@ -142,28 +156,23 @@
       gsap.fromTo(hfC, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .35, delay: .85, ease: "power2.out", overwrite: true });
     };
 
-    // the category peels off the head, flies to its vial and pours in: a drop falls, the level rises with a slosh
+    // the category peels off the head and settles onto its own arc; the arc swells and the centre names it
     const toks = [0, 1, 2, 3].map(() => { const t = document.createElement("span"); t.className = "bsa-tok"; tokBox.append(t); return t; });
-    let ti = 0, from = { x: 0, y: 0 }, laneAt = [], vH = 120;
+    let ti = 0, from = { x: 0, y: 0 }, to = null;
     const fly = (r) => {
-      const k = LANE_OF[r.tag], to = laneAt[k], t = toks[ti++ % toks.length];
-      const land = () => {
-        tot[k] += r.amt; drawLanes(k);
-        vls[k].classList.add("hit"); gsap.delayedCall(1.1, () => vls[k].classList.remove("hit"));
-        gsap.fromTo(flash[k], { opacity: .9 }, { opacity: 0, duration: 1.1, ease: "power2.out", overwrite: true });
-      };
+      const k = LANE_OF[r.tag], t = toks[ti++ % toks.length];
+      const land = () => { tot[k] += r.amt; drawLanes(k); };
       if (!to) { land(); return; }
       t.textContent = r.tag;
-      const w = t.offsetWidth, x = to.x - w / 2, surf = (1 - lvl(k)) * vH;
+      const w = t.offsetWidth, a = ((tgt[k].s + tgt[k].l / 2) * 3.6 - 90) * Math.PI / 180, rr = (isIn(k) ? 51 : 42) * to.sc;
+      const ax = to.x + Math.cos(a) * rr, ay = to.y + Math.sin(a) * rr;
       gsap.killTweensOf(t);
       gsap.timeline({ onComplete: land })
         .set(t, { x: from.x, y: from.y - 10, opacity: 0, scale: .9 })
         .to(t, { opacity: 1, scale: 1, duration: .3, ease: "power2.out" }, 0)
-        .to(t, { x, duration: 1.05, ease: "power2.inOut" }, .12)
-        .to(t, { y: to.y - 34, duration: 1.05, ease: "power3.out" }, .12)
-        .to(t, { y: to.y - 14, scale: .3, opacity: 0, duration: .32, ease: "power2.in" }, 1.08)
-        .fromTo(drop[k], { y: -10, opacity: 0, scaleY: .6 }, { y: Math.max(0, surf - 6), opacity: 1, scaleY: 1.2, duration: .36, ease: "power2.in", immediateRender: false }, 1.22)
-        .to(drop[k], { opacity: 0, duration: .08 }, 1.56);
+        .to(t, { x: ax - w / 2, duration: 1.05, ease: "power2.inOut" }, .12)
+        .to(t, { y: ay - 10, duration: 1.05, ease: "power3.out" }, .12)
+        .to(t, { scale: .3, opacity: 0, duration: .26, ease: "power2.in" }, 1.0);
     };
 
     // the balance trace: a chart recorder, one step per row read, drifting left under a gold pen
@@ -266,8 +275,7 @@
       N = rows.length; slot.fill(-1);
       const ho = off(head, desk);
       from = { x: ho.x + head.offsetWidth - 96, y: ho.y + head.offsetHeight + 16 };
-      laneAt = vls.map((v) => { const g = $(".bsa-vl-g", v), o = off(g, desk); return { x: o.x + g.offsetWidth / 2, y: o.y }; });
-      vH = $(".bsa-vl-g", vls[0]).offsetHeight || 120;
+      { const o = off(ringEl, desk); to = ringEl.offsetWidth ? { x: o.x + ringEl.offsetWidth / 2, y: o.y + ringEl.offsetHeight / 2, sc: ringEl.offsetWidth / 120 } : null; }
       const was = live; live = false; render(); live = was;
       showHead(lastTx(lastRead), false);
       sizeTrace(); seedTrace(); drawTrace(true);
@@ -309,7 +317,7 @@
     }
     // the intro, from the curtain lift
     const lines = $$(".bsa-h1 .ln-in", sec), his = $$("[data-bsa-hi]", sec), crumb = $(".pp-crumb", sec);
-    const trace = $("[data-bsa-trace]", sec), meter = $("[data-bsa-meter]", sec), vials = $("[data-bsa-vials]", sec);
+    const trace = $("[data-bsa-trace]", sec), meter = $("[data-bsa-meter]", sec), flow = $("[data-bsa-flow]", sec);
     const wire = $(".bsa-head-wire", head), headIn = [...head.children].filter((c) => c !== wire);
     gsap.set(lines, { yPercent: 112 });
     gsap.set([crumb, ...his], { opacity: 0, y: 22 });
@@ -318,9 +326,11 @@
     gsap.set(headIn, { opacity: 0 });
     gsap.set(wire, { scaleX: 0 });
     gsap.set([trace, meter, ex], { opacity: 0, y: 24 });
-    gsap.set(vials, { opacity: 0 });
-    gsap.set(liq, { yPercent: 100 });
-    const cnt = { v: 0 }, tr = { v: 0 };
+    gsap.set(flow, { opacity: 0, y: 24 });
+    gsap.set([tick, rc], { opacity: 0 });
+    gsap.set(glow, { opacity: 0 });
+    cur.forEach((c) => { c.l = 0; }); drawArcs();
+    const cnt = { v: 0 }, tr = { v: 0 }, ring = { v: 0 };
     reveal = 0; drawTrace(true);
     setText(readEl, "0");
     TF.ready.then(() => {
@@ -337,8 +347,10 @@
         .fromTo(tr, { v: 0 }, { v: 1, duration: 1.7, ease: "power2.inOut", onUpdate: () => { reveal = tr.v; drawTrace(false); } }, 1.3)
         .to(meter, { opacity: 1, y: 0, duration: 1.1 }, 1.45)
         .to(cnt, { v: 687, duration: 1.6, ease: "power3.out", onUpdate: () => setText(readEl, fmt(cnt.v)) }, 1.45)
-        .to(vials, { opacity: 1, duration: .8, ease: "power2.out" }, 1.55)
-        .to(liq, { yPercent: (k) => (1 - lvl(k)) * 100, duration: 1.8, stagger: .07, ease: "power3.out" }, 1.75)
+        .to(flow, { opacity: 1, y: 0, duration: 1.1 }, 1.55)
+        .to(tick, { opacity: 1, duration: 1.2, ease: "power2.out" }, 1.7)
+        .fromTo(ring, { v: 0 }, { v: 1, duration: 2, ease: "none", onUpdate: () => { cur.forEach((c, k) => { c.s = tgt[k].s; const a = (isIn(k) ? k : k - 3) * .08 + (isIn(k) ? 0 : .14); c.l = tgt[k].l * eio(seg(ring.v, a, a + .58)); }); drawArcs(); } }, 1.75)
+        .to(rc, { opacity: 1, duration: .9, ease: "power2.out" }, 2.5)
         .to(ex, { opacity: 1, y: 0, duration: 1.1 }, 1.75)
         .add(() => exOk.classList.add("is-done"), 2.3)
         .add(() => ex.classList.add("is-swept"), 2.9)
