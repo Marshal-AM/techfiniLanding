@@ -3,8 +3,8 @@
    Hero: a bank statement drawn in tens of thousands of points of light (page edge, header, a table of rows) is read
    line by line, dissolves, and re-forms as the 300–900 credit gauge; the needle springs to 730 and the verdict lands.
    All motion runs in the vertex shader from a few uniforms; the cursor parts the particles.
-   Then: four numbers on glass, the decision card that writes its own reasoning, an interactive tenure control with a
-   rolling amount, a scrubbed score gauge, and one borrower's file read live in a pinned eight-chapter story.
+   Then: four numbers on glass, four reasons that converge into a drawn seal and the verdict, an interactive tenure control with a
+   rolling amount, a scrubbed score gauge, and one borrower's file run as a reel of film (a slate and eight frames).
    Illustrative data throughout (score 730). */
 (() => {
   "use strict";
@@ -326,14 +326,15 @@ void main() {
     const decide = () => {
       const tl = gsap.timeline({ onUpdate: push });
       tl.call(() => { text(hudA, "Reading the file"); text(tagA, "In"); text(tagB, "Bank statement"); }, null, 0)
-        .fromTo(S, { scan: 0 }, { scan: 1, duration: 1.5, ease: "power1.inOut", onUpdate() { const r = Math.round(S.scan * 1983); if (r !== rowsShown) { rowsShown = r; text(hudB, `Statement_6m.pdf · ${r.toLocaleString("en-IN")} rows`); } } }, 0)
-        .to(S, { morph: 1, duration: 2.3, ease: "power2.inOut" }, 1.25)
-        .call(() => { text(hudA, "Decision out"); text(hudB, "Score · loan · default risk"); text(tagA, "Out"); text(tagB, "Decision"); }, null, 1.9)
-        .to(ro[0], { opacity: 1, y: 0, duration: 1, ease: "expo.out" }, 2.9)
-        .fromTo(S, { needle: 0 }, { needle: NEED, duration: 2.4, ease: "elastic.out(1, .55)", onUpdate() { text(scoreEl, String(Math.min(730, Math.round(300 + 600 * Math.max(0, S.needle))))); } }, 2.9)
-        .to(verdict, { opacity: 1, yPercent: 0, duration: 1.3, ease: "expo.out" }, 3.7)
-        .to(ro.slice(1), { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "expo.out" }, 3.9)
-        .call(() => { text(scoreEl, "730"); replay.classList.add("is-on"); }, null, 4.6);
+        // v2: the reading and the morph overlap more and run quicker, so the meter forms in about half the time
+        .fromTo(S, { scan: 0 }, { scan: 1, duration: 0.85, ease: "power1.inOut", onUpdate() { const r = Math.round(S.scan * 1983); if (r !== rowsShown) { rowsShown = r; text(hudB, `Statement_6m.pdf · ${r.toLocaleString("en-IN")} rows`); } } }, 0)
+        .to(S, { morph: 1, duration: 1.4, ease: "power2.inOut" }, 0.5)
+        .call(() => { text(hudA, "Decision out"); text(hudB, "Score · loan · default risk"); text(tagA, "Out"); text(tagB, "Decision"); }, null, 1.0)
+        .to(ro[0], { opacity: 1, y: 0, duration: 1, ease: "expo.out" }, 1.6)
+        .fromTo(S, { needle: 0 }, { needle: NEED, duration: 2.2, ease: "elastic.out(1, .55)", onUpdate() { text(scoreEl, String(Math.min(730, Math.round(300 + 600 * Math.max(0, S.needle))))); } }, 1.6)
+        .to(verdict, { opacity: 1, yPercent: 0, duration: 1.3, ease: "expo.out" }, 2.3)
+        .to(ro.slice(1), { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "expo.out" }, 2.5)
+        .call(() => { text(scoreEl, "730"); replay.classList.add("is-on"); }, null, 3.2);
       return tl;
     };
     let seq = null;
@@ -346,7 +347,7 @@ void main() {
         .to(hls, { yPercent: 0, duration: 1.5, stagger: 0.12 }, 0.15)
         .to(his, { opacity: 1, y: 0, duration: 1.3, stagger: 0.07 }, 0.35)
         .to(".pp-fim .fim-x", { opacity: 0.55, scale: 1, duration: 1, stagger: 0.06, ease: "back.out(2)" }, 0.8)
-        .add(() => { seq = decide(); }, 1.5);
+        .add(() => { seq = decide(); }, 0.9);
     });
     if (!reduce) gsap.set(".pp-fim .fim-x", { opacity: 0, scale: 0 });
 
@@ -384,49 +385,114 @@ void main() {
   }
 
   /* =====================================================================
-     3 · THE DECISION · the card writes its own reasoning
+     3 · THE DECISION · four reasons travel into a drawn seal; then "Approve."
+     Desktop: a pinned, scrubbed stage (the reasons fly in from beyond the frame, wire themselves
+     to the seal and light its ring). Phone: the reasons stack and feed the seal as they scroll in.
      ===================================================================== */
-  const card = $("[data-fim-card]");
-  if (card) {
-    const type = $("[data-fim-type]", card), build = $("[data-fim-build]", card), fin = $("[data-fim-final]", card), evs = $$("[data-ev-k]", card);
-    const chars = [], evAt = [];
-    const walk = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          for (const ch of n.textContent) { if (ch === " " || ch === "\n") { frag.append(ch); continue; } const s = document.createElement("span"); s.className = "fim-c"; s.textContent = ch; frag.append(s); chars.push(s); }
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) {
-          if (n.dataset.ev !== undefined) evAt[+n.dataset.ev] = chars.length;
-          else if (n.classList.contains("fim-num")) { n.classList.add("fim-c"); chars.push(n); }
-          else walk(n);
-        }
-      });
-    };
-    walk(type);
-    let shown = 0, cur = null, stage = 0;
-    const setStage = (s) => {
-      if (s <= stage) return; stage = s;
-      if (s >= 1) { build.classList.add("s1"); build.style.setProperty("--fim-u", 1); }
-      if (s >= 2) evs[0]?.classList.add("on");
-      if (s >= 3) evs[1]?.classList.add("on");
-      if (s >= 4) { evs[2]?.classList.add("on"); build.classList.add("s2"); const o = { v: 708 }; gsap.to(o, { v: 730, duration: reduce ? 0.01 : 1.2, ease: "power2.out", onUpdate: () => (fin.textContent = Math.round(o.v)) }); }
-    };
-    const show = (n) => {
-      while (shown < n) chars[shown++].classList.add("on");
-      cur?.classList.remove("cur"); cur = chars[n - 1]; cur?.classList.add("cur");
-      for (let k = 0; k < evAt.length; k++) if (n >= evAt[k]) setStage(k + 1);
-    };
-    const run = () => {
-      build.style.setProperty("--fim-b", 1);
-      if (reduce) { show(chars.length); setStage(4); return; }
-      type.classList.add("is-typing");
-      const o = { i: 0 };
-      gsap.to(o, { i: chars.length, duration: chars.length / 95, ease: "none", delay: 0.4, onUpdate: () => show(Math.floor(o.i)), onComplete: () => { show(chars.length); setStage(4); gsap.delayedCall(1.2, () => type.classList.remove("is-typing")); } });
-    };
-    ScrollTrigger.create({ trigger: card, start: "top 72%", once: true, onEnter: run });
-  }
+  const vd = $("[data-fim-vd]");
+  if (vd) {
+    const stage = $(".fim-vd-in", vd), seal = $("[data-fim-seal]", vd), core = $(".fim-vd-core", vd), list = $(".fim-vd-ev", vd), evs = $$(".fim-ev", vd);
+    const wires = $("[data-fim-vd-wires]", vd), nEl = $("[data-fim-vd-n]", vd), lab = $("[data-fim-vd-lab]", vd), plus = $("[data-fim-vd-plus]", vd), wait = $("[data-fim-vd-wait]", vd), state = $("[data-fim-vd-state]", vd);
+    const stLis = $$(".fim-vd-st li", vd), rings = $$(".fim-vd-ring", seal), orbit = $(".fim-vd-orbit", seal);
+    const NS = "http://www.w3.org/2000/svg", C = 240, RA = 176, RS = 146;
+    const pt = (deg, r) => [C + Math.cos(deg * Math.PI / 180) * r, C - Math.sin(deg * Math.PI / 180) * r];
+    const arcD = (a0, a1, r) => { const p = pt(a0, r), q = pt(a1, r); return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 < a0 ? 1 : 0} ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 
+    // the four arcs of the seal, one per reason (upper-left, lower-left, upper-right, lower-right)
+    const CEN = [135, 225, 45, -45];
+    const arcG = $("[data-fim-arcs]", seal), arcs = CEN.map((c) => arcG.appendChild(mk("path", { class: "fim-vd-arc", d: arcD(c + 38, c - 38, RA), pathLength: 100 })));
+    const tk = $("[data-fim-ticks]", seal);
+    for (let a = 0; a < 360; a += 5) { const mj = a % 45 === 0, p = pt(a, 183), q = pt(a, mj ? 190 : 187); tk.appendChild(mk("line", { class: mj ? "mj" : "", x1: p[0].toFixed(2), y1: p[1].toFixed(2), x2: q[0].toFixed(2), y2: q[1].toFixed(2) })); }
+    // the score scale inside: 300–900 over 240°, the baseline to 708 and the cash-flow lift to 730
+    const fA = (f) => 210 - 240 * f, F708 = 408 / 600, F730 = 430 / 600;
+    $("[data-fim-sc-tr]", seal).setAttribute("d", arcD(210, -30, RS));
+    const scBase = $("[data-fim-sc-base]", seal), scUp = $("[data-fim-sc-up]", seal);
+    scBase.setAttribute("d", arcD(210, -30, RS)); scUp.setAttribute("d", arcD(fA(F708), fA(F730), RS));
+
+    // the dots of 1,140 payments
+    const dots = $("[data-fim-dots]", vd);
+    if (dots) dots.innerHTML = Array.from({ length: 72 }, (_, i) => `<i style="--d:${((i % 24) * 0.018 + Math.floor(i / 24) * 0.06).toFixed(3)}s"></i>`).join("");
+    // "Approve." in letters
+    const word = $(".fim-vd-w", vd);
+    word.innerHTML = [...word.textContent].map((c) => `<span class="fim-vd-c">${c}</span>`).join("");
+    const chars = $$(".fim-vd-c", word);
+
+    const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+    const sc = { v: 708 };
+    const showScore = () => { const v = Math.round(sc.v); text(nEl, String(v)); text(lab, v > 708 ? "Score · Good" : "Baseline score"); };
+    // the verdict: +22 lifts the score to 730, the seal is drawn round it and the word lands
+    const verdict = gsap.timeline({ paused: true, defaults: { ease: "expo.out" }, onReverseComplete: () => vd.classList.remove("is-done") })
+      .to(wait, { opacity: 0, duration: 0.3, ease: "power1.out" }, 0)
+      .fromTo(plus, { opacity: 0, y: 12, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(2.4)" }, 0)
+      .to(scUp, { strokeDashoffset: 0, duration: 1, ease: "power2.out" }, 0.15)
+      .to(sc, { v: 730, duration: 1.1, ease: "power2.out", onUpdate: showScore }, 0.15)
+      .fromTo(chars, { yPercent: 75, opacity: 0, scale: 1.12 }, { yPercent: 0, opacity: 1, scale: 1, duration: 1.2, stagger: 0.055 }, 0.5)
+      .to(rings, { strokeDashoffset: 0, duration: 1.7, stagger: 0.18, ease: "power2.inOut" }, 0.45)
+      .to(orbit, { opacity: 1, duration: 1.2, ease: "power1.out" }, 1.3)
+      .to(stLis, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 1.05)
+      .call(() => { vd.classList.add("is-done"); text(state, "Decision ready"); }, null, 1.3);
+    verdict.eventCallback("onReverseComplete", () => { vd.classList.remove("is-done"); text(state, "Weighing the evidence"); });
+
+    const light = (k, on) => { evs[k].classList.toggle("is-in", on); };
+    const finalAll = () => { evs.forEach((_, k) => light(k, true)); gsap.set(arcs, { strokeDashoffset: 0 }); gsap.set(scBase, { strokeDashoffset: 100 - F708 * 100 }); verdict.progress(1); };
+    gsap.set(arcs, { strokeDashoffset: 100 });
+    watch(vd);
+
+    if (reduce) finalAll();
+    else {
+      gsap.set(stLis, { opacity: 0, y: 14 }); gsap.set(chars, { opacity: 0 });
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1000px) and (min-height: 620px)", () => {
+        // wires from each reason to its arc, measured without transforms
+        const paths = evs.map(() => wires.appendChild(mk("path", { pathLength: 1 }))), dotsAt = evs.map(() => wires.appendChild(mk("circle", { r: 3.2 })));
+        const layout = () => {
+          const W = stage.offsetWidth, H = stage.offsetHeight, s = core.offsetWidth / 480;
+          wires.setAttribute("viewBox", `0 0 ${W} ${H}`);
+          evs.forEach((ev, k) => {
+            const left = k < 2, ax = list.offsetLeft + ev.offsetLeft + (left ? ev.offsetWidth : 0), ay = list.offsetTop + ev.offsetTop + ev.offsetHeight / 2;
+            const p = pt(CEN[k], RA), tx = core.offsetLeft + p[0] * s, ty = core.offsetTop + p[1] * s, dx = tx - ax;
+            paths[k].setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}C${(ax + dx * 0.55).toFixed(1)} ${ay.toFixed(1)} ${(tx - dx * 0.25).toFixed(1)} ${ty.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+            dotsAt[k].setAttribute("cx", tx.toFixed(1)); dotsAt[k].setAttribute("cy", ty.toFixed(1));
+          });
+        };
+        layout();
+        const T = 10, starts = [1, 2.7, 4.4, 6.1], VERDICT = 8.1;
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(scBase, { strokeDashoffset: 100 }, { strokeDashoffset: 100 - F708 * 100, duration: 1.3, ease: "power2.out" }, 0);
+        evs.forEach((ev, k) => {
+          const side = k < 2 ? -1 : 1, s0 = starts[k];
+          tl.fromTo(ev, { x: () => side * innerWidth * 0.3, y: (k % 2 ? 1 : -1) * 140, opacity: 0, scale: 0.84 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 1.4, ease: "power3.out", immediateRender: true }, s0)
+            .fromTo(paths[k], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power1.inOut" }, s0 + 0.95)
+            .fromTo(dotsAt[k], { opacity: 0 }, { opacity: 1, duration: 0.2 }, s0 + 1.5)
+            .fromTo(arcs[k], { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.8, ease: "power2.out" }, s0 + 1.45);
+        });
+        tl.to({}, { duration: T - tl.duration() });
+        let done = false;
+        const st = ScrollTrigger.create({
+          trigger: stage, start: "top top", end: () => `+=${Math.round(innerHeight * 2.6)}`, pin: true, anticipatePin: 1, scrub: 0.8, animation: tl,
+          onUpdate: (s) => {
+            const t = s.progress * T;
+            evs.forEach((_, k) => light(k, t >= starts[k] + 1.2));
+            const v = t >= VERDICT; if (v !== done) { done = v; v ? verdict.play() : verdict.reverse(); }
+          },
+          onRefresh: () => { layout(); tl.invalidate(); },
+        });
+        return () => { st.kill(); tl.kill(); paths.concat(dotsAt).forEach((e) => e.remove()); gsap.set(evs, { clearProps: "transform,opacity" }); };
+      });
+      mm.add("(max-width: 999px), (max-height: 619px)", () => {
+        evs.forEach((ev) => gsap.set(ev, { opacity: 0 }));
+        const sts = evs.map((ev, k) => ScrollTrigger.create({ trigger: ev, start: "top 86%", once: true, onEnter: () => {
+          gsap.fromTo(ev, { x: (k % 2 ? 1 : -1) * 50, opacity: 0 }, { x: 0, opacity: 1, duration: 1.1, ease: "expo.out" });
+          gsap.delayedCall(0.35, () => { light(k, true); gsap.to(arcs[k], { strokeDashoffset: 0, duration: 0.9, ease: "power2.out" }); });
+        } }));
+        const a = ScrollTrigger.create({ trigger: core, start: "top 80%", once: true, onEnter: () => { gsap.to(scBase, { strokeDashoffset: 100 - F708 * 100, duration: 1.2, ease: "power2.out" }); evs.forEach((_, k) => gsap.to(arcs[k], { strokeDashoffset: 0, duration: 0.9, delay: 0.1 * k })); } });
+        const b = ScrollTrigger.create({ trigger: core, start: "top 50%", once: true, onEnter: () => verdict.play() });
+        return () => { sts.forEach((s) => s.kill()); a.kill(); b.kill(); };
+      });
+    }
+    $(".fim-why", vd)?.addEventListener("toggle", () => ScrollTrigger.refresh());
+  }
   /* =====================================================================
      4 · LOAN YOU CAN GIVE · the tenure moves the amount
      ===================================================================== */
@@ -505,61 +571,113 @@ void main() {
   }
 
   /* =====================================================================
-     6 · HOW IT WORKS · one borrower's file, read live
+     6 · HOW IT WORKS · one borrower's file as a reel of film
+     Desktop: pinned; the scroll runs the reel sideways. Each frame holds at the gate, then the
+     next one is pulled in; sprockets and edge print travel with the film, a timecode runs.
+     Phone: a vertical strip; each frame plays as it enters.
      ===================================================================== */
-  const story = $("[data-fim-story]");
-  if (story) {
-    const sec = story.closest("section");
-    const chs = $$(".fim-ch", story), items = $$("[data-fim-idx] li", story), bar = $("[data-fim-idx-bar]", story), sums = $$("[data-sum]", story);
-    const counter = $("[data-fim-count]", story);
-    let cur = -1, maxSeen = -1;
-    const count = () => { if (!counter || reduce) return; const o = { v: 0 }; gsap.to(o, { v: 1983, duration: 1.6, ease: "power2.out", onUpdate: () => (counter.textContent = Math.round(o.v).toLocaleString("en-IN")) }); };
-    const go = (i, pinned) => {
-      if (i === cur) return; const prev = cur; cur = i; maxSeen = Math.max(maxSeen, i);
-      if (pinned) chs.forEach((c, k) => { c.classList.toggle("is-on", k === i); c.classList.toggle("is-past", k < i); });
-      items.forEach((it, k) => { it.classList.toggle("is-on", k === i); it.classList.toggle("is-done", k < i); });
-      sums.forEach((s) => s.classList.toggle("is-set", +s.dataset.sum <= maxSeen));
-      if (i === 0 && prev !== 0) count();
-    };
-    watch(sec);
+  const reel = $("[data-fim-reel]");
+  if (reel) {
+    const frames = $$(".fim-fr", reel), N = frames.length - 1, items = $$("[data-fim-idx] li", reel), bar = $("[data-fim-idx-bar]", reel);
+    const tc = $("[data-fim-tc]", reel), tcn = $("[data-fim-tcn]", reel), runs = $$("[data-fim-sp]", reel), box = $("[data-fim-frames]", reel);
+    const NAMES = ["Slate", "Statement in", "The verdict", "What you can lend", "Insights", "Business and location", "Credit check", "AI kill switch", "After the decision"];
+    const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 
-    // the visuals scale down to fit the stage when the window is short
-    const fit = () => { chs.forEach((c) => { const box = $(".fim-ch-vis", c), v = box?.firstElementChild; if (!v) return; v.style.scale = ""; const H = box.clientHeight, h = v.offsetHeight; if (H > 0 && h > H) v.style.scale = Math.max(0.6, (H - 6) / h).toFixed(3); }); };
+    // film edge: holes and edge print, one 640px unit repeated
+    const unit = (i) => `<span class="fim-sp-u"><span>Mohan K · Sri Murugan Stores · Chennai · 6-month statement</span><span>FIM ${String(i % 9).padStart(2, "0")} ▸</span></span>`;
+    runs.forEach((r) => (r.innerHTML = Array.from({ length: 8 }, (_, i) => unit(i)).join("")));
+    $$(".fim-shots li", reel).forEach((li, k) => li.style.setProperty("--k", k));
+
+    // 02 · the dial: 300–900 over 240°, ticks every 25 points
+    const dial = $("[data-fim-c2-dial]", reel);
+    if (dial) {
+      const P = (f, r) => { const a = (210 - 240 * f) * Math.PI / 180; return [120 + Math.cos(a) * r, 120 - Math.sin(a) * r]; };
+      const arc = (r) => { const p = P(0, r), q = P(1, r); return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${r} ${r} 0 1 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+      let s = `<path class="tr" d="${arc(96)}"/><path class="on" pathLength="100" d="${arc(96)}"/><circle class="cf" cx="120" cy="120" r="78" pathLength="100" transform="rotate(-90 120 120)"/>`;
+      for (let v = 300; v <= 900; v += 25) { const f = (v - 300) / 600, mj = v % 100 === 0, a = P(f, 108), b = P(f, mj ? 116 : 112); s += `<line class="tk${mj ? " mj" : ""}" x1="${a[0].toFixed(2)}" y1="${a[1].toFixed(2)}" x2="${b[0].toFixed(2)}" y2="${b[1].toFixed(2)}"/>`; if (mj && (v === 300 || v === 900)) { const l = P(f, 128); s += `<text class="lb" x="${l[0].toFixed(1)}" y="${(l[1] + 3).toFixed(1)}">${v}</text>`; } }
+      dial.innerHTML = s;
+    }
+    // 07 · 140 variables
+    const vars = $("[data-fim-vars]", reel);
+    if (vars) vars.innerHTML = Array.from({ length: 140 }, (_, i) => `<i style="--d:${((i % 20) * 0.025 + Math.floor(i / 20) * 0.05).toFixed(3)}s"></i>`).join("");
+    // 08 · repayment timelines
+    $$(".fim-c8-tl", reel).forEach((t) => {
+      const n = +t.dataset.n, f = +t.dataset.f, x = !!t.dataset.x, e = !!t.dataset.e;
+      t.style.setProperty("--n", n);
+      t.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < f ? (e && i === f - 1 ? "e" : "f") : x && i === f ? "x" : ""}" style="--d:${(0.4 + i * 0.03).toFixed(2)}s"></i>`).join("");
+    });
+
+    // 01 · rows read
+    const counter = $("[data-fim-count]", reel);
+    let counted = false;
+    const count = () => { if (!counter || counted || reduce) return; counted = true; const o = { v: 0 }; gsap.to(o, { v: 1983, duration: 2, delay: 0.5, ease: "power2.out", onUpdate: () => (counter.textContent = Math.round(o.v).toLocaleString("en-IN")), onComplete: () => (counted = false) }); };
+    const turnOn = (fr) => { if (fr.classList.contains("is-on")) return; fr.classList.add("is-on"); if (fr.dataset.fr === "1") count(); };
+
+    let active = -1;
+    const setActive = (i) => {
+      active = i;
+      items.forEach((it, k) => { it.classList.toggle("is-on", k === i - 1); it.classList.toggle("is-done", k < i - 1); });
+      text(tcn, NAMES[i]);
+    };
+    watch(reel);
+
+    // the visuals scale down to fit the gate when the window is short
+    const fit = () => frames.forEach((fr) => { const b = $(".fim-fr-vis", fr), v = b?.firstElementChild; if (!v) return; v.style.scale = ""; const H = b.clientHeight, h = v.offsetHeight; if (H > 0 && h > H) v.style.scale = Math.max(0.62, (H - 4) / h).toFixed(3); });
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1000px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+      const R = { v: 0 }; let step = 1300, lastTc = "";
+      const nums = frames.map((fr) => $(".fim-fr-num", fr));
+      const ease = (t) => t * t * (3 - 2 * t);
+      const measure = () => { step = frames[0].offsetWidth + 46; };
+      const draw = () => {
+        const k = Math.floor(R.v), f = R.v - k, pos = Math.min(N, k + ease(Math.max(0, Math.min(1, (f - 0.42) / 0.58))));
+        frames.forEach((fr, i) => {
+          const d = i - pos, ad = Math.abs(d), near = ad < 1.45;
+          if (near !== fr._near) { fr._near = near; fr.classList.toggle("is-near", near); if (!near) fr.classList.remove("is-on"); }
+          if (!near) return;
+          fr.style.transform = `translate3d(${(d * step).toFixed(1)}px,0,0) scale(${(1 - Math.min(ad, 1) * 0.07).toFixed(4)})`;
+          fr.style.opacity = (1 - Math.min(ad, 1) * 0.6).toFixed(3);
+          if (nums[i]) nums[i].style.transform = `translate3d(${(d * 220).toFixed(1)}px,0,0)`;
+          if (ad < 0.5) turnOn(fr);
+        });
+        const cur = Math.round(pos); if (cur !== active) setActive(cur);
+        const sx = -((pos * step) % 640);
+        runs.forEach((r) => (r.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`));
+        bar.style.transform = `scaleX(${(pos / N).toFixed(4)})`;
+        const t = pos * 4.2, s = `00:${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}:${String(Math.floor((t % 1) * 24)).padStart(2, "0")}`;
+        if (s !== lastTc) { lastTc = s; tc.textContent = s; }
+      };
+      const tw = gsap.to(R, { v: N + 0.5, ease: "none", paused: true, onUpdate: draw });
       const st = ScrollTrigger.create({
-        trigger: story, start: "top top", end: () => `+=${Math.round(innerHeight * 7 * 0.8)}`, pin: true, anticipatePin: 1,
-        onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; go(Math.min(7, Math.floor(s.progress * 8)), true); },
-        onRefresh: fit,
+        trigger: reel, start: "top top", end: () => `+=${Math.round(innerHeight * N * 0.85)}`, pin: true, anticipatePin: 1, scrub: 0.7, animation: tw,
+        onRefresh: () => { measure(); fit(); draw(); },
       });
-      cur = -1; go(0, true); fit();
-      const clicks = items.map((it, i) => { const b = $("button", it), f = () => TF.scrollTo(st.start + (st.end - st.start) * (i + 0.5) / 8); b.addEventListener("click", f); return [b, f]; });
-      return () => { clicks.forEach(([b, f]) => b.removeEventListener("click", f)); chs.forEach((c) => { c.classList.remove("is-past"); $(".fim-ch-vis > *", c)?.style.removeProperty("scale"); }); };
+      measure(); active = -1; draw(); fit();
+      const clicks = items.map((it, i) => { const b = $("button", it), go = () => TF.scrollTo(st.start + (st.end - st.start) * ((i + 1 + 0.15) / (N + 0.5))); b.addEventListener("click", go); return [b, go]; });
+      return () => {
+        st.kill(); tw.kill(); clicks.forEach(([b, go]) => b.removeEventListener("click", go));
+        frames.forEach((fr) => { fr._near = undefined; fr.classList.remove("is-near"); fr.style.transform = fr.style.opacity = ""; $(".fim-fr-vis > *", fr)?.style.removeProperty("scale"); });
+        nums.forEach((n) => n && (n.style.transform = "")); runs.forEach((r) => (r.style.transform = ""));
+      };
     });
     mm.add("(max-width: 999px), (max-height: 619px), (prefers-reduced-motion: reduce)", () => {
-      // no pin: each chapter plays as it scrolls in; the sticky index follows
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-on", "is-seen"); if (+e.target.dataset.ch === 0) count(); } }), { threshold: 0.2 });
-      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const i = +e.target.dataset.ch; cur = -1; go(i, false); bar.style.transform = `scaleX(${((i + 1) / 8).toFixed(3)})`; } }), { rootMargin: "-40% 0px -55% 0px" });
-      chs.forEach((c) => { io.observe(c); io2.observe(c); });
-      // the chapter index floats at the bottom of the screen while the chapters are in view
-      const box = $(".fim-chs", story), io3 = new IntersectionObserver(([e]) => story.classList.toggle("fim-idx-on", e.isIntersecting), { rootMargin: "-30% 0px -30% 0px" });
+      if (reduce) frames.forEach(turnOn);
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) turnOn(e.target); }), { threshold: 0.18 });
+      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const i = +e.target.dataset.fr; setActive(i); bar.style.transform = `scaleX(${(i / N).toFixed(3)})`; } }), { rootMargin: "-45% 0px -50% 0px" });
+      frames.forEach((fr) => { io.observe(fr); io2.observe(fr); });
+      const io3 = new IntersectionObserver(([e]) => reel.classList.toggle("fim-idx-on", e.isIntersecting), { rootMargin: "-30% 0px -30% 0px" });
       io3.observe(box);
-      const clicks = items.map((it, i) => { const b = $("button", it), f = () => TF.scrollTo(chs[i], { offset: -60 }); b.addEventListener("click", f); return [b, f]; });
-      return () => { io.disconnect(); io2.disconnect(); io3.disconnect(); story.classList.remove("fim-idx-on"); clicks.forEach(([b, f]) => b.removeEventListener("click", f)); };
+      const clicks = items.map((it, i) => { const b = $("button", it), go = () => TF.scrollTo(frames[i + 1], { offset: -70 }); b.addEventListener("click", go); return [b, go]; });
+      return () => { io.disconnect(); io2.disconnect(); io3.disconnect(); reel.classList.remove("fim-idx-on"); clicks.forEach(([b, go]) => b.removeEventListener("click", go)); };
     });
-    addEventListener("resize", () => { clearTimeout(fit._t); fit._t = setTimeout(fit, 150); });
-    if (reduce) chs.forEach((c) => c.classList.add("is-seen"));
+    addEventListener("resize", () => { clearTimeout(fit._t); fit._t = setTimeout(() => { if (matchMedia("(min-width: 1000px) and (min-height: 620px)").matches) fit(); }, 150); });
 
     // 06 · the bureau dropdown
-    const sel = $("[data-fim-sel]", story);
+    const sel = $("[data-fim-sel]", reel);
     if (sel) {
-      const btn = $("[data-fim-sel-btn]", sel), val = $("[data-fim-sel-v]", sel), opts = $$("[role=option]", sel), reuse = $(".fim-reuse", story), sumB = $("[data-fim-sum-bur]", story);
+      const btn = $("[data-fim-sel-btn]", sel), val = $("[data-fim-sel-v]", sel), opts = $$("[role=option]", sel), reuse = $(".fim-reuse", reel);
       const open = (o) => { sel.classList.toggle("is-open", o); btn.setAttribute("aria-expanded", o); if (o) (opts.find((x) => x.getAttribute("aria-selected") === "true") || opts[0]).focus(); };
-      const choose = (o) => {
-        opts.forEach((x) => x.setAttribute("aria-selected", x === o)); val.textContent = o.dataset.v;
-        const ex = o.dataset.v === "Experian"; reuse.classList.toggle("is-off", !ex); sumB.textContent = ex ? "Experian · reused" : "Equifax";
-        open(false); btn.focus();
-      };
+      const choose = (o) => { opts.forEach((x) => x.setAttribute("aria-selected", x === o)); val.textContent = o.dataset.v; reuse.classList.toggle("is-off", o.dataset.v !== "Experian"); open(false); btn.focus(); };
       btn.addEventListener("click", () => open(!sel.classList.contains("is-open")));
       opts.forEach((o, i) => {
         o.addEventListener("click", () => choose(o));
@@ -573,15 +691,14 @@ void main() {
     }
 
     // 07 · the AI kill switch
-    const kill = $("[data-fim-kill]", story);
+    const kill = $("[data-fim-kill]", reel);
     if (kill) {
-      const tog = $("[data-fim-tog]", kill), t = $("[data-fim-tog-t]", kill), s = $("[data-fim-tog-s]", kill), sumP = $("[data-fim-sum-pol]", story);
+      const tog = $("[data-fim-tog]", kill), t = $("[data-fim-tog-t]", kill), s = $("[data-fim-tog-s]", kill);
       tog.addEventListener("click", () => {
         const on = tog.getAttribute("aria-pressed") !== "true";
         tog.setAttribute("aria-pressed", on); kill.classList.toggle("is-off", !on);
         t.textContent = on ? "AI reviewers on" : "Rules only · every case to a person";
         s.textContent = on ? "AI review + your credit rules" : "AI off platform-wide, with a full audit trail";
-        sumP.textContent = on ? "5 of 5 rules pass" : "5 of 5 rules pass · rules only";
       });
     }
   }
