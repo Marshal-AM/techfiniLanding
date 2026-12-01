@@ -56,22 +56,9 @@
 <main id="main">
 <!-- ============ UPI AutoPay · "Time, on autopilot": the page is a perpetual calendar ============ -->
 
-<!-- ============ 0 · hero: the split-flap calendar ============ -->
+<!-- ============ 0 · hero: one lit desk calendar, and the mandates it keeps ============ -->
 <section class="ap-hero" data-theme="dark" aria-labelledby="ap-h1" data-ap-hero>
-  <div class="ap-hero-bg" aria-hidden="true">
-    <div class="ap-rings" data-ap-rings>
-      <svg class="ap-ring ap-ring-base" data-ap-ring="base" viewBox="-500 -500 1000 1000"></svg>
-      <svg class="ap-ring ap-ring-month" data-ap-ring="month" viewBox="-500 -500 1000 1000"></svg>
-      <svg class="ap-ring ap-ring-day" data-ap-ring="day" viewBox="-500 -500 1000 1000"></svg>
-      <svg class="ap-ring ap-ring-sec" data-ap-ring="sec" viewBox="-500 -500 1000 1000"></svg>
-      <i class="ap-ring-mark"></i>
-    </div>
-    <div class="ap-hero-vig"></div>
-  </div>
-  <div class="ap-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-  <div class="ap-hud ap-hud-l mono" aria-hidden="true"><span class="ap-hud-k">[ AP · 003 ]</span><span>Recurring mandates · UPI</span></div>
-  <div class="ap-hud ap-hud-r mono" aria-hidden="true"><span class="ap-hud-live"><i></i>Mandate clock</span><span data-ap-hudline>Netflix · 5 Dec · Due today</span></div>
+  <div class="ap-hero-bg" aria-hidden="true"><div class="ap-hero-dots"></div><div class="ap-hero-vig"></div></div>
 
   <div class="ap-hero-in">
     <div class="ap-hero-copy">
@@ -83,27 +70,40 @@
         <a class="btn btn-gold" href="../contact.html?topic=demo&amp;product=ap" data-track="pp_demo_ap" data-magnetic><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" href="#how" data-magnetic><span>See how it works</span></a>
       </div>
-      <div class="sr">
-        <p>My AutoPays: 3 active · ₹7,679 this month.</p>
-        <ul><li>Netflix · ₹499 · Monthly · 5 Dec · Due today</li><li>Mutual fund SIP · ₹5,000 · Monthly · 10 Dec · Active</li><li>Insurance premium · ₹2,180 · Yearly · 20 Dec · Active</li></ul>
-      </div>
     </div>
 
-    <div class="ap-scene" aria-hidden="true" data-ap-scene>
-      <div class="ap-rig" data-ap-rig>
+    <div class="ap-vis">
+      <div class="ap-stage" aria-hidden="true" data-ap-stage>
+        <i class="ap-glow" data-ap-glow></i>
         <div class="ap-cal" data-ap-cal>
-          <div class="ap-pages"><i class="ap-pg"></i><i class="ap-pg"></i><i class="ap-pg ap-pg-top" data-ap-peel></i></div>
+          <div class="ap-pages"><i class="ap-pg"></i><i class="ap-pg"></i></div>
           <div class="ap-bind"><i></i><i></i><i></i></div>
-          <div class="ap-cal-head mono"><span><i class="ap-dot"></i>My AutoPays</span><span><b>3 active</b> · ₹7,679 this month</span></div>
+          <div class="ap-cal-head mono"><span><i class="ap-dot"></i>AutoPay calendar</span><span class="ap-cal-who"><b data-ap-who>Netflix</b></span></div>
           <div class="ap-cal-row">
             <span class="ap-cell-g"><span data-ap-hflap="0">0</span><span data-ap-hflap="1">1</span></span>
             <span class="ap-cell-g ap-cell-m"><span data-ap-hflap="2">J</span><span data-ap-hflap="3">A</span><span data-ap-hflap="4">N</span></span>
           </div>
-          <div class="ap-cal-foot mono"><span data-ap-foot>Netflix · ₹499 · Due today</span><span class="ap-cal-tick" data-ap-tick></span></div>
+          <div class="ap-strip" data-ap-strip>
+            <div class="ap-strip-ticks" data-ap-ticks></div>
+            <i class="ap-strip-fill" data-ap-fill></i>
+            <i class="ap-strip-cur" data-ap-cur></i>
+            <span class="ap-strip-lb mono"><b style="--d:0">01</b><b class="is-m" style="--d:4">05</b><b class="is-m" style="--d:9">10</b><b class="is-m" style="--d:19">20</b><b style="--d:30">31</b></span>
+          </div>
+          <div class="ap-cal-sk"><i class="ap-sheen" data-ap-sheen></i></div>
+          <i class="ap-pg-top" data-ap-peel></i>
         </div>
-        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">N</span><span class="ap-chip-tx"><b>Netflix</b><small>₹499 · Monthly · 5 Dec</small></span><em class="ap-st ap-st-due">Due today</em></div>
-        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">SIP</span><span class="ap-chip-tx"><b>Mutual fund SIP</b><small>₹5,000 · Monthly · 10 Dec</small></span><em class="ap-st">Active</em></div>
-        <div class="ap-chip" data-ap-chip><span class="ap-chip-ic">INS</span><span class="ap-chip-tx"><b>Insurance premium</b><small>₹2,180 · Yearly · 20 Dec</small></span><em class="ap-st">Active</em></div>
+      </div>
+
+      <div class="ap-mb" data-ap-mb>
+        <p class="ap-mb-head mono" data-ap-mbin><span><i class="ap-dot"></i>My AutoPays</span><span><b>3 active</b> · ₹7,679 this month</span></p>
+        <div class="ap-mb-list">
+          <i class="ap-mb-bar" aria-hidden="true" data-ap-bar><i class="ap-mb-prog" data-ap-prog></i></i>
+          <ul>
+            <li class="ap-mb-row is-on" data-ap-row><time class="ap-mb-d" datetime="2026-12-05"><b>05</b>Dec</time><span class="ap-mb-ic mono" aria-hidden="true">N</span><span class="ap-mb-tx"><b>Netflix</b><small class="mono">₹499 · Monthly</small></span><em class="ap-st ap-st-due">Due today</em></li>
+            <li class="ap-mb-row" data-ap-row><time class="ap-mb-d" datetime="2026-12-10"><b>10</b>Dec</time><span class="ap-mb-ic mono" aria-hidden="true">SIP</span><span class="ap-mb-tx"><b>Mutual fund SIP</b><small class="mono">₹5,000 · Monthly</small></span><em class="ap-st">Active</em></li>
+            <li class="ap-mb-row" data-ap-row><time class="ap-mb-d" datetime="2026-12-20"><b>20</b>Dec</time><span class="ap-mb-ic mono" aria-hidden="true">INS</span><span class="ap-mb-tx"><b>Insurance premium</b><small class="mono">₹2,180 · Yearly</small></span><em class="ap-st">Active</em></li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

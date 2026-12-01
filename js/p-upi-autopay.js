@@ -1,5 +1,5 @@
 /* UPI AutoPay · "Time, on autopilot"
-   The page is a perpetual calendar: a split-flap date that ticks between mandates, clockwork rings,
+   The page is a perpetual calendar: a lit split-flap desk calendar with a December strip and a mandate ledger,
    a pinned phone flow, a December that rises into 3D, three cadences, a self-drawing timeline,
    a departure board of failure reasons and a watch-movement progress ring.
    Every loop stops when its section is off screen. ScrollTriggers are created in DOM order. */
@@ -70,130 +70,93 @@
      ===================================================================== */
   const hero = $("[data-ap-hero]");
   if (hero) {
-    // clockwork rings
-    const ring = (k) => $(`[data-ap-ring="${k}"]`, hero);
-    const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(1), (r * Math.sin(a)).toFixed(1)]; };
-    const tick = (r1, r2, deg, cls = "") => { const [x1, y1] = polar(r1, deg), [x2, y2] = polar(r2, deg); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${cls ? ` class="${cls}"` : ""}/>`; };
-    let s = "";
-    [492, 478, 398, 326, 244].forEach((r, i) => { s += `<circle r="${r}"${i === 1 || i === 3 ? ' class="f"' : ""}/>`; });
-    for (let k = 0; k < 4; k++) s += tick(478, 504, k * 90, "k");
-    ring("base").innerHTML = s;
-    s = "";
-    const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-    MON.forEach((m, k) => { s += `<text transform="rotate(${k * 30}) translate(0 -352)" text-anchor="middle" dy="5">${m}</text>`; s += tick(382, 396, k * 30 + 15); });
-    ring("month").innerHTML = s;
-    s = "";
-    for (let d = 0; d < 31; d++) {
-      const a = d * 360 / 31;
-      s += tick(448, 470, a, "k") + tick(458, 466, a + 180 / 31, "f");
-      s += `<text transform="rotate(${a.toFixed(2)}) translate(0 -424)" text-anchor="middle" dy="5">${String(d + 1).padStart(2, "0")}</text>`;
-    }
-    ring("day").innerHTML = s;
-    s = "";
-    for (let k = 0; k < 120; k++) s += tick(k % 10 ? 306 : 300, 316, k * 3, k % 10 ? "f" : "k");
-    ring("sec").innerHTML = s;
-    const rings = $("[data-ap-rings]", hero), rMonth = ring("month"), rDay = ring("day");
-
-    // flaps, chips, foot line
+    // one lit desk calendar: the flaps say the date, a December strip shows where it sits,
+    // and the ledger beside it highlights the mandate that falls on it
     const hf = $$("[data-ap-hflap]", hero).map((e) => Flap(e));
-    const chips = $$("[data-ap-chip]", hero);
-    const foot = $("[data-ap-foot]", hero), hud = $("[data-ap-hudline]", hero), peelEl = $("[data-ap-peel]", hero);
-    const scene = $("[data-ap-scene]", hero), rig = $("[data-ap-rig]", hero), cal = $("[data-ap-cal]", hero);
-    const M = [
-      { d: "05", foot: "Netflix · ₹499 · Due today", hud: "Netflix · 5 Dec · Due today" },
-      { d: "10", foot: "Mutual fund SIP · ₹5,000 · Active", hud: "Mutual fund SIP · 10 Dec · Monthly" },
-      { d: "20", foot: "Insurance premium · ₹2,180 · Active", hud: "Insurance premium · 20 Dec · Yearly" },
-    ];
-    const orb = { a: 0, vis: 0 };
-    let BASE = 50, YOFF = 0, RX = 380, RY = 130, RZ = 230, step = 0, act = 0, dayRot = 0, curDay = 1, heroOn = true;
-    const sizeHero = () => {
-      const cw = cal.offsetWidth, ch = cal.offsetHeight, m = small();
-      RX = cw * (m ? .3 : .48); RY = ch * (m ? .95 : .72); RZ = m ? 200 : 240; BASE = m ? 90 : 50; YOFF = m ? -ch * .15 : 0;
-      // centre the rings on the calendar
-      const hr = hero.getBoundingClientRect(), cr = cal.getBoundingClientRect();
-      rings.style.left = `${cr.left - hr.left + cr.width / 2}px`;
-      rings.style.top = `${cr.top - hr.top + cr.height / 2}px`;
-      place();
+    const cal = $("[data-ap-cal]", hero), glow = $("[data-ap-glow]", hero), peelEl = $("[data-ap-peel]", hero);
+    const sheen = $("[data-ap-sheen]", hero), who = $("[data-ap-who]", hero);
+    const strip = $("[data-ap-strip]", hero), ticksEl = $("[data-ap-ticks]", hero), cur = $("[data-ap-cur]", hero), fill = $("[data-ap-fill]", hero);
+    const lbs = $$(".ap-strip-lb b", hero);
+    const rows = $$("[data-ap-row]", hero), bar = $("[data-ap-bar]", hero), prog = $("[data-ap-prog]", hero), mbIn = [$("[data-ap-mbin]", hero), ...rows];
+    const M = [{ d: "05", who: "Netflix" }, { d: "10", who: "Mutual fund SIP" }, { d: "20", who: "Insurance premium" }];
+    const MARK = [5, 10, 20];
+    let s = "";
+    for (let d = 1; d <= 31; d++) s += `<i${MARK.includes(d) ? ' class="is-m"' : ""}></i>`;
+    ticksEl.innerHTML = s;
+    const ticks = [...ticksEl.children];
+
+    const st = { day: 1 };
+    let act = 0, heroOn = true;
+    const drawDay = () => { const p = (st.day - 1) / 30; gsap.set(cur, { x: p * strip.clientWidth }); gsap.set(fill, { scaleX: p }); };
+    const glide = (day, dur = 1.3) => {
+      if (reduce) { st.day = day; drawDay(); return; }
+      gsap.to(st, { day, duration: dur, ease: "expo.inOut", onUpdate: drawDay, overwrite: true });
     };
-    const place = () => {
-      chips.forEach((c, k) => {
-        const th = (BASE + orb.a + k * 120) * Math.PI / 180, sn = Math.sin(th);
-        const depth = (sn + 1) / 2;
-        // flat stacking: depth becomes scale + z-index (robust, no 3D sorting)
-        const z = sn * RZ, sc = 1700 / (1700 - z), front = z > 0 ? 3 : 1;
-        if (c._z !== front) { c._z = front; c.style.zIndex = front; }
-        gsap.set(c, { x: Math.cos(th) * RX * sc, y: (sn * RY + YOFF) * sc, scale: sc, opacity: orb.vis * (.45 + .55 * depth) });
-      });
-    };
-    const setFront = (i) => chips.forEach((c, k) => c.classList.toggle("is-front", k === i));
-    // a tear-off page lifts straight off the pad and fades (no flip)
-    const peel = () => { if (!reduce) gsap.fromTo(peelEl, { yPercent: 0, scale: 1, opacity: 1 }, { yPercent: -22, scale: 1.03, opacity: 0, duration: .75, ease: "power2.in" }); };
-    const turnDay = (day, dur = 1.3) => {
-      const delta = ((day - curDay) % 31 + 31) % 31; curDay = day;
-      dayRot -= delta * 360 / 31;
-      gsap.to(rDay, { rotation: dayRot, duration: reduce ? 0 : dur, ease: "expo.inOut" });
-    };
+    const markLabel = (day) => lbs.forEach((b) => b.classList.toggle("is-on", +b.textContent === day));
+    const setRow = (i) => rows.forEach((r, k) => r.classList.toggle("is-on", k === i));
+    const barTo = (i) => gsap.to(bar, { y: rows[i].offsetTop, duration: reduce ? 0 : .95, ease: "expo.inOut", overwrite: true });
+    // a soft band of light crosses the face whenever the date turns
+    const shine = () => { if (!reduce) gsap.fromTo(sheen, { xPercent: -110, opacity: 1 }, { xPercent: 300, duration: 1.6, ease: "power2.inOut", overwrite: true }); };
+    // a hairline under the active row fills until the next date turns
+    const CYC = 4.6;
+    const run = (dur = CYC) => { if (!reduce) gsap.fromTo(prog, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: "none", overwrite: true }); };
     const go = (i) => {
       act = i; const m = M[i];
-      step += 1;
-      gsap.to(orb, { a: -step * 120, duration: 1.5, ease: "expo.inOut", onUpdate: place });
-      gsap.delayedCall(.45, () => setFront(i));
-      roll(hf[0], m.d[0], DIG, .12); roll(hf[1], m.d[1], DIG, .085);
-      turnDay(+m.d);
-      swapText(foot, m.foot); swapText(hud, m.hud);
-      peel();
+      setRow(i); barTo(i); run();
+      roll(hf[0], m.d[0], DIG, .11); roll(hf[1], m.d[1], DIG, .08);
+      glide(+m.d); markLabel(+m.d);
+      swapText(who, m.who);
+      gsap.delayedCall(.3, shine);
     };
-    let loop = null;
-    const cycle = () => { if (heroOn && !document.hidden) go((act + 1) % 3); loop = gsap.delayedCall(4.2, cycle); };
+    const cycle = () => { if (heroOn && !document.hidden) go((act + 1) % 3); gsap.delayedCall(CYC, cycle); };
 
     // hidden before the curtain lifts
     const lines = $$(".ap-h1 .ln-in", hero), ins = $$("[data-ap-in]", hero);
-    gsap.set(rings, { x: 0, y: 0, xPercent: -50, yPercent: -50 });
     if (!reduce) {
       gsap.set(lines, { yPercent: 112 });
       gsap.set(ins, { opacity: 0, y: 26 });
-      gsap.set(scene, { opacity: 0, scale: .92 });
-      gsap.set(rig, { y: 70 });
-      gsap.set(rings, { opacity: 0, scale: .86 });
+      gsap.set(cal, { opacity: 0, y: 60 });
+      gsap.set(glow, { opacity: 0 });
+      gsap.set(peelEl, { opacity: 1 });
+      gsap.set(ticks, { scaleY: 0 });
+      gsap.set(mbIn, { opacity: 0, y: 18 });
+      gsap.set([bar, cur], { opacity: 0 });
+      setRow(-1);
     }
-    sizeHero();
-    addEventListener("resize", () => sizeHero());
-    pauseCSS(hero);
+    drawDay();
+    addEventListener("resize", () => { drawDay(); gsap.set(bar, { y: rows[act].offsetTop }); });
     watch(hero, (on) => (heroOn = on));
 
     const startOdos = () => $$("[data-ap-odo]", hero).forEach((el) => { el.dataset.odo = el.dataset.apOdo; TF.odometer(el, { start: "top bottom" }); });
     TF.ready.then(() => {
       if (reduce) {
         "05DEC".split("").forEach((ch, k) => hf[k].set(ch));
-        gsap.set(rMonth, { rotation: -330 }); turnDay(5);
-        orb.vis = 1; place(); setFront(0);
+        st.day = 5; drawDay(); markLabel(5); setRow(0);
+        gsap.set(bar, { y: rows[0].offsetTop });
         startOdos();
         return;
       }
-      sizeHero();
-      const tl = gsap.timeline();
-      tl.to(rings, { opacity: 1, scale: 1, duration: 2.2, ease: "expo.out" }, 0)
-        .to(scene, { opacity: 1, scale: 1, duration: 1.6, ease: "expo.out" }, 0)
-        .to(rig, { y: 0, duration: 2.2, ease: "expo.out" }, 0)
+      drawDay();
+      gsap.timeline()
+        .to(glow, { opacity: 1, duration: 2.4, ease: "power2.out" }, 0)
+        .to(cal, { opacity: 1, y: 0, duration: 1.6, ease: "expo.out" }, 0)
         .to(lines, { yPercent: 0, duration: 1.4, stagger: .1, ease: "expo.out" }, .15)
         .to(ins, { opacity: 1, y: 0, duration: 1.2, stagger: .07, ease: "expo.out" }, .35)
-        .to(rMonth, { rotation: -330, duration: 1.9, ease: "expo.inOut" }, .2)
-        .add(() => turnDay(5, 1.9), .2)
-        .add(roll(hf[1], "5", DIG, .16), .4)
-        .add(roll(hf[2], "D", ABC, .06), .3)
-        .add(roll(hf[3], "E", ABC, .2), .5)
-        .add(roll(hf[4], "C", ABC, .075), .4)
-        .add(peel, .35).add(peel, .85).add(peel, 1.35)
-        .to(orb, { vis: 1, duration: 1.2, ease: "power2.out", onUpdate: place }, 1.3)
-        .fromTo(orb, { a: -150 }, { a: 0, duration: 2, ease: "expo.out", onUpdate: place, immediateRender: false }, 1.2)
-        .add(() => setFront(0), 2.4)
+        // the cover page lifts straight off the pad, then the date rolls to 05 DEC
+        .to(peelEl, { yPercent: -16, opacity: 0, duration: .8, ease: "power2.in" }, .55)
+        .add(roll(hf[1], "5", DIG, .14), .75)
+        .add(roll(hf[2], "D", ABC, .055), .7)
+        .add(roll(hf[3], "E", ABC, .18), .85)
+        .add(roll(hf[4], "C", ABC, .07), .75)
+        .to(ticks, { scaleY: 1, duration: .5, stagger: .014, ease: "power2.out" }, .8)
+        .to(cur, { opacity: 1, duration: .4 }, 1.1)
+        .add(() => { glide(5, 1.6); markLabel(5); }, 1.1)
+        .to(mbIn, { opacity: 1, y: 0, duration: 1, stagger: .08, ease: "expo.out" }, 1)
+        .add(() => { setRow(0); gsap.set(bar, { y: rows[0].offsetTop }); run(4.3); }, 1.7)
+        .to(bar, { opacity: 1, duration: .6, ease: "power2.out" }, 1.7)
+        .add(shine, 2)
         .add(startOdos, 1.6)
-        .add(() => { loop = gsap.delayedCall(3.4, cycle); }, 2.2);
-      if (fine) {
-        // the calendar stays level; the pointer floats it a few pixels (translate parallax)
-        const qx = gsap.quickTo(rig, "x", { duration: 1.2, ease: "power3" }), qy = gsap.quickTo(rig, "y", { duration: 1.2, ease: "power3" });
-        tl.add(() => hero.addEventListener("pointermove", (e) => { if (!heroOn) return; qx((e.clientX / innerWidth - .5) * 22); qy((e.clientY / innerHeight - .5) * 16); }, { passive: true }), 2.4);
-      }
+        .add(() => gsap.delayedCall(3.6, cycle), 2.4);
     });
   }
 
