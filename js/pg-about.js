@@ -393,6 +393,16 @@
       const p = (k * (HOLD + 1) + HOLD * .5) / UNITS;
       TF.scrollTo(pinST.start + p * (pinST.end - pinST.start));
     }));
+    // Keep the viewer's place inside the pinned stage across a resize (F11, window drag). The hero above is one
+    // viewport tall, so a taller window pushes the pin start down and the old scroll position would land before it.
+    let keepP = null;
+    ST.addEventListener("refreshInit", () => { keepP = pinST && pinST.isActive ? pinST.progress : null; });
+    ST.addEventListener("refresh", () => {
+      if (keepP == null || !pinST) return;
+      const y = Math.round(pinST.start + keepP * (pinST.end - pinST.start)); keepP = null;
+      if (TF.lenis) TF.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      pinST.update();
+    });
     let rw0 = innerWidth, rT;
     addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (innerWidth === rw0) return; rw0 = innerWidth; stageF.resize(); tiles.forEach((ti) => ti.f.resize()); }, 160); });
   }
