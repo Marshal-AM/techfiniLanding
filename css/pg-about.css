@@ -316,3 +316,7 @@ body.pg-about {
 
 /* clip sideways motion (hero lines sliding apart, the hover loupe) */
 body.pg-about main > section { overflow-x: clip; }
+
+/* angels: black and white at rest, colour on hover. A grayscale copy sits over the colour photo and only its opacity animates */
+.pg-about .ab-loupe img.ab-bw { filter: grayscale(1) contrast(1.05); opacity: 1; transition: opacity .7s var(--e-out), transform 1.1s var(--e-out); }
+.pg-about .ab-card:hover .ab-loupe img.ab-bw, .pg-about .ab-card:focus-within .ab-loupe img.ab-bw { opacity: 0; }
