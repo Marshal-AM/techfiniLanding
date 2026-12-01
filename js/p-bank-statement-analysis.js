@@ -1,10 +1,10 @@
 /* TechFini · Bank Statement Analysis · "The reading machine"
-   hero: an endless statement streams up under a gold scan head; each row it passes is ticked and tagged
+   hero: continuous-form paper feeds up through a reading head that splits each row into its parts; balances chain, categories peel into lanes
    read: a 38-page stack spreads apart (straight, no fan), rows are pulled into labelled lanes, the report prints (pinned, scrubbed)
    formats: two-way marquee + Account Aggregator consent flow (CSS, paused off screen)
    protect: a lens (cursor-driven; auto on touch) reads page 14 in machine view and finds three tamper flags
    understand: month bars draw, 36 scenarios light with the rows behind them
-   volume: three statements slide into one view (scrubbed) · fast: numerals arrive stamped
+   volume: three statements slide into one view (scrubbed) · fast: numerals rise and are sealed with a gold ring
    Data is illustrative, from the product's own demo run (Sri Murugan Stores, the bank a placeholder). */
 (() => {
   "use strict";
@@ -31,13 +31,19 @@
   $$("main > section[class^='bsa-']").forEach((s) => watch(s, (v) => s.classList.toggle("is-on", v)));
 
   /* =====================================================================
-     1 · hero: the endless statement
+     1 · hero: the reading desk
+     continuous-form paper feeds up through a reading head; each row is split into
+     its parts in the head, its balance is chained to the row before, and its
+     category peels off into "where the money goes"
      ===================================================================== */
   (function hero() {
     const sec = $(".bsa-hero"); if (!sec) return;
-    const machine = $(".bsa-machine", sec), paper = $(".bsa-paper", sec), feed = $("[data-bsa-feed]", sec), head = $("[data-bsa-head]", sec);
+    const desk = $("[data-bsa-desk]", sec), sheet = $("[data-bsa-sheet]", sec), paper = $(".bsa-paper", sec), feed = $("[data-bsa-feed]", sec), head = $("[data-bsa-head]", sec);
     const rowN = $("[data-bsa-rown]", sec), readEl = $("[data-bsa-read]", sec), elEl = $("[data-bsa-el]", sec), agEl = $("[data-bsa-ag]", sec), stEl = $("[data-bsa-st]", sec), say = $("[data-bsa-say]", sec);
     const steps = $$(".bsa-steps i", sec);
+    const hf = { d: $('[data-hf="d"]', head), n: $('[data-hf="n"]', head), a: $('[data-hf="a"]', head), b: $('[data-hf="b"]', head), c: $('[data-hf="c"]', head) };
+    const hfR = $("[data-hf-r]", head), hfC = $("[data-hf-c]", head);
+    const hl = $("[data-bsa-hl]", sec), tokBox = $("[data-bsa-tokens]", sec), ex = $("[data-bsa-ex]", sec), exOk = $("[data-bsa-exok]", sec);
 
     const WHO = ["MEENA S", "KARTHIK R", "SELVI P", "MURALI S", "PRIYA V", "GANESH M", "RAJESH K", "VIJAY A", "KAVYA N", "SURESH B", "HARI P", "NISHA R", "DEEPA M", "ARUN T", "LATHA G", "ANAND R"];
     const AMT = [450, 220, 1140, 2050, 860, 310, 1280, 540, 720, 2400, 980, 1760, 1150, 650, 430, 2400];
@@ -56,58 +62,122 @@
       (m) => [`BILLPAY/MOBILE/9840XXX217/${m}`, 699, 0, "Bills"],
       (m) => ["NEFT/DR/KAVERI TRADERS/SUPPLIER/INV 2240", 21600, 0, "Supplier"],
     ];
-    let made = 0, bal = 181890;
+    // where the money goes: three lanes in, four out
+    const LANES = [["UPI sales", "in"], ["Salary", "in"], ["Cash", "in"], ["Supplier", "out"], ["EMIs", "out"], ["Rent", "out"], ["Bills", "out"]];
+    const LANE_OF = { "UPI sale": 0, Salary: 1, Cash: 2, Supplier: 3, EMI: 4, Rent: 5, Utilities: 6, Bills: 6, Food: 6 };
+    const PAGE = 18; // every 18th line of the fanfold is a perforated fold
+    const kind = (t) => (t % 3 === 2 ? SPECIAL[Math.floor(t / 3) % SPECIAL.length] : null);
+    const tot = LANES.map(() => 0);
+    for (let t = 0; t < 687; t++) { const f = kind(t); if (f) { const [, dr, cr, tag] = f("APR"); tot[LANE_OF[tag]] += dr || cr; } else tot[0] += AMT[(t * 5) % 16]; }
+
+    let made = 0, tx = 0, bal = 181890;
     const cache = new Map();
     const gen = () => {
-      const k = made++, d = new Date(2026, 3, 1 + (Math.floor(k * .55) % 183));
+      const k = made++;
+      if (k % PAGE === PAGE - 1) return { brk: true, pg: 2 + Math.floor(k / PAGE) };
+      const t = tx++, d = new Date(2026, 3, 1 + (Math.floor(t * .55) % 183));
       let n, dr = 0, cr = 0, tag;
-      if (k % 3 === 2) {
-        [n, dr, cr, tag] = SPECIAL[Math.floor(k / 3) % SPECIAL.length](MON[d.getMonth()]);
+      const f = kind(t);
+      if (f) {
+        [n, dr, cr, tag] = f(MON[d.getMonth()]);
         if (dr && bal - dr < 40000) { n = "CASH DEPOSIT SELF BRANCH CHENNAI T NAGAR"; dr = 0; cr = 25000; tag = "Cash"; }
       } else {
-        cr = AMT[(k * 5) % 16];
-        n = `UPI/CR/${409812345671 + k * 7919}/${WHO[k % 16]}/YBNK/**${String(4521 + k * 2731).slice(-4)}@UPI`;
+        cr = AMT[(t * 5) % 16];
+        n = `UPI/CR/${409812345671 + t * 7919}/${WHO[t % 16]}/YBNK/**${String(4521 + t * 2731).slice(-4)}@UPI`;
         tag = "UPI sale";
       }
       bal += cr - dr;
-      return { d: `<b>${two(d.getDate())}-${two(d.getMonth() + 1)}</b><i>-2026</i>`, n, dr, cr, b: bal, tag };
+      return { dd: `${two(d.getDate())}-${two(d.getMonth() + 1)}`, n, dr, cr, b: bal, tag, amt: dr || cr, band: k % 6 < 3 };
     };
-    const get = (g) => { while (made <= g) cache.set(made, gen()); if (cache.size > 160) cache.delete(g - 120); return cache.get(g); };
+    const get = (g) => { while (made <= g) cache.set(made, gen()); if (cache.size > 200) cache.delete(g - 150); return cache.get(g); };
+    const signed = (r) => (r.dr ? "−" + money(r.dr) : "+" + money(r.cr));
+    let H = 34;
     const fill = (el, r) => {
-      el.innerHTML = `<span class="bsa-d">${r.d}</span><span class="bsa-n">${r.n}<em class="bsa-tag">${r.tag}</em></span><span class="r bsa-dr">${r.dr ? money(r.dr) : ""}</span><span class="r bsa-cr">${r.cr ? money(r.cr) : ""}</span><span class="bsa-amt">${r.dr ? "−" + money(r.dr) : "+" + money(r.cr)}</span><span class="r bsa-b">${money(r.b)}</span><span class="bsa-ck">✓</span>`;
-      el.classList.toggle("cr", !!r.cr);
+      if (r.brk) { el.className = "bsa-row brk"; el.innerHTML = `<i class="bsa-perf"></i><span class="bsa-pg">Page ${r.pg}</span>`; return; }
+      el.className = `bsa-row${r.cr ? " cr" : ""}${r.band ? " band" : ""}`;
+      el.innerHTML = `<span class="bsa-d">${r.dd}<i>-2026</i></span><span class="bsa-n">${r.n}<em class="bsa-tag">${r.tag}</em></span><span class="r bsa-dr">${r.dr ? money(r.dr) : ""}</span><span class="r bsa-cr">${r.cr ? money(r.cr) : ""}</span><span class="bsa-amt">${signed(r)}</span><span class="r bsa-b">${money(r.b)}</span>`
+        + `<svg class="bsa-ch" viewBox="0 0 16 ${H}"><path pathLength="1" d="M2 0C13 0 13 ${H} 2 ${H}"/><circle cx="2" cy="${H}" r="1.9"/></svg>`;
+    };
+
+    // the lanes
+    const lakh = (v) => (v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L` : `₹${Math.round(v / 1e3)}k`);
+    hl.innerHTML = LANES.map(([n, dir], k) => `<li class="${dir}${k === 3 ? " sep" : ""}"><span>${n}</span><span class="bsa-hl-t"><i></i></span><b>${lakh(tot[k])}</b></li>`).join("");
+    const lis = $$("li", hl), bars = lis.map((li) => $("i", li)), vals = lis.map((li) => $("b", li));
+    const drawLanes = () => { const m = Math.max(...tot); bars.forEach((b, k) => { b.style.transform = `scaleX(${Math.max(.02, tot[k] / m).toFixed(4)})`; }); vals.forEach((v, k) => setText(v, lakh(tot[k]))); };
+
+    // the reading head: the row under it, split into its parts
+    const hfEls = [hf.d, hf.n, hf.a, hf.b];
+    const showHead = (r, anim) => {
+      setText(hf.d, r.dd); setText(hf.n, r.n); setText(hf.a, signed(r)); setText(hf.b, money(r.b)); setText(hf.c, "· " + r.tag);
+      hf.a.classList.toggle("cr", !!r.cr);
+      if (!anim) return;
+      gsap.fromTo(hfEls, { yPercent: 80, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, stagger: .07, ease: "expo.out", overwrite: true });
+      gsap.fromTo(hf.c, { opacity: 0 }, { opacity: 1, duration: .5, delay: .2, overwrite: true });
+      gsap.fromTo(hfR, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .65, delay: .3, ease: "power2.inOut", overwrite: true });
+      gsap.fromTo(hfC, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .35, delay: .85, ease: "power2.out", overwrite: true });
+    };
+
+    // the category peels off the head into its lane
+    const toks = [0, 1, 2, 3].map(() => { const t = document.createElement("span"); t.className = "bsa-tok"; tokBox.append(t); return t; });
+    let ti = 0, from = { x: 0, y: 0 }, laneAt = [];
+    const fly = (r) => {
+      const k = LANE_OF[r.tag], to = laneAt[k], t = toks[ti++ % toks.length];
+      const land = () => { tot[k] += r.amt; drawLanes(); lis[k].classList.add("hit"); gsap.delayedCall(.5, () => lis[k].classList.remove("hit")); };
+      if (!to) { land(); return; }
+      t.textContent = r.tag;
+      gsap.killTweensOf(t);
+      gsap.timeline({ onComplete: land })
+        .set(t, { x: from.x, y: from.y - 10, opacity: 0, scale: .9 })
+        .to(t, { opacity: 1, scale: 1, duration: .3, ease: "power2.out" }, 0)
+        .to(t, { x: to.x, duration: 1.1, ease: "power2.inOut" }, .12)
+        .to(t, { y: to.y - 10, duration: 1.1, ease: "power3.out" }, .12)
+        .to(t, { opacity: 0, scale: .86, duration: .3, ease: "power1.in" }, .95);
     };
 
     const rows = [], slot = [];
-    let H = 34, N = 0, readLine = 0, s = 0, count = 687, primed = false;
+    let N = 0, readY = 0, s = 0, count = 687, lastRead = -1, live = false;
+    const onRead = (r) => {
+      if (r.brk) return;
+      count++; setText(readEl, fmt(count)); setText(rowN, String(count).padStart(5, "0"));
+      showHead(r, true); fly(r);
+      // as it leaves the head, the row shows the parts it was split into, then the marks fade
+      const g = lastRead, j = slot.indexOf(g), el = rows[j];
+      if (el) { el.classList.add("fresh"); gsap.delayedCall(1.9, () => { if (slot[j] === g) el.classList.remove("fresh"); }); }
+    };
     const render = () => {
       const first = Math.floor(s / H), fm = first % N;
       for (let j = 0; j < N; j++) {
         const g = first + ((j - fm + N) % N), el = rows[j];
-        if (slot[j] !== g) { slot[j] = g; fill(el, get(g)); el._on = false; el.classList.remove("on"); }
+        if (slot[j] !== g) { slot[j] = g; fill(el, get(g)); el._on = false; }
         const y = g * H - s;
         el.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
-        const on = y + H * .5 < readLine;
-        if (on !== el._on) {
-          el._on = on; el.classList.toggle("on", on);
-          if (on && primed) { count++; setText(readEl, fmt(count)); setText(rowN, String(count).padStart(5, "0")); }
-        }
+        const on = y + H * .5 < readY;
+        if (on !== el._on) { el._on = on; el.classList.toggle("on", on); }
       }
-      primed = true;
+      const cur = Math.floor((s + readY) / H - .5);
+      if (!live) { lastRead = cur; return; }
+      while (lastRead < cur) { lastRead++; onRead(get(lastRead)); }
     };
+    const lastTx = (g) => { for (let i = g; i > g - 3; i--) { const r = get(i); if (!r.brk) return r; } return get(g); };
     const layout = () => {
-      const cs = getComputedStyle(paper);
-      H = parseFloat(cs.getPropertyValue("--rh")) || 34;
-      const h = paper.clientHeight;
-      readLine = h * (parseFloat(cs.getPropertyValue("--scan")) || 46) / 100 - head.offsetHeight;
-      const need = Math.ceil(h / H) + 2;
+      H = parseFloat(getComputedStyle(sec).getPropertyValue("--rh")) || 34;
+      readY = head.offsetTop + head.offsetHeight / 2;
+      const need = Math.ceil(paper.clientHeight / H) + 2;
       while (rows.length < need) { const r = document.createElement("div"); r.className = "bsa-row"; feed.append(r); rows.push(r); slot.push(-1); }
       while (rows.length > need) { rows.pop().remove(); slot.pop(); }
-      N = rows.length; slot.fill(-1); render();
+      N = rows.length; slot.fill(-1);
+      const ho = off(head, desk);
+      from = { x: ho.x + head.offsetWidth - 96, y: ho.y + head.offsetHeight + 16 };
+      laneAt = lis.map((li) => { const tr = $(".bsa-hl-t", li), o = off(tr, desk); return { x: o.x, y: o.y + tr.offsetHeight / 2 }; });
+      const was = live; live = false; render(); live = was;
+      showHead(lastTx(lastRead), false);
     };
-    layout();
+    // start a few rows in, so the sheet above the head is already read
+    s = H * 9;
+    layout(); drawLanes();
     let lw = innerWidth;
-    addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; primed = false; layout(); } });
+    addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; layout(); } });
+    if (document.fonts) document.fonts.ready.then(layout);
 
     // telemetry: the run's clock, its steps, the agent's words
     const SAY = ["Looking for life patterns: medical, loans, gambling…", "Matching every balance to the row before…", "Reading salary credits and EMIs…", "Flagging cash deposits and bounced cheques…"];
@@ -125,7 +195,7 @@
       typed = setInterval(() => { n += 2; say.textContent = "› " + t.slice(0, n); if (n >= t.length) clearInterval(typed); }, 30);
     };
 
-    let running = false, inView = true, started = reduce, clk = null;
+    let running = false, inView = true, started = false, clk = null;
     const sync = () => {
       const want = started && inView && !reduce;
       if (want === running) return;
@@ -133,35 +203,47 @@
       if (running) clk = setInterval(tickClock, 1000); else { clearInterval(clk); clearInterval(typed); }
     };
     watch(sec, (v) => { inView = v; sync(); }, "0px");
-    const speed = () => (small.matches ? 30 : 40);
+    const speed = () => (small.matches ? 21 : 25);
     gsap.ticker.add((t, dt) => { if (running) { s += speed() * Math.min(dt, 50) / 1000; render(); } });
 
-    if (reduce) return;
-    // the sheet sits square-on; the pointer slides it a few pixels (translate parallax, never a tilt)
+    if (reduce) { exOk.classList.add("is-done"); ex.classList.add("is-swept"); return; }
+    // the sheet floats a few pixels under the fixed head as the pointer moves (translate only, never a tilt)
     if (TF.fine) {
-      const px = gsap.quickTo(paper, "x", { duration: 1.1, ease: "power3" }), py = gsap.quickTo(paper, "y", { duration: 1.1, ease: "power3" });
-      sec.addEventListener("pointermove", (e) => { const r = sec.getBoundingClientRect(); px(((e.clientX - r.left) / r.width - .5) * -22); py(((e.clientY - r.top) / r.height - .5) * -16); }, { passive: true });
+      const px = gsap.quickTo(sheet, "x", { duration: 1.2, ease: "power3" }), py = gsap.quickTo(sheet, "y", { duration: 1.2, ease: "power3" });
+      sec.addEventListener("pointermove", (e) => { const r = sec.getBoundingClientRect(); px(((e.clientX - r.left) / r.width - .5) * -14); py(((e.clientY - r.top) / r.height - .5) * -10); }, { passive: true });
       sec.addEventListener("pointerleave", () => { px(0); py(0); });
     }
     // the intro, from the curtain lift
-    const lines = $$(".bsa-h1 .ln-in", sec), his = $$("[data-bsa-hi]", sec), crumb = $(".pp-crumb", sec), hud = $("[data-bsa-hud]", sec), ex = $("[data-bsa-ex]", sec), stamp = $(".bsa-ex-stamp", sec);
+    const lines = $$(".bsa-h1 .ln-in", sec), his = $$("[data-bsa-hi]", sec), crumb = $(".pp-crumb", sec);
+    const hud = $("[data-bsa-hud]", sec), meter = $("[data-bsa-meter]", sec), lanebox = $("[data-bsa-lanebox]", sec);
+    const wire = $(".bsa-head-wire", head), headIn = [...head.children].filter((c) => c !== wire);
     gsap.set(lines, { yPercent: 112 });
     gsap.set([crumb, ...his], { opacity: 0, y: 22 });
-    gsap.set(machine, { opacity: 0, y: 120 });
-    gsap.set(head, { scaleX: 0, transformOrigin: "0% 50%" });
-    gsap.set([hud, ex], { opacity: 0, y: 30 });
-    gsap.set(stamp, { opacity: 0, scale: 2.2 });
+    gsap.set(sheet, { opacity: 0, y: 160 });
+    gsap.set(head, { scaleX: .12, opacity: 0 });
+    gsap.set(headIn, { opacity: 0 });
+    gsap.set(wire, { scaleX: 0 });
+    gsap.set([hud, meter, lanebox, ex], { opacity: 0, y: 24 });
+    const cnt = { v: 0 };
+    setText(readEl, "0");
     TF.ready.then(() => {
       gsap.timeline({ defaults: { ease: "expo.out" } })
-        .to(machine, { opacity: 1, y: 0, duration: 1.6 }, 0)
-        .to(head, { scaleX: 1, duration: 1.1, ease: "power3.inOut" }, .25)
+        .to(sheet, { opacity: 1, y: 0, duration: 1.8 }, 0)
+        .to(head, { opacity: 1, duration: .3, ease: "none" }, .35)
+        .to(head, { scaleX: 1, duration: 1.1, ease: "power4.inOut" }, .35)
+        .to(headIn, { opacity: 1, duration: .8, stagger: .05 }, 1.2)
         .to(crumb, { opacity: 1, y: 0, duration: 1 }, .1)
         .to(lines, { yPercent: 0, duration: 1.3, stagger: .09 }, .15)
         .to(his, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .55)
-        .add(() => { started = true; sync(); }, .9)
-        .to(hud, { opacity: 1, y: 0, duration: 1.1 }, .8)
-        .to(ex, { opacity: 1, y: 0, duration: 1.1 }, 1.05)
-        .to(stamp, { opacity: 1, scale: 1, duration: .55, ease: "back.out(2.6)" }, 1.5);
+        .to(wire, { scaleX: 1, duration: .9, ease: "power3.inOut" }, 1.3)
+        .to(hud, { opacity: 1, y: 0, duration: 1.1 }, 1.2)
+        .to(meter, { opacity: 1, y: 0, duration: 1.1 }, 1.45)
+        .to(cnt, { v: 687, duration: 1.6, ease: "power3.out", onUpdate: () => setText(readEl, fmt(cnt.v)) }, 1.45)
+        .to(lanebox, { opacity: 1, y: 0, duration: 1.1 }, 1.6)
+        .to(ex, { opacity: 1, y: 0, duration: 1.1 }, 1.75)
+        .add(() => exOk.classList.add("is-done"), 2.3)
+        .add(() => ex.classList.add("is-swept"), 2.9)
+        .add(() => { count = 687; setText(readEl, fmt(count)); live = true; started = true; sync(); }, 3.1);
     });
   })();
 
@@ -172,7 +254,7 @@
     const pin = $("[data-bsa-rd]"); if (!pin) return;
     const stage = $("[data-bsa-stage]", pin), left = $("[data-bsa-left]", pin), pages = $("[data-bsa-pages]", pin), scale = $("[data-bsa-scale]", pin);
     const front = $("[data-bsa-front]", pin), shRows = $("[data-bsa-shrows]", pin), scan = $("[data-bsa-scan]", pin), acct = $("[data-bsa-acct]", pin);
-    const backs = $$(".bsa-sheet-b", pin), rcpt = $("[data-bsa-rcpt]", pin), rStamp = $(".bsa-rcpt-stamp", pin), pillsBox = $("[data-bsa-pills]", pin);
+    const backs = $$(".bsa-sheet-b", pin), rcpt = $("[data-bsa-rcpt]", pin), rOk = $("[data-bsa-rok]", pin), rSweep = $("[data-bsa-rsw]", pin), pillsBox = $("[data-bsa-pills]", pin);
     const lanes = $$("[data-bsa-lanes] li", pin), cap = $("[data-bsa-cap]", pin), tEl = $("[data-bsa-t]", pin), total = $("[data-bsa-total]", pin), okEl = $("[data-bsa-ok]", pin), pgEl = $("[data-bsa-pg]", pin), logEl = $("[data-bsa-log]", pin);
 
     // the statement's first page as printed
@@ -280,9 +362,9 @@
       pages.style.transform = `translate3d(0,${(-r * 34).toFixed(1)}px,0) scale(${(1 - r * .1).toFixed(3)})`;
       pages.style.opacity = (1 - r * .72).toFixed(3);
       rcpt.style.transform = `translate3d(0,${((1 - r) * 105).toFixed(2)}%,0)`;
-      const st = seg(p, .92, .96);
-      rStamp.style.opacity = st > 0 ? 1 : 0;
-      rStamp.style.transform = `scale(${(1.8 - .8 * eo(st)).toFixed(3)})`;
+      // the decision is sealed: the ring closes, the check resolves, a hairline sweeps under it
+      const sealed = p >= .9; if (rOk._s !== sealed) { rOk._s = sealed; rOk.classList.toggle("is-done", sealed); }
+      const swv = p >= .93; if (rSweep._s !== swv) { rSweep._s = swv; rSweep.classList.toggle("is-swept", swv); }
 
       setText(tEl, clock(p * 21));
       const c = pick(CAPS, p);
@@ -382,7 +464,11 @@
      ===================================================================== */
   (function understand() {
     const mv = $("[data-bsa-mv]");
-    if (mv) { if (reduce) mv.classList.add("is-on"); else ST.create({ trigger: mv, start: "top 78%", once: true, onEnter: () => mv.classList.add("is-on") }); }
+    if (mv) {
+      const mvOk = $("[data-bsa-mvok]", mv);
+      const go = () => { mv.classList.add("is-on"); gsap.delayedCall(reduce ? 0 : 1.5, () => mvOk.classList.add("is-done")); };
+      if (reduce) go(); else ST.create({ trigger: mv, start: "top 78%", once: true, onEnter: go });
+    }
     const box = $("[data-bsa-sc]"); if (!box) return;
     const grid = $("[data-bsa-scgrid]", box), evN = $("[data-bsa-evn]", box), evR = $("[data-bsa-evr]", box);
     const SC = [
@@ -454,22 +540,22 @@
   })();
 
   /* =====================================================================
-     7 · fast and checked: numerals stamped in
+     7 · fast and checked: each numeral rises, its outline settles into register,
+     a gold hairline sweeps under it and the ring seals it (no slam, no shake)
      ===================================================================== */
   (function fast() {
-    if (reduce) return;
     $$("[data-bsa-fr]").forEach((li) => {
-      const s = $(".bsa-num-s", li), o = $(".bsa-num-o", li), stp = $(".bsa-fr-st", li), l = $(".bsa-fr-l", li);
-      gsap.set(s, { opacity: 0, scale: 1.28, transformOrigin: "0% 100%" });
-      gsap.set(o, { opacity: 0, x: 70, y: -40 });
-      gsap.set(stp, { opacity: 0, scale: 2.4 });
+      const s = $(".bsa-num-s", li), o = $(".bsa-num-o", li), ok = $(".bsa-fr-ok", li), l = $(".bsa-fr-l", li);
+      if (reduce) { li.classList.add("is-swept"); ok.classList.add("is-done"); return; }
+      gsap.set(s, { opacity: 0, yPercent: 26 });
+      gsap.set(o, { opacity: 0, x: 26, y: -14 });
       gsap.set(l, { opacity: 0, y: 16 });
       gsap.timeline({ scrollTrigger: { trigger: li, start: "top 82%", once: true } })
-        .to(s, { opacity: 1, scale: 1, duration: .42, ease: "power4.in" })
-        .fromTo(li, { y: 0 }, { y: 7, duration: .07, yoyo: true, repeat: 1, ease: "power1.out" })
-        .to(o, { opacity: 1, x: 0, y: 0, duration: 1.3, ease: "expo.out" }, .3)
-        .to(l, { opacity: 1, y: 0, duration: .9, ease: "expo.out" }, .4)
-        .to(stp, { opacity: 1, scale: 1, duration: .5, ease: "back.out(2.4)" }, .62);
+        .to(s, { opacity: 1, yPercent: 0, duration: 1.3, ease: "expo.out" })
+        .to(o, { opacity: 1, x: 0, y: 0, duration: 1.6, ease: "expo.out" }, .15)
+        .to(l, { opacity: 1, y: 0, duration: .9, ease: "expo.out" }, .35)
+        .add(() => li.classList.add("is-swept"), .55)
+        .add(() => ok.classList.add("is-done"), .95);
     });
   })();
 })();

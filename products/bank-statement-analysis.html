@@ -54,15 +54,68 @@
 </div>
 
 <main id="main">
-<!-- ============ hero: the reading machine ============ -->
+<!-- ============ hero: the reading desk ============ -->
 <section class="bsa-hero" data-theme="light" aria-labelledby="bsa-h1">
   <div class="bsa-hero-bg" aria-hidden="true"></div>
-  <div class="bsa-machine" aria-hidden="true">
-    <div class="bsa-paper">
-      <div class="bsa-feed" data-bsa-feed></div>
-      <div class="bsa-head-bar" data-bsa-head><span>Date</span><span>Narration</span><span class="r">Debit</span><span class="r">Credit</span><span class="r">Balance</span><b class="bsa-head-n">Row <em data-bsa-rown>00687</em></b></div>
-      <i class="bsa-beam"></i>
+
+  <div class="bsa-desk" data-bsa-desk>
+    <!-- the endless statement: continuous-form paper fed up through a reading head -->
+    <div class="bsa-machine" aria-hidden="true">
+      <div class="bsa-sheetwrap" data-bsa-sheet>
+        <i class="bsa-under bsa-under-2"></i><i class="bsa-under bsa-under-1"></i>
+        <div class="bsa-paper">
+          <div class="bsa-feed" data-bsa-feed></div>
+          <i class="bsa-light"></i>
+        </div>
+      </div>
+      <i class="bsa-spill"></i>
+      <div class="bsa-head" data-bsa-head>
+        <p class="bsa-head-tab mono"><span>Reading head</span><b>Row <em data-bsa-rown>00687</em></b></p>
+        <i class="bsa-head-ruler"></i>
+        <div class="bsa-head-f bsa-hf-d"><small>Date</small><b data-hf="d">—</b></div>
+        <div class="bsa-head-f bsa-hf-n"><small>Narration <em data-hf="c"></em></small><b data-hf="n">—</b></div>
+        <div class="bsa-head-f bsa-hf-a"><small>Amount</small><b data-hf="a">—</b></div>
+        <div class="bsa-head-f bsa-hf-b"><small>Balance</small><b data-hf="b">—</b></div>
+        <div class="bsa-head-ck"><svg viewBox="0 0 24 24"><path class="bsa-ok-r" data-hf-r pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" data-hf-c pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg></div>
+        <i class="bsa-head-laser"></i>
+        <i class="bsa-head-wire"></i>
+      </div>
     </div>
+
+    <!-- marginalia: the run, the counter at the head, where the money goes, the example -->
+    <div class="bsa-margin">
+      <div class="bsa-hud" data-bsa-hud>
+        <p class="bsa-hud-top mono"><span class="bsa-live"><i></i>Running</span><span>APP-000054</span></p>
+        <p class="bsa-hud-el mono">Elapsed <b data-bsa-el>00:12</b></p>
+        <p class="bsa-hud-file">Analysing <b>Mohan_K_statement_6m.pdf</b></p>
+        <p class="bsa-hud-now">Now: checking every balance. Typically about 45 seconds.</p>
+        <div class="bsa-hud-st"><span class="bsa-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="mono"><b data-bsa-st>6</b> of 9 steps</span></div>
+        <div class="bsa-hud-agent">
+          <p class="mono"><span>Agent · live</span><b data-bsa-ag>00:12</b></p>
+          <p class="bsa-say" data-bsa-say>› Looking for life patterns: medical, loans, gambling…</p>
+        </div>
+      </div>
+
+      <p class="bsa-meter" data-bsa-meter><b data-bsa-read>687</b><span>transactions read</span><em class="mono"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 2c7 0 7 10 0 10s-7 0 0 0c7 0 7 10 0 10"/><circle cx="3" cy="2" r="1.6"/><circle cx="3" cy="12" r="1.6"/><circle cx="3" cy="22" r="1.6"/></svg>every balance matches the row before</em></p>
+
+      <div class="bsa-lanes-box" data-bsa-lanebox aria-hidden="true">
+        <p class="bsa-lb-h mono"><span>Where the money goes</span><span>Live</span></p>
+        <ul class="bsa-hl" data-bsa-hl></ul>
+      </div>
+
+      <aside class="bsa-ex" data-bsa-ex aria-label="Example: a 500-page statement (illustrative)">
+        <p class="mono bsa-ex-k"><span>Example</span><span>Illustrative</span></p>
+        <p class="bsa-ex-t">A 500-page statement</p>
+        <dl>
+          <div><dt>Read in</dt><dd>57 s</dd></div>
+          <div><dt>Rows balance-checked</dt><dd><span class="bsa-sweep">100%</span></dd></div>
+          <div><dt>Fraud checks</dt><dd>21 / 21</dd></div>
+        </dl>
+        <p class="bsa-ex-f"><span class="bsa-ok" data-bsa-exok><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg><b>Checked</b></span></p>
+      </aside>
+    </div>
+
+    <div class="bsa-tokens" data-bsa-tokens aria-hidden="true"></div>
   </div>
 
   <div class="wrap bsa-hero-in">
@@ -81,30 +134,6 @@
       </div>
     </div>
   </div>
-
-  <div class="bsa-hud" data-bsa-hud>
-    <div class="bsa-hud-top mono"><span class="bsa-live"><i></i>Running</span><span>APP-000054</span><span class="bsa-hud-el">Elapsed <b data-bsa-el>00:12</b></span></div>
-    <p class="bsa-hud-file">Analysing <b>Mohan_K_statement_6m.pdf</b></p>
-    <p class="bsa-hud-now">Now: checking every balance. Typically about 45 seconds.</p>
-    <div class="bsa-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-    <p class="bsa-hud-st mono"><b data-bsa-st>6</b> of 9 steps</p>
-    <div class="bsa-hud-agent">
-      <p class="mono"><span>Agent · live</span><b data-bsa-ag>00:12</b></p>
-      <p class="bsa-say" data-bsa-say>› Looking for life patterns: medical, loans, gambling…</p>
-    </div>
-    <p class="bsa-hud-read"><b data-bsa-read>687</b> transactions read <span>· every balance matches the row before</span></p>
-  </div>
-
-  <aside class="bsa-ex" data-bsa-ex aria-label="Example: a 500-page statement (illustrative)">
-    <p class="mono bsa-ex-k"><span>Example</span><span>Illustrative</span></p>
-    <p class="bsa-ex-t">A 500-page statement</p>
-    <dl>
-      <div><dt>Read in</dt><dd>57 s</dd></div>
-      <div><dt>Rows balance-checked</dt><dd>100%</dd></div>
-      <div><dt>Fraud checks</dt><dd>21 / 21</dd></div>
-    </dl>
-    <span class="bsa-stamp bsa-ex-stamp" aria-hidden="true">Checked.</span>
-  </aside>
 </section>
 
 <!-- ============ read: the 38-page stack, pulled apart into lanes ============ -->
@@ -174,9 +203,8 @@
                 <div><dt>Account conduct</dt><dd>731 · Approve</dd></div>
                 <div><dt>Life events</dt><dd>718 · Approve</dd></div>
               </dl>
-              <p class="bsa-rcpt-dec"><span class="mono">Decision</span><b>730 · Approve</b></p>
+              <p class="bsa-rcpt-dec"><span class="mono">Decision</span><span class="bsa-rcpt-v"><span class="bsa-ok bsa-ok-lg" data-bsa-rok><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="bsa-ok-t" cx="12" cy="12" r="15.4"/><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg></span><b class="bsa-sweep" data-bsa-rsw>730 · Approve</b></span></p>
               <p class="bsa-rcpt-f mono">Final check done · policy rules applied</p>
-              <span class="bsa-stamp bsa-rcpt-stamp" aria-hidden="true">Approve</span>
             </div>
           </div>
         </div>
@@ -308,7 +336,7 @@
 
     <div class="bsa-und-grid">
       <figure class="bsa-mv" data-bsa-mv>
-        <figcaption class="bsa-mv-h"><b>Monthly view</b><span class="bsa-stamp bsa-mv-stamp">Salary found · 1st of month</span></figcaption>
+        <figcaption class="bsa-mv-h"><b>Monthly view</b><span class="bsa-ok bsa-mv-ok" data-bsa-mvok><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg><b>Salary found · 1st of month</b></span></figcaption>
         <div class="bsa-mv-bars" aria-hidden="true">
           <div style="--i:0;--a:.72;--b:.22"><span class="bsa-in"></span><span class="bsa-out"></span><small>Apr</small></div>
           <div style="--i:1;--a:.74;--b:.22"><span class="bsa-in"></span><span class="bsa-out"></span><small>May</small></div>
@@ -380,7 +408,7 @@
   </div>
 </section>
 
-<!-- ============ fast and checked: stamped numerals ============ -->
+<!-- ============ fast and checked: verified numerals ============ -->
 <section class="bsa-fast" data-theme="light" aria-labelledby="bsa-fast-h">
   <div class="wrap">
     <div class="bsa-fast-head">
@@ -388,9 +416,9 @@
       <h2 class="h2" id="bsa-fast-h"><span class="ln"><span class="ln-in">Fast. <em class="serif gold-text">And checked.</em></span></span></h2>
     </div>
     <ul class="bsa-fast-list">
-      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">57<small>s</small></span><span class="bsa-num-s">57<small>s</small></span></p><p class="bsa-fr-l"><b class="sr">57 seconds</b>for a 500-page statement</p><span class="bsa-stamp bsa-fr-st" aria-hidden="true">Read.</span></li>
-      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">99.75<small>%</small></span><span class="bsa-num-s">99.75<small>%</small></span></p><p class="bsa-fr-l"><b class="sr">99.75%</b>row accuracy on 40,701 test rows</p><span class="bsa-stamp bsa-fr-st" aria-hidden="true">Checked.</span></li>
-      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">30</span><span class="bsa-num-s">30</span></p><p class="bsa-fr-l"><b class="sr">30</b>bank formats, plus a generic parser</p><span class="bsa-stamp bsa-fr-st" aria-hidden="true">Parsed.</span></li>
+      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">57<small>s</small></span><span class="bsa-num-s">57<small>s</small></span></p><p class="bsa-fr-l"><b class="sr">57 seconds</b>for a 500-page statement</p><span class="bsa-ok bsa-ok-lg bsa-fr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="bsa-ok-t" cx="12" cy="12" r="15.4"/><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg><b>Read</b></span></li>
+      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">99.75<small>%</small></span><span class="bsa-num-s">99.75<small>%</small></span></p><p class="bsa-fr-l"><b class="sr">99.75%</b>row accuracy on 40,701 test rows</p><span class="bsa-ok bsa-ok-lg bsa-fr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="bsa-ok-t" cx="12" cy="12" r="15.4"/><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg><b>Checked</b></span></li>
+      <li class="bsa-fr" data-bsa-fr><p class="bsa-num" aria-hidden="true"><span class="bsa-num-o">30</span><span class="bsa-num-s">30</span></p><p class="bsa-fr-l"><b class="sr">30</b>bank formats, plus a generic parser</p><span class="bsa-ok bsa-ok-lg bsa-fr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="bsa-ok-t" cx="12" cy="12" r="15.4"/><path class="bsa-ok-r" pathLength="1" d="M12 1.75a10.25 10.25 0 1 1 0 20.5a10.25 10.25 0 1 1 0-20.5"/><path class="bsa-ok-c" pathLength="1" d="M7.6 12.3l3.1 3.1 5.9-6.3"/></svg><b>Parsed</b></span></li>
     </ul>
     <p class="bsa-fast-f mono" data-reveal>Tested on 40,701 statement rows across 30 bank formats.</p>
   </div>
