@@ -27,33 +27,35 @@
   function hero() {
     const sec = $(".mrr-hero"); if (!sec) return;
     const cv = $(".mrr-wcv", sec), stage = $(".mrr-stage", sec), engr = $(".mrr-engr", sec), inner = $(".mrr-hero-in", sec);
-    const shelf = $(".mrr-shelf", sec), h1 = $(".mrr-h1", sec), crumb = $(".pp-crumb", sec), live = $(".mrr-livetag", sec);
+    const shelf = $(".mrr-shelf", sec), slot = $(".mrr-slot", sec), crumb = $(".pp-crumb", sec), live = $(".mrr-livetag", sec);
     const notes = $$(".mrr-note", sec), scEl = $("[data-mrr-sc]", sec);
     const FLAGGED = [2, 5]; // Documents (GST could not be verified) and Category (high-risk MCC)
     const WT = AREAS.map(([name, w], i) => { const r = 0.62 + 0.38 * (w - 12) / 6; return { i, name, w, r, h: 2.05 * r, top: 2.05 * r + 0.78 * r, x: 0, z: 0, y: 0, ring: 0, flag: 0 }; });
     const eng = WT.map((o) => { const s = document.createElement("span"); s.className = "mrr-eg"; s.innerHTML = `<small>${o.name}</small><b>${o.w}</b>`; engr.appendChild(s); return s; });
 
     // a long shift lens raised above the shelf: its axis stays level, so every vertical stays vertical (no lean)
-    const D = 46, C = [0, 1.2 + D * Math.tan(0.2), D], F = [0, 0, -1], U = [0, 1, 0];
+    const D = 46, C = [0, 1.2 + D * 0.27, D], F = [0, 0, -1], U = [0, 1, 0];
     let S = 100, cx = 0, cy = 0, W = 1, H = 1, dpr = 1, mob = false, zF = 1.2, shelfY = 0, lx = -1.3, lxT = -1.3, dirty = true;
+    let wx0 = 0, wx1 = 1; // the horizontal window the scene is shaded in (the object column, with a soft bleed)
     const proj = (x, y, z, s = S, ox = cx, oy = cy) => {
       const rx = x - C[0], ry = y - C[1], rz = z - C[2], zc = ry * F[1] + rz * F[2];
       return [ox + (rx * D / zc) * s, oy - ((ry * U[1] + rz * U[2]) * D / zc) * s];
     };
+    // a still life in two ranks: the heavier four behind, the three lighter ones (both flagged weights among them) in front
+    const BACK = [0, 3, 1, 6], FRONT = [2, 4, 5];
     const place = () => {
-      if (mob) {
-        // phones: a still life in two ranks, the heavier four behind
-        const back = [0, 3, 1, 6], front = [2, 4, 5], g = 0.36; let x = 0;
-        back.forEach((k, n) => { const o = WT[k]; if (n) x += g; x += o.r; o.x = x; o.z = -0.9; x += o.r; });
-        back.forEach((k) => (WT[k].x -= x / 2));
-        front.forEach((k, n) => { WT[k].x = (WT[back[n]].x + WT[back[n + 1]].x) / 2; WT[k].z = 0.72; });
-        zF = 0.72 + 0.75 + 0.3;
-      } else {
-        const g = 0.52; let x = 0;
-        WT.forEach((o, n) => { if (n) x += g; x += o.r; o.x = x; o.z = 0; x += o.r; });
-        WT.forEach((o) => (o.x -= x / 2));
-        zF = 1.28;
-      }
+      const g = mob ? 0.4 : 0.58; let x = 0;
+      BACK.forEach((k, n) => { const o = WT[k]; if (n) x += g; x += o.r; o.x = x; o.z = -0.9; x += o.r; });
+      BACK.forEach((k) => (WT[k].x -= x / 2));
+      FRONT.forEach((k, n) => { WT[k].x = (WT[BACK[n]].x + WT[BACK[n + 1]].x) / 2; WT[k].z = 0.72; });
+      zF = 0.72 + 0.75 + 0.3;
+      // engravings on the back rank sit in the part of the face the front rank leaves clear
+      WT.forEach((o) => {
+        o.ex = o.x; if (o.z >= 0) return;
+        let l = o.x - o.r, r = o.x + o.r;
+        FRONT.forEach((k) => { const f = WT[k]; if (f.x < o.x) l = Math.max(l, f.x + f.r + 0.06); else r = Math.min(r, f.x - f.r - 0.06); });
+        const hw = 0.4 * o.r; o.ex = Math.min(Math.max(o.x, l + hw), r - hw);
+      });
     };
 
     // ---------- WebGL ----------
@@ -62,7 +64,7 @@
     const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
     const FS = `precision highp float;
 uniform vec2 uRes;uniform float uDpr;uniform vec3 uC;uniform vec3 uF;uniform vec3 uU;uniform float uD;uniform vec2 uCen;uniform float uS;
-uniform vec4 uW[7];uniform vec4 uM[7];uniform float uZF;uniform float uLx;uniform float uAmb;uniform float uSY;
+uniform vec4 uW[7];uniform vec4 uM[7];uniform float uZF;uniform float uLx;uniform float uAmb;uniform float uSY;uniform vec2 uWin;
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float sdW(vec3 p,vec4 w){
   vec3 q=p-vec3(w.x,w.w,w.y);float r=w.z,h=2.05*r,rr=length(q.xz),e=.06*r;
@@ -131,7 +133,7 @@ void main(){
   }else if(rd.y<0.){
     float t=-ro.y/rd.y;vec3 p=ro+rd*t;
     if(p.z<uZF){
-      float pool=exp(-p.x*p.x/52.-(p.z+.4)*(p.z+.4)/7.);
+      float pool=exp(-p.x*p.x/10.-(p.z+.1)*(p.z+.1)/7.);
       float sh=1.,glow=0.;
       for(int i=0;i<7;i++){
         vec4 w=uW[i];float r=w.z;vec2 d2=p.xz-vec2(w.x,w.y);
@@ -162,8 +164,10 @@ void main(){
     }
   }
   if(a<1.){
-    float haze=exp(-pow((px.x-uCen.x)/(uS*7.5),2.))*smoothstep(uSY-uS*5.,uSY-uS*.3,px.y)*smoothstep(uSY+1.,uSY-6.,px.y);
+    float haze=exp(-pow((px.x-uCen.x)/(uS*4.6),2.))*smoothstep(uSY-uS*5.,uSY-uS*.3,px.y)*smoothstep(uSY+1.,uSY-6.,px.y);
     c+=vec3(.95,.76,.4)*.03*haze*(1.-a);
+    float win=smoothstep(uWin.x,uWin.x+uS*2.4,px.x)*smoothstep(uWin.y,uWin.y-uS*2.4,px.x);
+    c*=win;a*=win;
   }
   float g=fract(sin(dot(px,vec2(12.9898,78.233)))*43758.5453);
   c+=(g-.5)/255.;
@@ -180,7 +184,7 @@ void main(){
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ["uRes", "uDpr", "uC", "uF", "uU", "uD", "uCen", "uS", "uW", "uM", "uZF", "uLx", "uAmb", "uSY"].forEach((n) => (UL[n] = gl.getUniformLocation(prog, n)));
+        ["uRes", "uDpr", "uC", "uF", "uU", "uD", "uCen", "uS", "uW", "uM", "uZF", "uLx", "uAmb", "uSY", "uWin"].forEach((n) => (UL[n] = gl.getUniformLocation(prog, n)));
         gl.clearColor(0, 0, 0, 0); gl.enable(gl.SCISSOR_TEST);
       } catch (e) { gl = null; }
     }
@@ -190,7 +194,7 @@ void main(){
     let amb = 0;
     const engAt = () => {
       if (mob) return;
-      WT.forEach((o, i) => { const [x, y] = proj(o.x, o.y + o.h * 0.4, o.z + o.r); eng[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; });
+      WT.forEach((o, i) => { const [x, y] = proj(o.ex, o.y + o.h * (o.z < 0 ? 0.62 : 0.31), o.z + o.r); eng[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; });
     };
     // canvas 2D stand-in when WebGL is unavailable: flat brass silhouettes
     const draw2d = () => {
@@ -213,51 +217,52 @@ void main(){
       const r = sec.getBoundingClientRect(), k = cv.width / W;
       const top = Math.max(0, -r.top), bot = Math.min(H, innerHeight - r.top);
       if (bot <= top) return;
-      gl.scissor(0, Math.floor((H - bot) * k), cv.width, Math.ceil((bot - top) * k) + 1);
+      const x0 = Math.max(0, Math.floor(wx0 * k)), x1 = Math.min(cv.width, Math.ceil(wx1 * k));
+      gl.scissor(x0, Math.floor((H - bot) * k), x1 - x0, Math.ceil((bot - top) * k) + 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(UL.uRes, cv.width, cv.height); gl.uniform1f(UL.uDpr, k);
       gl.uniform3f(UL.uC, C[0], C[1], C[2]); gl.uniform3f(UL.uF, F[0], F[1], F[2]); gl.uniform3f(UL.uU, U[0], U[1], U[2]);
       gl.uniform1f(UL.uD, D); gl.uniform2f(UL.uCen, cx, cy); gl.uniform1f(UL.uS, S);
       gl.uniform4fv(UL.uW, UW); gl.uniform4fv(UL.uM, UM);
       gl.uniform1f(UL.uZF, zF); gl.uniform1f(UL.uLx, lx); gl.uniform1f(UL.uAmb, amb); gl.uniform1f(UL.uSY, shelfY);
+      gl.uniform2f(UL.uWin, wx0, wx1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    // ---------- layout: the name sets the shelf, the shelf sets the weights ----------
+    // ---------- layout: the object column sets the shelf, the shelf sets the weights ----------
     const lines = $$(".mrr-h1 .ln-in", sec);
-    const fitH1 = () => {
-      const gut = parseFloat(getComputedStyle(inner).paddingLeft) || 16, wav = inner.clientWidth - gut * 2;
-      h1.style.fontSize = "";
-      const fs = parseFloat(getComputedStyle(h1).fontSize);
-      const w = mob ? Math.max(...lines.map((l) => l.offsetWidth)) : h1.scrollWidth;
-      if (w > 0) h1.style.fontSize = `${Math.min(fs * (wav / w) * 0.995, mob ? 120 : 260).toFixed(2)}px`;
-      return { gut, wav };
-    };
+    const notesOf = notes.map((n) => ({ n, o: WT[+n.dataset.at], p: $("p", n), r: n.dataset.at === "5" }));
     const measure = () => {
       W = sec.clientWidth; H = sec.clientHeight; mob = W < 760;
-      dpr = Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.5);
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
       place();
-      const { wav } = fitH1();
-      const fs = parseFloat(getComputedStyle(h1).fontSize);
-      shelfY = inner.offsetTop + h1.offsetTop - fs * 0.015;
-      const topY = inner.offsetTop + crumb.offsetTop + crumb.offsetHeight + (mob ? 150 : 118);
+      const sr = sec.getBoundingClientRect(), br = slot.getBoundingClientRect();
+      const L = br.left - sr.left, T = br.top - sr.top, SW = br.width, SH = br.height;
+      const room = mob ? 132 : 128; // clear air above the weights for the two reason codes
       let xl = 1e9, xr = -1e9, yt = 1e9;
       WT.forEach((o) => {
         xl = Math.min(xl, proj(o.x - o.r, 0, o.z + o.r, 1, 0, 0)[0]); xr = Math.max(xr, proj(o.x + o.r, 0, o.z + o.r, 1, 0, 0)[0]);
         yt = Math.min(yt, proj(o.x, o.top, o.z - o.r * 0.3, 1, 0, 0)[1]);
       });
       const ye = proj(0, 0, zF, 1, 0, 0)[1];
-      S = Math.min(wav * (mob ? 1 : 0.985) / (xr - xl), Math.max(60, shelfY - topY) / (ye - yt));
-      cy = shelfY - ye * S; cx = W / 2 - ((xl + xr) / 2) * S;
-      sec.style.setProperty("--shelf", `${shelfY.toFixed(1)}px`);
+      S = Math.min(SW * (mob ? 0.97 : 0.94) / (xr - xl), Math.max(60, SH - room) / (ye - yt));
+      shelfY = T + SH; cy = shelfY - ye * S; cx = L + SW / 2 - ((xl + xr) / 2) * S;
+      const bleed = mob ? W : Math.max(40, SW * 0.07);
+      wx0 = Math.max(0, L - bleed); wx1 = Math.min(W, L + SW + bleed);
+      sec.style.setProperty("--shelf", `${shelfY.toFixed(1)}px`); sec.style.setProperty("--slt", `${T.toFixed(1)}px`);
+      sec.style.setProperty("--sl", `${wx0.toFixed(1)}px`); sec.style.setProperty("--sw", `${(wx1 - wx0).toFixed(1)}px`);
       WT.forEach((o, i) => { eng[i].style.fontSize = `${(0.5 * o.r * S).toFixed(1)}px`; });
-      // reason codes: a lead line from the knob of each flagged weight up to clear air above the tallest weight
-      const roof = Math.min(...WT.map((o) => proj(o.x, o.top, o.z)[1])) - (mob ? 14 : 22);
-      notes.forEach((n) => {
-        const o = WT[+n.dataset.at], [ax, ay] = proj(o.x, o.top + 0.05, o.z);
-        n.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0)`;
-        n.style.setProperty("--lead", `${Math.max(26, ay - roof + (mob && n.dataset.at === "2" ? 50 : 0)).toFixed(1)}px`);
-        const p = $("p", n); n.classList.toggle("is-r", ax + p.offsetWidth > W - 16);
+      // reason codes: a lead line from the knob of each flagged weight up to clear air above the weights under its label.
+      // Documents (front left) reads to the right and sits higher; Category (front right) reads to the left, lower.
+      const topAt = (a, b) => Math.min(...WT.filter((o) => { const x = cx + o.x * S; return x + o.r * S > a && x - o.r * S < b; }).map((o) => proj(o.x, o.top, o.z)[1]));
+      const lo = notesOf.find((q) => q.r), hi = notesOf.find((q) => !q.r);
+      [lo, hi].forEach((q) => { q.n.classList.toggle("is-r", q.r); const [ax, ay] = proj(q.o.x, q.o.top + 0.05, q.o.z); q.ax = ax; q.ay = ay; q.w = q.p.offsetWidth; q.h = q.p.offsetHeight; });
+      lo.roof = topAt(lo.ax - lo.w, lo.ax) - (mob ? 14 : 20);
+      hi.roof = topAt(hi.ax, hi.ax + hi.w) - (mob ? 14 : 20);
+      if (hi.ax + hi.w > lo.ax - lo.w) hi.roof = Math.min(hi.roof, lo.roof - lo.h - (mob ? 12 : 16));
+      [lo, hi].forEach((q) => {
+        q.n.style.transform = `translate3d(${q.ax.toFixed(1)}px,${q.ay.toFixed(1)}px,0)`;
+        q.n.style.setProperty("--lead", `${Math.max(26, q.ay - q.roof).toFixed(1)}px`);
       });
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       if (gl) gl.viewport(0, 0, cv.width, cv.height);
@@ -285,23 +290,22 @@ void main(){
     }
 
     // ---------- the intro: the name rises, the weights fall one by one, the reasons are tagged ----------
-    const fades = [crumb, $(".mrr-lead-in", sec), $(".mrr-ctas", sec), $(".mrr-ex", sec), live];
+    const fades = [crumb, $(".mrr-lead-in", sec), $(".mrr-ctas", sec), live, $(".mrr-ex", sec)];
     gsap.set(lines, { yPercent: 112 });
     gsap.set(fades, { opacity: 0, y: 16 });
     gsap.set(shelf, { scaleX: 0 });
-    gsap.set(leads, { scaleY: 0 }); gsap.set(labels, { opacity: 0, y: 10 });
+    gsap.set(leads, { scaleY: 0 }); gsap.set(labels, { opacity: 0, y: 10 }); gsap.set(eng, { opacity: 0 });
     const lift = () => shelfY / S + 4;
     WT.forEach((o) => (o.y = lift()));
     scEl.textContent = "0";
-    const dip = [stage, shelf, h1];
+    const dip = [stage, shelf];
     const thud = (o) => gsap.fromTo(dip, { y: 1.5 + 3.5 * o.r }, { y: 0, duration: 0.55, ease: "elastic.out(1, 0.32)", overwrite: "auto" });
     const tl = gsap.timeline({ paused: true, onUpdate: () => (dirty = true), onComplete: () => { introDone = true; } });
     tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" }, 0)
       .to(shelf, { scaleX: 1, duration: 1.3, ease: "expo.inOut" }, 0.05)
       .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out" }, 0.9);
-    const order = () => (mob ? [0, 3, 1, 6, 2, 4, 5] : [0, 1, 2, 3, 4, 5, 6]);
     let end = 0;
-    order().forEach((k, n) => {
+    BACK.concat(FRONT).forEach((k, n) => {
       const o = WT[k], at = 0.5 + n * 0.19, fall = 0.6, hop = o.r * 0.06;
       tl.fromTo(o, { y: lift }, { y: 0, duration: fall, ease: "power2.in", immediateRender: false }, at)
         .to(o, { y: hop, duration: 0.1, ease: "power2.out" }, at + fall)
@@ -313,6 +317,7 @@ void main(){
     const num = { v: 0 };
     tl.to(FLAGGED.map((k) => WT[k]), { flag: 1, duration: 0.5, stagger: 0.25, ease: "power2.out" }, end + 0.1)
       .to({ v: 0 }, { v: 1, duration: 0.6, onUpdate() { amb = this.targets()[0].v; } }, end + 0.1)
+      .to(eng, { opacity: 1, duration: 0.9, stagger: 0.05, ease: "power1.out" }, end - 0.1)
       .to(leads, { scaleY: 1, duration: 0.8, stagger: 0.25, ease: "expo.out" }, end + 0.25)
       .to(labels, { opacity: 1, y: 0, duration: 0.8, stagger: 0.25, ease: "expo.out" }, end + 0.55)
       .to(num, { v: 35, duration: 1.2, ease: "power2.out", onUpdate: () => { scEl.textContent = Math.round(num.v); } }, end + 0.2)
