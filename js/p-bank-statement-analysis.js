@@ -102,7 +102,7 @@
     // where the money goes: two fine rings on one scale. Outer: money in, by category.
     // Inner: money out, on the same scale, so the gap it leaves open is what stays in the account.
     const lakh = (v) => (v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L` : `₹${Math.round(v / 1e3)}k`);
-    const COL = ["#6fa47e", "#2b6a3c", "#a8cbb1", "#a8781c", "#d9bb66", "#6f4f12", "#ead9a6"];
+    const COL = ["#9b6b4b", "#5b3a26", "#c49a7c", "#a8781c", "#d9bb66", "#6f4f12", "#ead9a6"];
     const NS = "http://www.w3.org/2000/svg", arcsG = $("[data-bsa-arcs]", sec), ringEl = $("[data-bsa-ring]", sec), tick = $(".bsa-rg-tick", sec);
     const rc = $("[data-bsa-rc]", sec), rcN = $("[data-bsa-rcn]", sec), rcP = $("[data-bsa-rcp]", sec), rcS = $("[data-bsa-rcs]", sec);
     const mk = (r, cls) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", "60"); c.setAttribute("cy", "60"); c.setAttribute("r", r); c.setAttribute("pathLength", "100"); c.setAttribute("class", cls); arcsG.append(c); return c; };

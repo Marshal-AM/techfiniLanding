@@ -222,10 +222,10 @@ body.pp-bsa .bsa-rg-in strong { margin-top: 5px; font: 500 calc(var(--rs) * .19)
 body.pp-bsa .bsa-rg-in em { margin-top: 5px; font-style: normal; font-size: 7.5px; letter-spacing: .1em; color: var(--fg-3); white-space: nowrap; }
 body.pp-bsa .bsa-fl-t { display: grid; row-gap: 16px; margin: 0; }
 body.pp-bsa .bsa-fl-t dt { display: flex; align-items: center; gap: 7px; font-size: 9px; color: var(--fg-3); }
-body.pp-bsa .bsa-fl-t dt i { width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2b6a3c, #a8cbb1); }
+body.pp-bsa .bsa-fl-t dt i { width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #5b3a26, #c49a7c); }
 body.pp-bsa .bsa-fl-o dt i { background: linear-gradient(90deg, #a8781c, #ead9a6); }
 body.pp-bsa .bsa-fl-t dd { margin: 6px 0 0; font: 500 clamp(18px, 1.45vw, 26px)/1 var(--f-sans); letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--bsa-ink); }
-body.pp-bsa .bsa-fl-i dd { color: #2b6a3c; }
+body.pp-bsa .bsa-fl-i dd { color: #5b3a26; }
 
 /* the example, verified */
 body.pp-bsa .bsa-ex {
