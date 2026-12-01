@@ -82,25 +82,25 @@
       </div>
     </div>
 
-    <!-- marginalia: the run, the counter at the head, where the money goes, the example -->
+    <!-- marginalia: the run in one quiet line, the balance trace, the counter at the head, the money poured into glass -->
     <div class="bsa-margin">
-      <div class="bsa-hud" data-bsa-hud>
-        <p class="bsa-hud-top mono"><span class="bsa-live"><i></i>Running</span><span>APP-000054</span></p>
-        <p class="bsa-hud-el mono">Elapsed <b data-bsa-el>00:12</b></p>
-        <p class="bsa-hud-file">Analysing <b>Mohan_K_statement_6m.pdf</b></p>
-        <p class="bsa-hud-now">Now: checking every balance. Typically about 45 seconds.</p>
-        <div class="bsa-hud-st"><span class="bsa-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="mono"><b data-bsa-st>6</b> of 9 steps</span></div>
-        <div class="bsa-hud-agent">
-          <p class="mono"><span>Agent · live</span><b data-bsa-ag>00:12</b></p>
-          <p class="bsa-say" data-bsa-say>› Looking for life patterns: medical, loans, gambling…</p>
+      <p class="bsa-sr">Example run APP-000054, running: analysing Mohan_K_statement_6m.pdf. Now checking every balance, typically about 45 seconds, step 6 of 9. The agent looks for life patterns (medical, loans, gambling), matches every balance to the row before, reads salary credits and EMIs, and flags cash deposits and bounced cheques. Money in: UPI sales, salary, cash. Money out: suppliers, EMIs, rent, bills.</p>
+
+      <div class="bsa-trace" data-bsa-trace aria-hidden="true">
+        <p class="bsa-run mono"><span class="bsa-live"><i></i>Running</span><span>APP-000054</span><b data-bsa-el>00:12</b></p>
+        <div class="bsa-tr-box">
+          <canvas class="bsa-tr-cv" data-bsa-cv></canvas>
+          <span class="bsa-tr-k mono">Balance</span>
+          <b class="bsa-tr-v mono" data-bsa-bal>₹2,29,620</b>
         </div>
       </div>
 
       <p class="bsa-meter" data-bsa-meter><b data-bsa-read>687</b><span>transactions read</span><em class="mono"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 2c7 0 7 10 0 10s-7 0 0 0c7 0 7 10 0 10"/><circle cx="3" cy="2" r="1.6"/><circle cx="3" cy="12" r="1.6"/><circle cx="3" cy="22" r="1.6"/></svg>every balance matches the row before</em></p>
 
-      <div class="bsa-lanes-box" data-bsa-lanebox aria-hidden="true">
-        <p class="bsa-lb-h mono"><span>Where the money goes</span><span>Live</span></p>
-        <ul class="bsa-hl" data-bsa-hl></ul>
+      <div class="bsa-vials" data-bsa-vials aria-hidden="true">
+        <div class="bsa-vg bsa-vg-in" data-bsa-vg="in"></div>
+        <div class="bsa-vg bsa-vg-out" data-bsa-vg="out"></div>
+        <p class="bsa-vt mono"><span>In <b data-bsa-tin>₹26.3L</b></span><span>Out <b data-bsa-tout>₹20.0L</b></span></p>
       </div>
 
       <aside class="bsa-ex" data-bsa-ex aria-label="Example: a 500-page statement (illustrative)">
