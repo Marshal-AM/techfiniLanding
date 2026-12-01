@@ -1,6 +1,6 @@
 /* TechFini · About · "Just a team trying to do better for everyone in payments."
-   The most human page on the site: stacked caps with the team set between the words, values that fill word by word
-   and wear stickers, the angels as halftone prints that develop into photos, and roles as big rows.
+   The most human page on the site: stacked caps with the team set between the words, values as one particle stage
+   that re-forms into each value, the angels as real photos that develop once from a halftone print, and roles as big rows.
    Every class is prefixed ab- and scoped under body.pg-about. */
 
 body.pg-about {
@@ -78,34 +78,80 @@ body.pg-about {
 .pg-about .ab-run .ab-scroll i::after { animation-play-state: running; }
 @keyframes ab-drip { 0% { transform: translateY(-100%); } 55% { transform: none; } 100% { transform: translateY(100%); } }
 
-.pg-about .ab-stk-hire {
-  position: absolute; z-index: 3; right: calc(var(--gut) + 2vw); top: max(17%, 132px);
-  font-size: clamp(12px, 1vw, 15px); padding: .85em 1.2em .8em;
-  transition: transform .6s var(--ab-ease-pop), background-color .3s;
-}
-.pg-about .ab-stk-hire svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pg-about .ab-stk-hire:hover { transform: translateY(-3px) scale(1.06); }
-.pg-about .ab-stk-hire svg { transition: transform .5s var(--e-out); }
-.pg-about .ab-stk-hire:hover svg { transform: translateX(4px); }
-
 /* ================= values ================= */
-.pg-about .ab-val { position: relative; padding: clamp(120px, 17vh, 200px) 0 clamp(100px, 14vh, 150px); }
-.pg-about .ab-val-head { position: relative; margin-bottom: clamp(56px, 8vh, 100px); }
+/* Base layout (phones, reduced motion): four living tiles. On desktop the script turns the block into one pinned stage (.is-stage). */
+.pg-about .ab-val { position: relative; padding: clamp(110px, 15vh, 180px) 0 clamp(90px, 12vh, 140px); }
+.pg-about .ab-val.is-staged { padding-top: 0; }
+.pg-about .ab-vs-head { margin-bottom: clamp(44px, 6vh, 72px); }
 .pg-about .ab-val-h { max-width: 9em; }
-.pg-about .ab-stk-head { position: absolute; left: min(48vw, 640px); top: 52%; font-size: clamp(13px, 1.15vw, 17px); }
-.pg-about .ab-vlist { border-bottom: 1px solid var(--line); }
-.pg-about .ab-v { display: grid; grid-template-columns: clamp(44px, 6vw, 110px) 1fr; gap: 20px; padding: clamp(34px, 5vh, 58px) 0; border-top: 1px solid var(--line); }
-.pg-about .ab-v-n { padding-top: .9em; color: var(--ab-gold-ink); }
-.pg-about .ab-v-t { font: 500 clamp(30px, 4.9vw, 84px)/1.02 var(--f-sans); letter-spacing: -.045em; color: var(--ab-ink); max-width: 17em; }
-.pg-about .ab-v-t em { font-size: 1.1em; letter-spacing: -.015em; color: var(--ab-gold-ink); }
-.pg-about .ab-v-t .ab-stk { margin-left: .25em; vertical-align: .32em; font-size: max(13px, .3em); padding: .6em 1.05em .52em; }
-html.js .pg-about .ab-v .ab-stk, html.js .pg-about .ab-stk-head, html.js .pg-about .ab-stk-roles { transform: translateY(.4em) scale(0); transition: transform .75s var(--ab-ease-pop); }
-html.js .pg-about .ab-v.is-on .ab-stk, html.js .pg-about .is-on > .ab-stk-head, html.js .pg-about .ab-stk-roles.is-on { transform: none; }
-.pg-about .ab-v:hover .ab-stk { transition-duration: .5s; }
-html.js .pg-about .ab-v.is-on:hover .ab-stk { transform: translateY(-.18em) scale(1.1); }
+.pg-about .ab-vs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 6vw, 84px) clamp(16px, 2vw, 28px); }
+.pg-about .ab-vs-item { position: relative; min-width: 0; }
 
-.pg-about .ab-trust { margin-top: clamp(80px, 11vh, 130px); display: grid; gap: 34px; }
-.pg-about .ab-logos { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; }
+/* the dark frames: a dotted ground, a low gold glow, crosshair corners */
+.pg-about .ab-vs-tile, .pg-about .ab-vs-stage {
+  position: relative; overflow: hidden; border-radius: 26px; isolation: isolate;
+  background:
+    radial-gradient(90% 70% at 50% 108%, rgba(213, 179, 84, .16), transparent 62%),
+    radial-gradient(rgba(243, 240, 232, .075) 1px, transparent 1.4px) 0 0 / 26px 26px,
+    #0a0c13;
+  box-shadow: 0 40px 80px -50px rgba(7, 8, 13, .55);
+}
+.pg-about .ab-vs-tile { aspect-ratio: 4 / 3; margin-bottom: 26px; }
+.pg-about .ab-vs-tile canvas, .pg-about .ab-vs-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pg-about .ab-vs-c { position: absolute; z-index: 1; width: 14px; height: 14px; border: 0 solid rgba(213, 179, 84, .8); pointer-events: none; }
+.pg-about .ab-vs-c1 { left: 16px; top: 16px; border-width: 1.5px 0 0 1.5px; }
+.pg-about .ab-vs-c2 { right: 16px; top: 16px; border-width: 1.5px 1.5px 0 0; }
+.pg-about .ab-vs-c3 { right: 16px; bottom: 16px; border-width: 0 1.5px 1.5px 0; }
+.pg-about .ab-vs-c4 { left: 16px; bottom: 16px; border-width: 0 0 1.5px 1.5px; }
+.pg-about .ab-vs-fig { position: absolute; z-index: 1; left: 40px; bottom: 15px; font-size: 10.5px; color: rgba(243, 240, 232, .5); white-space: nowrap; }
+
+.pg-about .ab-vs-n { color: var(--fg-3); font-size: 11px; }
+.pg-about .ab-vs-n b { color: var(--ab-gold-ink); font-weight: 500; }
+.pg-about .ab-vs-w { margin: 12px 0 14px; font: 600 clamp(46px, 5.2vw, 88px)/.86 var(--f-sans); letter-spacing: -.058em; text-transform: uppercase; color: var(--ab-ink); }
+.pg-about .ab-vs-wm { display: block; overflow: hidden; padding: .06em 0 .08em; margin: -.06em 0 -.08em; }
+.pg-about .ab-vs-wi { display: inline-block; }
+.pg-about .ab-vs-t { max-width: 25em; font: 500 clamp(15px, 1.2vw, 18px)/1.45 var(--f-sans); letter-spacing: -.012em; color: var(--fg-2); text-wrap: pretty; }
+.pg-about .ab-vs-t em { font-size: 1.14em; letter-spacing: 0; color: var(--ab-gold-ink); }
+.pg-about .ab-vs-tw { display: inline-block; }
+.pg-about .ab-vs-steps, .pg-about .ab-vs-stage, .pg-about .ab-vs-big { display: none; }
+.pg-about .is-stage .ab-vs-big { display: block; overflow: hidden; margin-bottom: -.02em; padding-top: .04em; font: 500 clamp(120px, 14vw, 230px)/.8 var(--f-sans); letter-spacing: -.07em; color: transparent; -webkit-text-stroke: 1.2px rgba(154, 108, 20, .5); }
+.pg-about .is-stage .ab-vs-n { display: none; }
+
+/* ---- desktop: one pinned stage ---- */
+.pg-about .ab-vs.is-stage { height: 100vh; height: 100svh; }
+.pg-about .is-stage .ab-vs-in {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 76px);
+  padding-top: clamp(96px, 13vh, 122px); padding-bottom: clamp(26px, 4.5vh, 44px);
+}
+.pg-about .is-stage .ab-vs-copy { display: flex; flex-direction: column; min-height: 0; }
+.pg-about .is-stage .ab-vs-head { margin-bottom: auto; }
+.pg-about .is-stage .ab-val-h { font-size: clamp(40px, 4.2vw, 72px); margin-top: 16px; }
+.pg-about .is-stage .ab-vs-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
+.pg-about .is-stage .ab-vs-item { grid-area: 1 / 1; align-self: end; }
+.pg-about .is-stage .ab-vs-tile { display: none; }
+.pg-about .is-stage .ab-vs-w { font-size: clamp(58px, 7.1vw, 122px); margin: 16px 0 20px; }
+.pg-about .is-stage .ab-vs-t { font-size: clamp(16px, 1.32vw, 20px); max-width: 24em; min-height: 2.9em; }
+.pg-about .is-stage .ab-vs-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: clamp(28px, 5vh, 54px); }
+.pg-about .ab-vs-steps button {
+  position: relative; display: flex; gap: 8px; align-items: baseline; padding: 14px 0 2px; border: 0; border-top: 1px solid var(--line);
+  background: none; font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); text-align: left; cursor: pointer; transition: color .4s;
+}
+.pg-about .ab-vs-steps button b { color: var(--ab-gold-ink); font-weight: 500; }
+.pg-about .ab-vs-steps button i { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ab-gold-ink); transform: scaleX(0); transform-origin: 0 50%; }
+.pg-about .ab-vs-steps button.is-on, .pg-about .ab-vs-steps button:hover { color: var(--fg); }
+.pg-about .is-stage .ab-vs-stage { display: block; min-height: 0; border-radius: 30px; }
+.pg-about .ab-vs-sfig { left: 42px; bottom: 16px; overflow: hidden; }
+.pg-about .ab-vs-sfig > span { display: inline-block; }
+.pg-about .ab-vs-cnt { position: absolute; z-index: 1; right: 42px; top: 16px; font-size: 10.5px; color: rgba(243, 240, 232, .5); }
+.pg-about .ab-vs-cnt b { color: var(--gold); font-weight: 500; }
+
+/* trusted by: a calm strip under the values */
+.pg-about .ab-trust {
+  display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 4fr); align-items: center; gap: 24px 48px;
+  margin-top: clamp(80px, 11vh, 130px); padding-top: 30px; border-top: 1px solid var(--line);
+}
+.pg-about .ab-val.is-staged .ab-trust { margin-top: clamp(56px, 8vh, 96px); }
+.pg-about .ab-logos { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 36px; }
 .pg-about .ab-logos li { display: grid; place-items: center; height: 64px; }
 .pg-about .ab-logos img { height: var(--h); width: auto; max-width: none; filter: grayscale(1) contrast(1.05); opacity: .6; mix-blend-mode: multiply; transition: opacity .4s; }
 .pg-about .ab-logos li:hover img { opacity: 1; }
@@ -136,42 +182,29 @@ html.js .pg-about .ab-v.is-on:hover .ab-stk { transform: translateY(-.18em) scal
 .pg-about .ab-h3 em { font-size: 1.08em; }
 .pg-about .ab-ang-hint { color: var(--fg-3); white-space: nowrap; }
 .pg-about .ab-ang-hint i { font-style: normal; color: var(--gold); margin: 0 .4em; }
-.pg-about .ab-hint-touch { display: none; }
-@media not (hover: hover) { .pg-about .ab-hint-fine { display: none; } .pg-about .ab-hint-touch { display: inline; } }
 
 .pg-about .ab-gal { position: relative; }
 .pg-about .ab-plane { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(26px, 2.2vw, 34px) clamp(12px, 1.5vw, 22px); }
 .pg-about .ab-card figure { transition: transform .8s var(--e-out); }
-.pg-about .ab-card.is-rev figure { transform: translateY(-8px); }
-.pg-about .ab-ph { position: relative; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #0c0e15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
-.pg-about .ab-ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* without the halftone engine the loupe is just the photo */
+.pg-about .ab-ph { position: relative; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #0c0e15; }
+/* at rest every portrait is the plain photo */
 .pg-about .ab-loupe { position: absolute; inset: 0; overflow: hidden; }
-.pg-about .ab-loupe img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.pg-about .ab-ht .ab-loupe { inset: auto; left: 0; top: 0; border-radius: 50%; opacity: 0; transform-origin: 50% 50%; }
-.pg-about .ab-ht .ab-loupe img { transform-origin: 0 0; }
-.pg-about .ab-hit { position: absolute; inset: 0; z-index: 2; }
-.pg-about .ab-ht .ab-ph::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 1; pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(244, 224, 122, .07) 85%, rgba(244, 224, 122, .3) 99%, transparent);
-  transform: translateY(-100%); animation: ab-scan 4.8s linear infinite paused; transition: opacity .4s;
+.pg-about .ab-loupe img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 1.1s var(--e-out); }
+.pg-about .ab-ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; }
+.pg-about .ab-ph::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow .5s var(--e-out); }
+/* only during the entrance: the gold print, with the photo opening through a growing circle */
+.pg-about .ab-card.is-pre canvas { opacity: 1; }
+.pg-about .ab-card.is-pre .ab-loupe { inset: auto; left: 0; top: 0; border-radius: 50%; }
+.pg-about .ab-card.is-pre .ab-loupe img { transform-origin: 0 0; transition: none; }
+@media (hover: hover) {
+  .pg-about .ab-card:not(.is-pre):hover figure { transform: translateY(-6px); }
+  .pg-about .ab-card:not(.is-pre):hover .ab-loupe img { transform: scale(1.045); }
+  .pg-about .ab-card:hover .ab-ph::after { box-shadow: inset 0 0 0 1.5px rgba(213, 179, 84, .75); }
 }
-.pg-about .ab-run .ab-ph::after { animation-play-state: running; }
-.pg-about .ab-card:nth-child(2n) .ab-ph::after { animation-delay: -1.6s; }
-.pg-about .ab-card:nth-child(3n) .ab-ph::after { animation-delay: -3.1s; }
-.pg-about .ab-card.is-rev .ab-ph::after { opacity: 0; }
-@keyframes ab-scan { to { transform: translateY(440%); } }
 .pg-about .ab-card figcaption { display: grid; gap: 4px; margin-top: 16px; padding-left: 2px; }
 .pg-about .ab-card-n { color: var(--gold); font-size: 10px; margin-bottom: 4px; }
 .pg-about .ab-card b { font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -.015em; }
 .pg-about .ab-card figcaption > span:last-child { font-size: 14px; color: var(--fg-2); }
-
-.pg-about .ab-stamp { position: absolute; z-index: 4; right: -1%; top: calc(-1 * clamp(70px, 7vw, 110px)); width: clamp(110px, 11vw, 170px); height: auto; color: var(--gold); overflow: visible; pointer-events: none; }
-.pg-about .ab-stamp text { fill: currentColor; font: 500 14.5px var(--f-mono); letter-spacing: .13em; }
-.pg-about .ab-stamp .ab-stamp-n { font: italic 400 50px var(--f-serif); letter-spacing: 0; }
-.pg-about .ab-stamp-spin { transform-box: view-box; transform-origin: 100px 100px; animation: ab-spin 24s linear infinite paused; }
-.pg-about .ab-run .ab-stamp-spin { animation-play-state: running; }
-@keyframes ab-spin { to { transform: rotate(360deg); } }
 
 /* ================= join us ================= */
 .pg-about .ab-join { position: relative; padding: clamp(130px, 18vh, 210px) 0 0; }
@@ -240,13 +273,15 @@ html.js .pg-about .ab-v.is-on:hover .ab-stk { transform: translateY(-.18em) scal
   .pg-about .ab-hero-rule { background-image: repeating-linear-gradient(90deg, transparent 0 calc((100% - 1px) / 3), rgba(11, 15, 26, .055) calc((100% - 1px) / 3) calc((100% - 1px) / 3 + 1px)); }
   .pg-about .ab-idx { gap: 16px; }
   .pg-about .ab-idx a { flex-direction: column; gap: 4px; }
-  .pg-about .ab-stk-hire { top: auto; right: 16px; bottom: 96px; font-size: 11px; }
 
-  .pg-about .ab-stk-head { position: relative; left: auto; top: auto; margin-top: 22px; }
-  .pg-about .ab-v { grid-template-columns: 1fr; gap: 10px; }
-  .pg-about .ab-v-n { padding-top: 0; }
-  .pg-about .ab-v-t { font-size: clamp(28px, 8.4vw, 40px); line-height: 1.06; }
-  .pg-about .ab-v-t .ab-stk { font-size: 11px; vertical-align: .3em; }
+  .pg-about .ab-vs-list { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .pg-about .ab-vs-tile { border-radius: 20px; margin-bottom: 20px; }
+  .pg-about .ab-vs-c1, .pg-about .ab-vs-c2 { top: 12px; } .pg-about .ab-vs-c3, .pg-about .ab-vs-c4 { bottom: 12px; }
+  .pg-about .ab-vs-c1, .pg-about .ab-vs-c4 { left: 12px; } .pg-about .ab-vs-c2, .pg-about .ab-vs-c3 { right: 12px; }
+  .pg-about .ab-vs-fig { left: 34px; bottom: 11px; font-size: 9.5px; }
+  .pg-about .ab-vs-w { font-size: clamp(44px, 13vw, 60px); margin: 10px 0 12px; }
+  .pg-about .ab-vs-t { font-size: 16px; }
+  .pg-about .ab-trust { grid-template-columns: minmax(0, 1fr); padding-top: 26px; }
   .pg-about .ab-logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
   .pg-about .ab-logos li { height: 54px; }
   .pg-about .ab-logos img { max-width: 100%; height: auto; max-height: var(--h); }
@@ -257,7 +292,6 @@ html.js .pg-about .ab-v.is-on:hover .ab-stk { transform: translateY(-.18em) scal
   .pg-about .ab-plane { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
   .pg-about .ab-ph { border-radius: 16px; }
   .pg-about .ab-card figcaption > span:last-child { font-size: 12.5px; }
-  .pg-about .ab-stamp { width: 96px; top: -64px; right: 0; }
 
   .pg-about .ab-join-h { font-size: 16.4vw; }
   .pg-about .ab-role { grid-template-columns: minmax(0, 1fr) 46px; grid-template-rows: auto auto; gap: 14px 12px; padding: 24px 4px; }
@@ -271,7 +305,7 @@ html.js .pg-about .ab-v.is-on:hover .ab-stk { transform: translateY(-.18em) scal
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pg-about .ab-scroll i::after, .pg-about .ab-ph::after, .pg-about .ab-stamp-spin { animation: none; }
+  .pg-about .ab-scroll i::after { animation: none; }
   .pg-about .ab-roll > span, .pg-about .ab-role-bg, .pg-about .ab-chip { transition-duration: .01s; }
 }
 
