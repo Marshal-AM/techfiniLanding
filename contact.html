@@ -54,10 +54,10 @@
 </div>
 
 <main id="main">
-<!-- ============ hero: four channels, one conversation. Every card sends a ripple through the same dot field ============ -->
+<!-- ============ hero: "the open line". One giant greeting, and one luminous gold line under it that never goes quiet.
+     The line runs through all four channels: a light travels along it and touches each in turn; hover a channel and the line swells there. ============ -->
 <section class="ct-hero" data-theme="dark" aria-labelledby="ct-h1">
-  <canvas class="ct-field" aria-hidden="true"></canvas>
-  <i class="ct-x ct-x-tl" aria-hidden="true"></i><i class="ct-x ct-x-tr" aria-hidden="true"></i><i class="ct-x ct-x-bl" aria-hidden="true"></i><i class="ct-x ct-x-br" aria-hidden="true"></i>
+  <div class="ct-glow" aria-hidden="true"><i class="ct-glow-a"></i><i class="ct-glow-b"></i></div>
 
   <div class="wrap ct-hero-in">
     <div class="ct-hero-top ct-fade">
@@ -66,72 +66,42 @@
     </div>
 
     <div class="ct-hero-head">
-      <h1 class="ct-h1" id="ct-h1"><span class="ct-h1-a">Talk to</span> <em class="serif gold-text ct-h1-b">our team.</em></h1>
+      <h1 class="ct-h1" id="ct-h1"><span class="ct-h1-a">Let’s</span> <em class="serif gold-text ct-h1-b">talk.</em></h1>
       <p class="ct-lede ct-fade">Reach us directly on any of these, or write to us below. Demo requests go to sales, partner enquiries to partnerships.</p>
     </div>
+  </div>
 
+  <div class="ct-line" aria-hidden="true"><canvas class="ct-wave"></canvas></div>
+
+  <div class="wrap ct-hero-low">
     <ul class="ct-chans" aria-label="Ways to reach us">
-      <li class="ct-chan" data-chan="0" data-spot>
-        <div class="ct-art ct-art-chat" aria-hidden="true">
-          <svg viewBox="0 0 160 96">
-            <g class="ct-b1"><rect x="10" y="14" width="74" height="34" rx="14" class="ct-sh"/><path d="M22 48l-6 10 16-10" class="ct-sh"/>
-              <circle class="ct-dot ct-d1" cx="34" cy="31" r="3.6"/><circle class="ct-dot ct-d2" cx="47" cy="31" r="3.6"/><circle class="ct-dot ct-d3" cx="60" cy="31" r="3.6"/></g>
-            <g class="ct-b2"><rect x="70" y="50" width="78" height="34" rx="14" fill="url(#tf-gold)"/><path d="M136 84l8 9-1-9z" fill="#b8913a"/>
-              <text x="92" y="72">Hi</text><path class="ct-tick" d="M118 68l3.5 3.5 6-7M124 68l3.5 3.5 6-7"/></g>
-          </svg>
-        </div>
+      <li class="ct-chan" data-chan="0">
         <p class="mono ct-ch-k"><b>01</b>WhatsApp</p>
         <p class="ct-ch-v">Chat with us</p>
         <a class="ct-ch-go" href="https://wa.me/916385553706?text=Hi" target="_blank" rel="noopener" data-track="contact_whatsapp" aria-label="Chat with TechFini on WhatsApp" data-cursor="Say hi"><span>Send hi</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </li>
-      <li class="ct-chan" data-chan="1" data-spot>
-        <div class="ct-art ct-art-meet" aria-hidden="true">
-          <svg viewBox="0 0 160 96">
-            <rect x="20" y="10" width="120" height="78" rx="12" class="ct-sh"/>
-            <path d="M20 30h120" class="ct-ln"/>
-            <g class="ct-cal"><rect x="32" y="40" width="16" height="12" rx="3"/><rect x="54" y="40" width="16" height="12" rx="3"/><rect x="76" y="40" width="16" height="12" rx="3"/><rect x="98" y="40" width="16" height="12" rx="3"/><rect x="120" y="40" width="10" height="12" rx="3"/>
-              <rect x="32" y="62" width="16" height="12" rx="3"/><rect x="54" y="62" width="16" height="12" rx="3"/><rect x="76" y="62" width="16" height="12" rx="3"/><rect x="98" y="62" width="16" height="12" rx="3"/><rect x="120" y="62" width="10" height="12" rx="3"/></g>
-            <rect class="ct-slot" x="30" y="38" width="20" height="16" rx="4" fill="url(#tf-gold)"/>
-            <text class="ct-30" x="30" y="25">30 MIN</text>
-            <circle cx="126" cy="20" r="4" class="ct-rec"/>
-          </svg>
-        </div>
+      <li class="ct-chan" data-chan="1">
         <p class="mono ct-ch-k"><b>02</b>Google Meet</p>
         <p class="ct-ch-v">Book a 30-min call</p>
         <a class="ct-ch-go" href="https://calendly.com/sophia-ronald-finmeadows/30min" target="_blank" rel="noopener" data-track="contact_meet" aria-label="Book a 30-minute call on Google Meet" data-cursor="Pick a slot"><span>Book a slot</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </li>
-      <li class="ct-chan" data-chan="2" data-spot>
-        <div class="ct-art ct-art-mail" aria-hidden="true">
-          <svg viewBox="0 0 160 96">
-            <defs><clipPath id="ct-mclip"><rect x="0" y="-40" width="160" height="125"/></clipPath></defs>
-            <g clip-path="url(#ct-mclip)"><g class="ct-letter"><rect x="48" y="14" width="64" height="58" rx="5" fill="url(#tf-gold)"/><path d="M58 28h30M58 37h44M58 46h36" class="ct-lt"/></g></g>
-            <path d="M36 40h88v46H36z" class="ct-env"/>
-            <path d="M36 40l44 28 44-28" class="ct-sh ct-flap"/>
-            <path d="M36 86l32-22M124 86 92 64" class="ct-ln"/>
-          </svg>
-        </div>
+      <li class="ct-chan" data-chan="2">
         <p class="mono ct-ch-k"><b>03</b>Email</p>
         <p class="ct-ch-v">info@techfini.com</p>
         <a class="ct-ch-go" href="mailto:info@techfini.com" data-track="contact_email" aria-label="Email info@techfini.com" data-cursor="Write"><span>Write mail</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <button class="ct-copy" type="button" data-copy="info@techfini.com" aria-label="Copy email address"><svg class="ct-cp" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg><svg class="ct-ok" viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg></button>
+        <button class="ct-copy" type="button" data-copy="info@techfini.com" aria-label="Copy email address"><svg class="ct-cp" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg><svg class="ct-ok" viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg><span class="mono">Copy</span></button>
       </li>
-      <li class="ct-chan" data-chan="3" data-spot>
-        <div class="ct-art ct-art-call" aria-hidden="true">
-          <svg viewBox="0 0 160 96">
-            <path class="ct-wave ct-w1" d="M100 26a26 26 0 0 1 0 44"/><path class="ct-wave ct-w2" d="M110 16a40 40 0 0 1 0 64"/><path class="ct-wave ct-w3" d="M120 6a54 54 0 0 1 0 84"/>
-            <g class="ct-hand"><path d="M58 22h14l6 16-8 5a36 36 0 0 0 16 16l5-8 16 6v14a6 6 0 0 1-6 6A52 52 0 0 1 52 28a6 6 0 0 1 6-6z" fill="url(#tf-gold)"/></g>
-          </svg>
-        </div>
+      <li class="ct-chan" data-chan="3">
         <p class="mono ct-ch-k"><b>04</b>Phone</p>
         <p class="ct-ch-v">+91 63855 53706</p>
         <a class="ct-ch-go" href="tel:+916385553706" data-track="contact_phone" aria-label="Call +91 63855 53706" data-cursor="Ring"><span>Call us</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <button class="ct-copy" type="button" data-copy="+91 63855 53706" aria-label="Copy phone number"><svg class="ct-cp" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg><svg class="ct-ok" viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg></button>
+        <button class="ct-copy" type="button" data-copy="+91 63855 53706" aria-label="Copy phone number"><svg class="ct-cp" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg><svg class="ct-ok" viewBox="0 0 16 16"><path d="M3.5 8.4 6.5 11.2 12.5 5"/></svg><span class="mono">Copy</span></button>
       </li>
     </ul>
 
     <div class="ct-hero-foot ct-fade">
       <a class="ct-jump" href="#offices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Offices in Guindy, Chennai and Andheri East, Mumbai</span></a>
-      <a class="ct-jump ct-jump-w" href="#write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Or write to us below</span><svg class="ct-dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      <a class="ct-jump ct-jump-w" href="#write"><span>Or write to us below</span><svg class="ct-dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     </div>
   </div>
 </section>
@@ -143,7 +113,7 @@
       <div class="ct-side-in">
         <p class="mono kicker"><i></i>Write to us</p>
         <h2 class="h2 ct-h2" id="ct-w-h"><span class="ln"><span class="ln-in">Tell us what</span></span><span class="ln"><span class="ln-in">you’re <em class="serif gold-text">building.</em></span></span></h2>
-        <p class="lede">Pick a topic and your message goes to the right team: sales, partnerships or our general inbox.</p>
+        <p class="lede ct-w-lede">Pick a topic and your message goes to the right team: sales, partnerships or our general inbox.</p>
 
         <div class="ct-route" aria-hidden="true">
           <svg class="ct-route-svg" viewBox="0 0 320 170">
@@ -162,7 +132,6 @@
           <span class="ct-rt-node" data-rn="other" style="--y:145"><i></i>General inbox</span>
         </div>
 
-        <ol class="ct-prog-list" aria-hidden="true" data-prog-list></ol>
       </div>
     </div>
 
@@ -199,14 +168,14 @@
           <div class="ct-f ct-full" data-for="partner"><input id="cf-mk" name="markets" required placeholder="e.g. Cooperative banks in Tamil Nadu, NBFCs in Maharashtra"><label for="cf-mk">Markets served</label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
           <div class="ct-f ct-sel" data-for="other"><select id="cf-topic" name="topic" required><option value="">Select</option><option>Support for an existing integration</option><option>Careers</option><option>Press and media</option><option>Something else</option></select><label for="cf-topic">Topic</label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
           <div class="ct-f" data-for="other"><input id="cf-org2" name="organisation" autocomplete="organization"><label for="cf-org2">Organisation <small>(optional)</small></label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
-          <div class="ct-f ct-full ct-area"><textarea id="cf-msg" name="message" required data-msg rows="4"></textarea><label for="cf-msg" data-msg-label>Requirement</label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
           <div class="ct-f ct-full" data-for="demo other"><input id="cf-ph" name="phone" type="tel" autocomplete="tel" pattern="[+0-9 \(\)\-]{8,}"><label for="cf-ph">Phone number <small>(optional)</small></label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
+          <div class="ct-f ct-full ct-area"><textarea id="cf-msg" name="message" required data-msg rows="4"></textarea><label for="cf-msg" data-msg-label>Requirement</label><i class="ct-fi mono"></i><span class="ct-err"></span></div>
         </div>
         <input class="ct-hp" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="ct-send">
           <p class="ct-priv">We use these details only to respond to your enquiry. See our <a href="index.html#privacy">Privacy Policy</a>.</p>
-          <button class="btn btn-gold btn-lg ct-submit" type="submit" data-magnetic><i class="ct-sweep" aria-hidden="true"></i><span data-submit-label>Book a Demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="btn btn-gold ct-submit" type="submit" data-magnetic><i class="ct-sweep" aria-hidden="true"></i><span data-submit-label>Book a Demo</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
       </form>
 

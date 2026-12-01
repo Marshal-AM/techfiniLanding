@@ -1,9 +1,10 @@
-/* TechFini · Contact · "Every channel, one conversation."
-   hero:    a dot field on canvas; each channel card sends a ripple through it in turn (and when you hover it), so the
-            four ways in visibly become one conversation. Cards stay level: they lift, a spotlight and their art follow the pointer; each has its own small loop.
+/* TechFini · Contact · "The open line."
+   hero:    one giant greeting and, under it, one luminous gold line (canvas) that never goes quiet. It is pinned at both
+            screen edges, breathes, swells where the pointer is and under the hovered channel; the four channels hang from it
+            and a light runs along it, touching each in turn. Nothing tilts; everything moves by translate and opacity.
    write:   one form, three routes (the original TOPIC config). Switching topic slides the pill, redraws the route to the
             team, and morphs the form with FLIP (transforms only). Floating labels, drawn focus lines, a field-by-field
-            progress bar and checklist, inline validation, the company_website honeypot, the dataLayer push, and a
+            progress bar, inline validation, the company_website honeypot, the dataLayer push, and a
             submit-to-thank-you transition. There is no backend.
    offices: gold-on-ink street maps (from the original OSM drawings); the route draws in, the pin drops, rings ping.
    URL:     ?topic=demo|partner|other|fde|use-case|careers, &product=<id>, #write lands on the form. */
@@ -26,7 +27,7 @@
   const runIO = new IntersectionObserver((es) => es.forEach((e) => { e.target.classList.toggle("ct-run", e.isIntersecting); vis.set(e.target, e.isIntersecting); e.target.dispatchEvent(new Event("ct:vis")); }), { rootMargin: "60px 0px" });
   $$(".ct-hero, .ct-write, .ct-off").forEach((s) => runIO.observe(s));
 
-  /* ================= hero ================= */
+  /* ================= hero: the open line ================= */
   const hero = $(".ct-hero"), h1 = $(".ct-h1"), cards = $$(".ct-chan", hero);
 
   // Chennai and Mumbai share a clock
@@ -37,76 +38,113 @@
   tick();
   hero.addEventListener("ct:vis", () => { clearInterval(clockT); if (vis.get(hero)) { tick(); clockT = setInterval(tick, 15000); } });
 
-  /* ---- the dot field ---- */
-  const cv = $(".ct-field", hero), cx = cv.getContext("2d");
-  let W = 0, H = 0, N = 0, DX, DY;
-  const RIP = Array.from({ length: 6 }, () => ({ on: false, x: 0, y: 0, t0: 0, amp: 1 }));
-  let ripI = 0, now = 0;
-  const ptr = { x: -9999, y: -9999, a: 0, ta: 0 };
+  /* ---- the line: a ribbon of thin gold strands on one canvas band. It is pinned at both screen edges, breathes slowly,
+         swells where the pointer is and under the channel you hover, and a light runs along it touching each channel ---- */
+  const cv = $(".ct-wave", hero), cx = cv.getContext("2d");
+  const STR = 7, MID = 3, STEP = 5;
+  const wv = { reveal: anim ? 0 : 1, amp: anim ? 0 : 1 };
+  const nodes = cards.map((c) => ({ c, x: -1, on: 0, ton: 0, glow: 0, hit: false }));
+  const ptr = { x: 0, a: 0, ta: 0 };
+  let W = 0, H = 0, cvLeft = 0, grad = null, tNow = 0, started = false, pulseT0 = -1e9;
+  const PULSE_RUN = 4200, PULSE_EVERY = 8200;
+  // the travelling light, drawn once
+  const sprite = document.createElement("canvas");
+  (() => {
+    sprite.width = sprite.height = 96;
+    const g = sprite.getContext("2d"), rg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    rg.addColorStop(0, "rgba(255, 250, 225, 1)"); rg.addColorStop(.12, "rgba(255, 240, 180, .9)");
+    rg.addColorStop(.35, "rgba(244, 224, 122, .28)"); rg.addColorStop(1, "rgba(213, 179, 84, 0)");
+    g.fillStyle = rg; g.fillRect(0, 0, 96, 96);
+  })();
   const build = () => {
-    const r = hero.getBoundingClientRect(), d = DPR();
-    W = r.width; H = r.height;
+    const r = cv.getBoundingClientRect(), d = DPR();
+    W = r.width; H = r.height; cvLeft = r.left;
     cv.width = Math.round(W * d); cv.height = Math.round(H * d);
     cx.setTransform(d, 0, 0, d, 0, 0);
-    const S = isPhone() ? 20 : 26, cols = Math.ceil(W / S) + 1, rows = Math.ceil(H / S) + 1;
-    N = cols * rows; DX = new Float32Array(N); DY = new Float32Array(N);
-    const ox = (W - (cols - 1) * S) / 2, oy = (H - (rows - 1) * S) / 2;
-    let k = 0;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { DX[k] = ox + i * S; DY[k] = oy + j * S; k++; }
+    grad = cx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, "rgba(213, 179, 84, 0)"); grad.addColorStop(.1, "rgba(213, 179, 84, .85)");
+    grad.addColorStop(.5, "rgba(246, 228, 140, 1)"); grad.addColorStop(.9, "rgba(213, 179, 84, .85)"); grad.addColorStop(1, "rgba(213, 179, 84, 0)");
+    // only the first row of channels hangs from the line; none on phones, where the channels are a list
+    let top0 = Infinity; cards.forEach((c) => { top0 = Math.min(top0, c.getBoundingClientRect().top); });
+    nodes.forEach((n) => { const b = n.c.getBoundingClientRect(); n.x = !isPhone() && Math.abs(b.top - top0) < 4 ? b.left - r.left : -1; });
   };
-  const SPEED = .42, BAND = 46;   // px per ms, ring half-width
+  // envelope: pinned at both ends, a quiet base, plus local swells (hovered channel, pointer)
+  const env = (x) => {
+    const s = Math.sin(Math.PI * Math.min(1, Math.max(0, x / W)));
+    let e = H * .17 * wv.amp;
+    for (let i = 0; i < nodes.length; i++) { const n = nodes[i]; if (n.x < 0 || n.on < .002) continue; const dx = x - n.x; e += H * .2 * n.on * Math.exp(-(dx * dx) / 30000); }
+    if (ptr.a > .002) { const dx = x - ptr.x; e += H * .1 * ptr.a * Math.exp(-(dx * dx) / 40000); }
+    return Math.min(H * .44, e) * Math.pow(s, .7);
+  };
+  const yAt = (x, i, t) => {
+    const ph = (i - MID) * .62;
+    return H * .5 + env(x) * (Math.sin(x * .0118 + t * .00072 + ph) * .74 + Math.sin(x * .0047 - t * .00041 + ph * .6) * .26);
+  };
   const draw = () => {
     cx.clearRect(0, 0, W, H);
-    const maxR = Math.hypot(W, H) * .9;
-    const act = RIP.filter((r) => r.on);
-    act.forEach((r) => { r.r = (now - r.t0) * SPEED; r.f = 1 - r.r / maxR; if (r.f <= 0) r.on = false; });
-    ptr.a += (ptr.ta - ptr.a) * .08;
-    const pa = ptr.a, px = ptr.x, py = ptr.y;
-    cx.fillStyle = "#d5b354";
-    for (let k = 0; k < N; k++) {
-      let x = DX[k], y = DY[k], I = 0, ox = 0, oy = 0;
-      for (let q = 0; q < act.length; q++) {
-        const r = act[q]; if (!r.on) continue;
-        const dx = x - r.x, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy) + .001, b = d - r.r;
-        if (b > BAND * 2.6 || b < -BAND * 2.6) continue;
-        const g = Math.exp(-(b * b) / (BAND * BAND)) * r.f * r.amp;
-        I += g; ox += dx / d * g * 7; oy += dy / d * g * 7;
+    if (wv.reveal <= 0) return;
+    const t = tNow, xEnd = W * wv.reveal;
+    cx.strokeStyle = grad;
+    for (let i = 0; i < STR; i++) {
+      const k = Math.abs(i - MID) / MID;
+      cx.globalAlpha = i === MID ? 1 : .14 + .34 * (1 - k);
+      cx.lineWidth = i === MID ? 1.7 : 1;
+      cx.beginPath();
+      for (let x = 0; x <= xEnd; x += STEP) { const y = yAt(x, i, t); if (x === 0) cx.moveTo(x, y); else cx.lineTo(x, y); }
+      cx.stroke();
+    }
+    // the channels hang from the line: a hairline down to the column and a small bead on the line
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i]; if (n.x < 0 || n.x > xEnd) continue;
+      const x = Math.round(n.x) + .5, y = yAt(n.x, MID, t), g = Math.max(n.on, n.glow);
+      cx.globalAlpha = .5 + .4 * g; cx.lineWidth = 1; cx.strokeStyle = "#d5b354";
+      cx.beginPath(); cx.moveTo(x, y + 5); cx.lineTo(x, H); cx.stroke();
+      if (g > .02) { cx.globalAlpha = g * .9; cx.drawImage(sprite, x - 40, y - 40, 80, 80); }
+      cx.globalAlpha = 1; cx.fillStyle = g > .3 ? "#fff6cf" : "#e9cf72";
+      cx.beginPath(); cx.arc(x, y, 3 + g * 1.2, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = grad;
+    }
+    // the travelling light
+    const p = (t - pulseT0) / PULSE_RUN;
+    if (started && p >= 0 && p <= 1) {
+      const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, px = e * W, py = yAt(px, MID, t);
+      cx.globalAlpha = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, px / W))), .5);
+      cx.drawImage(sprite, px - 48, py - 48, 96, 96);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.x >= 0 && !n.hit && px >= n.x) { n.hit = true; n.glow = 1; n.c.classList.add("is-ping"); setTimeout(() => n.c.classList.remove("is-ping"), 1300); }
       }
-      if (pa > .01) { const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy; if (d2 < 40000) I += Math.exp(-d2 / 9000) * .55 * pa; }
-      if (I > 1) I = 1;
-      cx.globalAlpha = .1 + I * .85;
-      const s = 1.3 + I * 2.4;
-      cx.fillRect(x + ox - s / 2, y + oy - s / 2, s, s);
     }
     cx.globalAlpha = 1;
   };
-  const emit = (x, y, amp = 1) => { const r = RIP[ripI++ % RIP.length]; r.on = true; r.x = x; r.y = y; r.t0 = now; r.amp = amp; };
-  const centreOf = (el) => { const h = hero.getBoundingClientRect(), b = el.getBoundingClientRect(); return [b.left - h.left + b.width / 2, b.top - h.top + b.height * .32]; };
-  let cycle = 0, lastEmit = -1e9, cardI = 0, started = false;
-  const ping = (c, amp = 1) => {
-    const [x, y] = centreOf(c); emit(x, y, amp); lastEmit = now;
-    c.classList.add("is-ping"); setTimeout(() => c.classList.remove("is-ping"), 900);
-  };
-  const loop = (t) => {
-    now = t * 1000;
-    if (started && now - lastEmit > 2600) { ping(cards[cardI++ % cards.length], .85); }
+  const loop = (time) => {
+    tNow = time * 1000;
+    for (let i = 0; i < nodes.length; i++) { const n = nodes[i]; n.on += (n.ton - n.on) * .055; n.glow *= .965; }
+    ptr.a += (ptr.ta - ptr.a) * .04;
+    if (started && tNow - pulseT0 > PULSE_EVERY) { pulseT0 = tNow; nodes.forEach((n) => { n.hit = false; }); }
     draw();
   };
   let looping = false;
-  const setLoop = (on) => { if (!gsap || reduce) return; if (on && !looping) { gsap.ticker.add(loop); looping = true; } else if (!on && looping) { gsap.ticker.remove(loop); looping = false; } };
+  const setLoop = (on) => { if (!anim) return; if (on && !looping) { gsap.ticker.add(loop); looping = true; } else if (!on && looping) { gsap.ticker.remove(loop); looping = false; } };
   build();
   if (anim) {
     hero.addEventListener("ct:vis", () => setLoop(vis.get(hero) && !document.hidden));
     document.addEventListener("visibilitychange", () => setLoop(vis.get(hero) && !document.hidden));
-    let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { build(); if (!looping) draw(); }, 120); });
     if (fine) {
-      hero.addEventListener("pointermove", (e) => { const h = hero.getBoundingClientRect(); ptr.x = e.clientX - h.left; ptr.y = e.clientY - h.top; ptr.ta = 1; }, { passive: true });
+      hero.addEventListener("pointermove", (e) => { ptr.x = e.clientX - cvLeft; ptr.ta = 1; }, { passive: true });
       hero.addEventListener("pointerleave", () => { ptr.ta = 0; });
     }
-    cards.forEach((c) => c.addEventListener("pointerenter", () => { if (started && now - lastEmit > 500) ping(c, 1); }));
-  } else draw();
+    nodes.forEach((n) => {
+      n.c.addEventListener("pointerenter", () => { n.ton = 1; });
+      n.c.addEventListener("pointerleave", () => { n.ton = 0; });
+      n.c.addEventListener("focusin", () => { n.ton = 1; });
+      n.c.addEventListener("focusout", () => { n.ton = 0; });
+    });
+  } else { tNow = 2600; draw(); }
+  let rz = 0;
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { build(); if (!looping) draw(); }, 120); });
 
-  /* ---- the H1: characters rise; the gold phrase keeps its gradient across the letters ---- */
+  /* ---- the H1: characters rise; the gold word keeps its gradient across the letters ---- */
   h1.setAttribute("aria-label", h1.textContent.replace(/\s+/g, " ").trim());
   const chA = TF.splitChars ? TF.splitChars($(".ct-h1-a", h1)) : [];
   const em = $(".ct-h1-b", h1);
@@ -116,32 +154,23 @@
   [$(".ct-h1-a", h1), em].forEach((el) => el.removeAttribute("aria-label"));
   $$(".wd", h1).forEach((w) => w.setAttribute("aria-hidden", "true"));
 
-  /* ---- intro ---- */
+  /* ---- intro: the greeting rises, the line draws itself across the screen and finds its voice, the channels hang from it ---- */
   const fades = $$(".ct-fade", hero);
   if (anim) {
-    gsap.set([...chA, ...chB], { yPercent: 115 });
-    gsap.set(cards, { opacity: 0, y: 70, scale: .96, transformOrigin: "50% 100%" });
+    gsap.set([...chA, ...chB], { yPercent: 118 });
+    gsap.set(cards, { opacity: 0, y: 24 });
   }
   const heroIntro = () => {
     if (!anim) return;
     const tl = gsap.timeline({ onComplete: () => body.classList.remove("ct-anim") });
-    tl.to([...chA, ...chB], { yPercent: 0, duration: 1.3, stagger: .028, ease: "expo.out" }, 0)
-      .add(() => { const h = hero.getBoundingClientRect(), b = h1.getBoundingClientRect(); emit(b.left - h.left + b.width * .35, b.top - h.top + b.height * .5, 1.2); lastEmit = now; }, .25)
-      .fromTo(fades, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1, stagger: .08, ease: "power3.out" }, .45)
-      .to(cards, { opacity: 1, y: 0, scale: 1, duration: 1.3, stagger: .09, ease: "expo.out", clearProps: "transform" }, .5)
-      .add(() => { started = true; lastEmit = now - 1200; }, 1.4);
+    tl.to([...chA, ...chB], { yPercent: 0, duration: 1.5, stagger: .045, ease: "expo.out" }, 0)
+      .fromTo(fades, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.1, stagger: .1, ease: "power3.out" }, .5)
+      .to(wv, { reveal: 1, duration: 2.4, ease: "power3.inOut" }, .3)
+      .to(wv, { amp: 1, duration: 3, ease: "power2.out" }, .9)
+      .to(cards, { opacity: 1, y: 0, duration: 1.3, stagger: .12, ease: "expo.out", clearProps: "transform" }, 1.1)
+      .add(() => { started = true; pulseT0 = tNow - PULSE_EVERY + 600; }, 2.3);
   };
   (TF.ready || Promise.resolve()).then(heroIntro);
-
-  /* ---- cards stay level: they lift a few px, the spotlight follows the pointer (data-spot) and the art drifts (straight parallax) ---- */
-  if (anim && fine) cards.forEach((c) => {
-    const art = $(".ct-art", c);
-    const cy = gsap.quickTo(c, "y", { duration: .8, ease: "power3" });
-    const ax = art && gsap.quickTo(art, "x", { duration: .9, ease: "power3" }), ay = art && gsap.quickTo(art, "y", { duration: .9, ease: "power3" });
-    c.addEventListener("pointerenter", () => cy(-6));
-    c.addEventListener("pointermove", (e) => { if (!art) return; const b = c.getBoundingClientRect(); ax(((e.clientX - b.left) / b.width - .5) * 14); ay(((e.clientY - b.top) / b.height - .5) * 8); });
-    c.addEventListener("pointerleave", () => { cy(0); if (art) { ax(0); ay(0); } });
-  });
 
   /* ---- copy the email address or the phone number ---- */
   const toast = $("[data-toast]");
