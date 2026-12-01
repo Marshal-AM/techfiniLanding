@@ -1,24 +1,17 @@
 <!-- tf {"theme": "dark", "outro": "light", "desc": "Collection Agent by TechFini: support borrower follow-up and collection workflows for Banks, NBFCs and Fintechs."} -->
-<!-- ============ hero: the follow-up queue, worked in front of a ticking days-past-due counter ============ -->
+<!-- ============ hero: "against the current". Time runs left to right as a river of light that speeds up with every day past due;
+     the four borrowers ride it at their days past due, and gold follow-up lines reach out and pull them back ============ -->
 <section class="ca-hero" data-theme="dark" aria-labelledby="ca-h1">
-  <div class="ca-hero-bg" aria-hidden="true">
-    <i class="ca-dots"></i>
-    <div class="ca-dpd" data-ca-dpd>
-      <span class="ca-dpd-num"><span class="ca-dg"><i>0</i><i>0</i></span><span class="ca-dg"><i>0</i><i>0</i></span></span>
-      <span class="ca-dpd-cap">Days past due</span>
-      <span class="ca-dpd-live mono"><i></i>Clock running</span>
-    </div>
-    <div class="ca-shards" data-ca-shards>
-      <i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i>
-      <i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i><i class="ca-sh"><i></i></i>
-    </div>
-    <span class="ca-corner ca-c1"></span><span class="ca-corner ca-c2"></span><span class="ca-corner ca-c3"></span><span class="ca-corner ca-c4"></span>
-  </div>
+  <canvas class="ca-river" data-ca-river aria-hidden="true"></canvas>
+  <div class="ca-hero-veil" aria-hidden="true"></div>
+  <span class="ca-corner ca-c1" aria-hidden="true"></span><span class="ca-corner ca-c2" aria-hidden="true"></span>
 
-  <div class="wrap ca-hero-in">
+  <div class="wrap ca-hero-top">
     <div class="ca-hero-copy">
       <p class="pp-crumb mono ca-rise"><a href="../index.html#products">Products</a><i>/</i><span>Intelligence &amp; Lending</span></p>
       <h1 class="ca-h1" id="ca-h1"><span class="ca-h1-l"><span>Collection</span></span><span class="ca-h1-l"><span><em class="serif gold-text">Agent</em></span></span></h1>
+    </div>
+    <div class="ca-hero-side">
       <p class="ca-value ca-rise">Support borrower follow-up and collection workflows.</p>
       <ul class="ca-chips ca-rise" aria-label="Built for"><li>Banks</li><li>NBFCs</li><li>Fintechs</li></ul>
       <div class="ca-ctas ca-rise">
@@ -26,62 +19,61 @@
         <a class="btn btn-ghost" href="#how"><span>See how it works</span></a>
       </div>
     </div>
-
-    <div class="ca-stage" data-ca-stage>
-      <div class="ca-tilt" data-ca-tilt>
-        <div class="ca-q">
-          <div class="ca-q-head"><span class="mono">Follow-up queue</span><span class="mono ca-q-ill">Illustrative</span></div>
-          <ol class="ca-q-list" data-ca-queue>
-            <li class="ca-card" data-dpd="12">
-              <div class="ca-card-in">
-                <span class="ca-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="ca-ring-fg" cx="32" cy="32" r="27" style="--p:.4"/></svg><b>12</b></span>
-                <span class="ca-who"><b>S. Kumar</b><span>12 days past due · ₹6,800</span></span>
-                <span class="ca-pill ca-pill-gold">Promise 20 Nov</span>
-                <span class="ca-stamp" aria-hidden="true">Promise 20 Nov</span>
-              </div>
-            </li>
-            <li class="ca-card" data-dpd="30">
-              <div class="ca-card-in">
-                <span class="ca-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="ca-ring-fg" cx="32" cy="32" r="27" style="--p:1"/></svg><b>30</b></span>
-                <span class="ca-who"><b>M. Ali</b><span>30 days past due · ₹9,450</span></span>
-                <span class="ca-pill ca-pill-alert">Escalated</span>
-                <span class="ca-stamp" aria-hidden="true">Escalated</span>
-              </div>
-            </li>
-            <li class="ca-card" data-dpd="2">
-              <div class="ca-card-in">
-                <span class="ca-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="ca-ring-fg" cx="32" cy="32" r="27" style="--p:.067"/></svg><b>2</b></span>
-                <span class="ca-who"><b>K. Devi</b><span>2 days past due · ₹2,250</span></span>
-                <span class="ca-pill ca-pill-live"><i></i>Call today</span>
-                <span class="ca-stamp" aria-hidden="true">Call today</span>
-              </div>
-            </li>
-            <li class="ca-card" data-dpd="5">
-              <div class="ca-card-in">
-                <span class="ca-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="ca-ring-fg" cx="32" cy="32" r="27" style="--p:.167"/></svg><b>5</b></span>
-                <span class="ca-who"><b>R. Priya</b><span>5 days past due · ₹3,100</span></span>
-                <span class="ca-pill">Reminder sent</span>
-                <span class="ca-stamp" aria-hidden="true">Reminder sent</span>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
-      <p class="ca-sticker"><span>Scope to confirm</span></p>
-    </div>
   </div>
 
-  <div class="wrap ca-week ca-rise">
-    <p class="ca-week-t"><b>Overdue this week</b><span class="mono">Example · Illustrative</span></p>
-    <dl class="ca-week-n">
-      <div><dt class="mono">Borrowers</dt><dd data-ca-roll="38">38</dd></div>
-      <div><dt class="mono">Promised</dt><dd data-ca-roll="21">21</dd></div>
-      <div><dt class="mono">Recovered</dt><dd data-ca-roll="1.4" data-prefix="₹" data-suffix="L">₹1.4L</dd></div>
-    </dl>
+  <div class="wrap ca-flow-w">
+    <div class="ca-flow" data-ca-flow>
+      <div class="ca-flow-head mono ca-rise">
+        <span class="ca-fh-t"><i></i>Follow-up queue</span>
+        <span class="ca-fh-ill">Illustrative</span>
+      </div>
+      <p class="ca-seal" data-ca-seal>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="ca-seal-p" d="M60 60m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0"/></defs>
+          <circle class="ca-seal-o" cx="60" cy="60" r="56"/>
+          <circle class="ca-seal-i" cx="60" cy="60" r="29"/>
+          <g class="ca-seal-txt"><text><textPath href="#ca-seal-p" textLength="252" lengthAdjust="spacing">SCOPE TO CONFIRM · SCOPE TO CONFIRM ·</textPath></text></g>
+          <path class="ca-seal-q" d="M53 55a7 7 0 1 1 10 6c-2 1-3 2-3 5M60 72v.5"/>
+        </svg>
+        <span class="ca-seal-l sr">Scope to confirm</span>
+      </p>
+      <span class="ca-agent" data-ca-agent aria-hidden="true"><i></i><b class="mono">Follow-up</b></span>
+      <ol class="ca-q" data-ca-queue>
+        <li class="ca-bw" data-dpd="12" data-act="promise">
+          <span class="ca-bw-av" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="ca-bw-r" cx="24" cy="24" r="22"/></svg><b>SK</b></span>
+          <span class="ca-bw-who"><b>S. Kumar</b><span>12 days past due · ₹6,800</span></span>
+          <span class="ca-stt ca-stt-gold">Promise 20 Nov</span>
+        </li>
+        <li class="ca-bw" data-dpd="30" data-act="escalate">
+          <span class="ca-bw-av" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="ca-bw-r" cx="24" cy="24" r="22"/></svg><b>MA</b></span>
+          <span class="ca-bw-who"><b>M. Ali</b><span>30 days past due · ₹9,450</span></span>
+          <span class="ca-stt ca-stt-alert">Escalated</span>
+        </li>
+        <li class="ca-bw" data-dpd="2" data-act="call">
+          <span class="ca-bw-av" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="ca-bw-r" cx="24" cy="24" r="22"/></svg><b>KD</b></span>
+          <span class="ca-bw-who"><b>K. Devi</b><span>2 days past due · ₹2,250</span></span>
+          <span class="ca-stt ca-stt-live"><i></i>Call today</span>
+        </li>
+        <li class="ca-bw" data-dpd="5" data-act="remind">
+          <span class="ca-bw-av" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="ca-bw-r" cx="24" cy="24" r="22"/></svg><b>RP</b></span>
+          <span class="ca-bw-who"><b>R. Priya</b><span>5 days past due · ₹3,100</span></span>
+          <span class="ca-stt">Reminder sent</span>
+        </li>
+      </ol>
+      <div class="ca-axis" data-ca-axis aria-hidden="true">
+        <i class="ca-axis-l"></i>
+        <span class="ca-tk ca-tk-0 mono" data-d="0">Due</span>
+        <span class="ca-tk mono" data-d="2">2</span>
+        <span class="ca-tk mono" data-d="5">5</span>
+        <span class="ca-tk mono" data-d="12">12</span>
+        <span class="ca-tk mono" data-d="30">30</span>
+        <span class="ca-axis-cap mono">Days past due</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ============ the problem: three numerals slam in, each with its own motif (pinned) ============ -->
+<!-- ============ the problem: three numerals, each with its own living drawing (pinned) ============ -->
 <section class="ca-prob" id="problem" data-theme="dark" aria-labelledby="ca-prob-h">
   <div class="ca-prob-pin" data-ca-prob>
     <div class="wrap ca-prob-top">
@@ -93,24 +85,30 @@
     </div>
     <ol class="wrap ca-prob-list">
       <li class="ca-pb">
-        <span class="ca-pb-num" aria-hidden="true">01</span>
+        <span class="ca-pb-num" aria-hidden="true"><span>01</span></span>
         <div class="ca-pb-art ca-art-cal" aria-hidden="true"></div>
         <div class="ca-pb-txt"><h3>Follow-up starts too late</h3><p>Missed EMIs are chased weeks later, when recovery is hardest.</p></div>
       </li>
       <li class="ca-pb">
-        <span class="ca-pb-num" aria-hidden="true">02</span>
-        <div class="ca-pb-art ca-art-blind" aria-hidden="true">
-          <div class="ca-blind">
-            <svg class="ca-eye" viewBox="0 0 48 48"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6"/><path class="ca-eye-x" d="M8 40 40 8"/></svg>
-            <ul><li><span>Promises</span><i></i></li><li><span>History</span><i></i></li><li><span>Next step</span><i></i></li></ul>
-            <i class="ca-fog ca-fog-a"></i><i class="ca-fog ca-fog-b"></i>
-          </div>
+        <span class="ca-pb-num" aria-hidden="true"><span>02</span></span>
+        <div class="ca-pb-art ca-art-maze" aria-hidden="true">
+          <canvas class="ca-maze-c"></canvas>
+          <span class="ca-mz-tag mono ca-mz-a"><i></i>Promises<b>?</b></span>
+          <span class="ca-mz-tag mono ca-mz-b"><i></i>History<b>?</b></span>
+          <span class="ca-mz-tag mono ca-mz-c"><i></i>Next step<b>?</b></span>
         </div>
         <div class="ca-pb-txt"><h3>Agents work blind</h3><p>Field and call teams don't see promises, history or the right next step.</p></div>
       </li>
       <li class="ca-pb">
-        <span class="ca-pb-num" aria-hidden="true">03</span>
-        <div class="ca-pb-art ca-art-meter" aria-hidden="true"></div>
+        <span class="ca-pb-num" aria-hidden="true"><span>03</span></span>
+        <div class="ca-pb-art ca-art-knot" aria-hidden="true">
+          <canvas class="ca-knot-c"></canvas>
+          <span class="ca-kn-in mono ca-kn-1">Call</span>
+          <span class="ca-kn-in mono ca-kn-2">Reminder</span>
+          <span class="ca-kn-in mono ca-kn-3">Field</span>
+          <span class="ca-kn-out" data-ca-coin><b>₹</b></span>
+          <span class="ca-kn-q mono">Which follow-up<b class="serif">?</b></span>
+        </div>
         <div class="ca-pb-txt"><h3>Recovery is hard to measure</h3><p>Managers can't tell which follow-ups actually bring money back.</p></div>
       </li>
     </ol>
@@ -199,18 +197,35 @@
   </div>
 </section>
 
-<!-- ============ overdue this week: three radial meters ============ -->
+<!-- ============ overdue this week: 38 borrower tokens land, 21 are sealed gold by a promise and sort themselves to the front,
+     then the recovered money stacks up coin by coin ============ -->
 <section class="ca-mt" data-theme="light" aria-labelledby="ca-mt-h">
   <div class="wrap">
     <div class="ca-mt-top">
       <h2 class="ca-mt-h" id="ca-mt-h">Overdue <em class="serif gold-text">this week.</em></h2>
       <span class="mono ca-tag">Example · Illustrative</span>
     </div>
-    <ul class="ca-meters" data-ca-meters>
-      <li class="ca-m" data-lit="38" data-tone="ink"><div class="ca-m-dial" aria-hidden="true"></div><div class="ca-m-v"><b data-ca-count="38">38</b><span class="mono">Borrowers</span></div></li>
-      <li class="ca-m" data-lit="21" data-tone="gold"><div class="ca-m-dial" aria-hidden="true"></div><div class="ca-m-v"><b data-ca-count="21">21</b><span class="mono">Promised</span></div></li>
-      <li class="ca-m" data-lit="38" data-tone="grad"><div class="ca-m-dial" aria-hidden="true"></div><div class="ca-m-v"><b data-ca-count="1.4" data-prefix="₹" data-suffix="L">₹1.4L</b><span class="mono">Recovered</span></div></li>
-    </ul>
+    <div class="ca-wk" data-ca-wk>
+      <div class="ca-wk-field">
+        <div class="ca-wk-n ca-wk-nb">
+          <b data-ca-n="38">38</b><span class="mono">Borrowers</span>
+        </div>
+        <div class="ca-wk-grid" data-ca-grid aria-hidden="true">
+          <i class="ca-brk ca-brk-b" data-ca-brk="b"></i>
+          <i class="ca-brk ca-brk-p" data-ca-brk="p"></i>
+          <div class="ca-toks" data-ca-toks></div>
+        </div>
+        <div class="ca-wk-n ca-wk-np" data-ca-np>
+          <b data-ca-n="21">21</b><span class="mono">Promised</span>
+        </div>
+      </div>
+      <div class="ca-wk-vault">
+        <div class="ca-stack" data-ca-stack aria-hidden="true"><i class="ca-stack-base"></i></div>
+        <div class="ca-wk-n ca-wk-nr">
+          <span class="mono">Recovered</span><b data-ca-n="1.4" data-prefix="₹" data-suffix="L">₹1.4L</b>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
