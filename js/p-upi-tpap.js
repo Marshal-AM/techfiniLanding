@@ -1,11 +1,8 @@
-/* UPI TPAP · "Everything UPI, in your app."
-   Hero: the type stands alone on the left; the app sits in a still, dotted halo with nine feature nodes; a numbered index
-   on the right walks through the nine features. A gold comet glides round the halo to the lit node and the phone's island
-   opens into a notice for that feature, while the phone keeps paying Meena Stores. Nothing moves over the headline.
-   Journeys (on ink): three rails across the width, scrubbed by scroll. Pay: a QR resolves and the payment shoots to the
-   merchant. Collect: a request travels out and the money comes back. AutoPay: a mandate ticks month by month.
-   Then: a pinned sticker reel, a pinned onboarding stepper, UPI ID minting and a three-way bank split, and a support
-   trace console. Transforms and opacity only; everything pauses off screen. */
+/* UPI TPAP · "Everything UPI, orbiting your app."
+   Hero: a phone paying Meena Stores while nine UPI features orbit it on a 3D ellipse (CSS 3D, billboarded, depth-sorted
+   by the browser in one preserve-3d context; the cursor only slides near cards further than far ones, a straight parallax). Then: three journey worlds sliding over each other,
+   a pinned sticker reel with a micro-animation per feature, a pinned onboarding stepper, UPI ID minting and a
+   three-way bank split, and a support trace console. Transforms and opacity only; everything pauses off screen. */
 (() => {
   "use strict";
   const TF = window.TF;
@@ -31,14 +28,13 @@
     bank: '<path d="M3.5 9.5 12 4.5l8.5 5M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7M3.5 20h17"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   };
-  const svgOf = (k) => `<svg viewBox="0 0 24 24">${IC[k] || ""}</svg>`;
-  $$("[data-ic]").forEach((el) => { if (IC[el.dataset.ic]) { el.innerHTML = svgOf(el.dataset.ic); el.setAttribute("aria-hidden", "true"); } });
+  $$("[data-ic]").forEach((el) => { const k = IC[el.dataset.ic]; if (k) { el.innerHTML = `<svg viewBox="0 0 24 24">${k}</svg>`; el.setAttribute("aria-hidden", "true"); } });
 
   if (!TF.gsap) return;
   const gsap = TF.gsap, ST = TF.ScrollTrigger;
   const TAU = Math.PI * 2;
+  const isMob = () => innerWidth <= 760;
   const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-  const pad2 = (n) => String(n).padStart(2, "0");
   // visibility helper: toggles .tpap-off (pauses CSS loops) and calls back
   const watch = (el, cb, rootMargin = "80px 0px") => {
     const io = new IntersectionObserver(([e]) => { el.classList.toggle("tpap-off", !e.isIntersecting); cb && cb(e.isIntersecting); }, { rootMargin });
@@ -53,64 +49,81 @@
   };
 
   /* =====================================================================
-     1 · hero: the halo, the index, the island notice, the payment
+     1 · hero: the orbit
      ===================================================================== */
   const hero = $(".tpap-hero");
-  const stage = $("[data-tpap-stage]", hero);
-  const hph = $("[data-tpap-hphone]", hero);
-  const nodes = $$(".tpap-node", stage);
-  const idx = $("[data-tpap-idx]", hero);
-  const fb = $$(".tpap-idx-list button", idx);
-  const bars = fb.map((b) => $(".tpap-idx-bar", b));
-  const ell = $(".tpap-halo-ell", stage), comet = $(".tpap-comet", stage), head = $("[data-tpap-head]", stage), pulse = $("[data-tpap-pulse]", stage);
-  const ban = $("[data-tpap-ban]", hph), banIc = $("[data-tpap-ban-ic]", ban), banT = $(".tpap-ban-t", ban);
-  const banName = $("[data-tpap-ban-name]", ban), banSub = $("[data-tpap-ban-sub]", ban), banN = $("[data-tpap-ban-n]", ban);
-  const FT = fb.map((b) => ({ name: $("b", b).textContent, sub: $("small", b).textContent, ic: b.dataset.icK }));
-  const NF = FT.length, STEP = 360 / NF, DWELL = 2.9;
-  const ang = { v: 0 };
-  let fi = 0, RX = 0, heroOn = true, hold = false, live = false, tAcc = 0, banTl = null;
-
-  const measure = () => { RX = ell.offsetWidth / 2; placeHead(); };
-  // the comet's bright end and its head sit on the same point of the ellipse (x = rx·sin a, y = −ry·cos a)
-  const placeHead = () => {
-    const a = ang.v * Math.PI / 180;
-    head.style.transform = `translate(${(Math.sin(a) * RX).toFixed(1)}px,${(-Math.cos(a) * RX * 1.22).toFixed(1)}px)`;
-    comet.style.transform = `rotate(${ang.v.toFixed(2)}deg)`;
-  };
-  const setBan = (i) => { banIc.innerHTML = svgOf(FT[i].ic); banName.textContent = FT[i].name; banSub.textContent = FT[i].sub; banN.textContent = pad2(i + 1); };
-  const go = (i, picked) => {
-    tAcc = 0;
-    bars.forEach((b) => { b.style.transform = "scaleX(0)"; });
-    if (i === fi && live) return;
-    fi = i;
-    fb.forEach((b, k) => { b.classList.toggle("is-on", k === i); b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
-    nodes.forEach((n, k) => n.classList.toggle("is-on", k === i));
-    let d = (((i * STEP - ang.v) % 360) + 360) % 360;
-    if (picked && d > 180) d -= 360;
-    if (reduce) { ang.v += d; placeHead(); setBan(i); return; }
-    gsap.to(ang, { v: ang.v + d, duration: picked ? .9 : 1.2, ease: "expo.inOut", onUpdate: placeHead, overwrite: true });
-    banTl?.kill();
-    banTl = gsap.timeline()
-      .to([banIc, banT], { y: -7, opacity: 0, duration: .2, ease: "power2.in", stagger: .03 })
-      .add(() => setBan(i))
-      .fromTo([banIc, banT], { y: 9, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "expo.out", stagger: .05 });
+  const orbit = $("[data-tpap-orbit]");
+  const cards = $$(".tpap-oc", orbit);
+  const hph = $("[data-tpap-hphone]");
+  const N = cards.length;
+  const cst = cards.map((c) => c.style), hst = hph.style;
+  const S = { spread: reduce ? 1 : 0, lift: reduce ? 1 : 0 };
+  const par = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+  let Rx = 480, Rz = 300, ang = .5, heroOn = true, vel = 0, clock = 0, mobO = false;
+  // the headline stays clear: the letters sit on a higher layer and any card sliding behind a letter block softens,
+  // so the orbit never covers or clutters the type. Letter boxes and card sizes are measured once (no per-frame layout reads).
+  const letters = $$(".tpap-h1 > span"), PERSP = 1500;
+  let LB = [], CW = cards.map(() => [0, 0]);
+  const measure = () => {
+    const w = orbit.clientWidth;
+    mobO = isMob();
+    if (mobO) { Rx = Math.min(w * .3, 140); Rz = Rx * 1.1; }
+    else { Rx = Math.min(w * .37, 560); Rz = Rx * .6; }
+    const o = orbit.getBoundingClientRect(), cx = o.left + o.width / 2, cy = o.top + o.height / 2;
+    LB = letters.map((l) => { const r = l.getBoundingClientRect(); return [r.left - cx, r.top - cy, r.right - cx, r.bottom - cy]; });
+    CW = cards.map((c) => [c.offsetWidth / 2, c.offsetHeight / 2]);
   };
   measure();
-  addEventListener("resize", measure);
+  document.fonts?.ready.then(() => { measure(); if (reduce) render(); });
+  addEventListener("resize", () => { measure(); if (reduce) render(); });
+  const render = () => {
+    // a fixed, level 3D ellipse (no roll, no pointer lean); the pointer shifts each card by its depth, translate only
+    const sp = S.spread, a = mobO ? .62 : .4;
+    const sa = Math.sin(a), ca = Math.cos(a);
+    const fade = Math.min(1, sp * 1.5);
+    for (let i = 0; i < N; i++) {
+      const th = ang + i * TAU / N, s = Math.sin(th);
+      const x0 = Math.cos(th) * Rx * sp, z0 = s * Rz * sp;
+      const y = z0 * sa, z = z0 * ca, d = .5 + (s + 1) * .5;
+      const X = x0 + par.x * 22 * d, Y = y + par.y * 14 * d;
+      cst[i].transform = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${z.toFixed(1)}px) translate(-50%,-50%)`;
+      // projected card box (perspective from the orbit centre) against the letter blocks: share of the card behind type
+      const k = PERSP / (PERSP - z), hw = CW[i][0] * k, hh = CW[i][1] * k, px = X * k, py = Y * k;
+      let cov = 0;
+      for (let j = 0; j < LB.length; j++) {
+        const b = LB[j], ox = Math.min(px + hw, b[2]) - Math.max(px - hw, b[0]), oy = Math.min(py + hh, b[3]) - Math.max(py - hh, b[1]);
+        if (ox > 0 && oy > 0) cov += (ox * oy) / (4 * hw * hh || 1);
+      }
+      const dim = 1 - .7 * Math.min(1, cov * 1.3);
+      cst[i].opacity = ((.52 + (s + 1) * .24) * fade * dim).toFixed(3);
+    }
+    const l = 1 - S.lift;
+    hst.transform = `translate(-50%,-50%) translate3d(${(par.x * 8).toFixed(1)}px,${(l * 260 + par.y * 6).toFixed(1)}px,0) scale(${(1 - l * .12).toFixed(3)})`;
+    hst.opacity = Math.min(1, S.lift * 2).toFixed(3);
+  };
+  render();
+  if (!reduce) {
+    TF.lenis?.on("scroll", (e) => { vel = e.velocity || 0; });
+    if (fine) {
+      hero.addEventListener("pointermove", (e) => { aim.x = (e.clientX / innerWidth - .5) * 2; aim.y = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
+      hero.addEventListener("pointerleave", () => { aim.x = 0; aim.y = 0; });
+    }
+    gsap.ticker.add((t, dt) => {
+      if (!heroOn) return;
+      const f = Math.min(dt, 50);
+      clock += f;
+      if (!fine) { aim.x = Math.sin(clock * .00035) * .35; aim.y = Math.sin(clock * .00027) * .25; }
+      par.x += (aim.x - par.x) * .05; par.y += (aim.y - par.y) * .05;
+      ang += f * (.00017 + Math.min(Math.abs(vel), 60) * .00002);
+      render();
+    });
+  }
 
-  fb.forEach((b, i) => {
-    if (fine) b.addEventListener("pointerenter", () => { hold = true; go(i, true); });
-    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) { hold = true; go(i, true); } });
-    b.addEventListener("click", () => go(i, true));
-  });
-  idx.addEventListener("pointerleave", () => { hold = false; });
-  idx.addEventListener("focusout", (e) => { if (!idx.contains(e.relatedTarget)) hold = false; });
-
-  /* the payment on the phone: press, 1.4 s, paid; the halo answers with one pulse */
+  /* the payment on the phone: press, 1.4 s, paid, coins */
   const btn = $("[data-tpap-paybtn]", hph), pbar = $(".tpap-paybar", hph), done = $("[data-tpap-done]", hph), disc = $(".tpap-hp-disc", hph), tickP = $(".tpap-hp-tick path", hph), tickC = $(".tpap-hp-tick", hph);
-  const result = $("[data-tpap-result]", hero);
+  const coins = $$("[data-tpap-coins] i", hph), result = $("[data-tpap-result]");
   const pay = gsap.timeline({ repeat: -1, repeatDelay: .6, paused: true });
-  pay.set(done, { opacity: 0 }).set(disc, { yPercent: -50, scale: 0 }).set(pbar, { scaleX: 0 }).set(tickP, { strokeDashoffset: 1 }).set(tickC, { scale: .4 }).set(pulse, { opacity: 0 })
+  pay.set(done, { opacity: 0 }).set(disc, { yPercent: -50, scale: 0 }).set(pbar, { scaleX: 0 }).set(tickP, { strokeDashoffset: 1 }).set(tickC, { scale: .4 })
     .to(btn, { scale: .93, duration: .14, ease: "power2.in" }, 1.4)
     .to(btn, { scale: 1, duration: .6, ease: "elastic.out(1, .45)" })
     .to(pbar, { scaleX: 1, duration: 1.4, ease: "none" }, "<")
@@ -118,56 +131,37 @@
     .to(done, { opacity: 1, duration: .25 }, "<")
     .to(tickC, { scale: 1, duration: .8, ease: "back.out(2.4)" }, "<")
     .to(tickP, { strokeDashoffset: 0, duration: .45, ease: "power2.out" }, "<.12")
-    .add("burst", "<")
-    .fromTo(pulse, { scale: .9, opacity: .95 }, { scale: 1.06, opacity: 0, duration: 1.3, ease: "power2.out" }, "burst")
-    .fromTo(result, { y: 0 }, { keyframes: [{ y: -6, duration: .2, ease: "power2.out" }, { y: 0, duration: .7, ease: "elastic.out(1, .4)" }] }, "burst+=.25")
+    .add("burst", "<");
+  coins.forEach((c, i) => {
+    const a = -Math.PI / 2 + (i - (coins.length - 1) / 2) * .42, d = 150 + (i % 3) * 40;
+    pay.fromTo(c, { x: 0, y: 0, scale: .3, opacity: 0 }, { keyframes: [{ x: Math.cos(a) * d * .7, y: Math.sin(a) * d * .7 - 30, scale: 1, opacity: 1, duration: .55, ease: "power2.out" }, { x: Math.cos(a) * d, y: Math.sin(a) * d + 120, opacity: 0, scale: .8, duration: .7, ease: "power1.in" }] }, "burst+=" + i * .03);
+  });
+  pay.fromTo(result, { y: 0, scale: 1 }, { keyframes: [{ y: -6, scale: 1.05, duration: .2 }, { y: 0, scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, "burst+=.3")
     .to({}, { duration: 2.4 })
     .to(done, { opacity: 0, duration: .35 })
     .to(pbar, { scaleX: 0, duration: .01 });
 
   /* the entrance, from the curtain */
-  const chars = $$(".tpap-h1 > span > span", hero);
-  const copyEls = $$(".pp-crumb, .tpap-value, .tpap-one, .tpap-aud, .tpap-btns", hero);
-  const sideEls = [$(".tpap-idx-k", idx), ...$$(".tpap-idx-list li", idx), result];
-  const hline = $(".tpap-halo-line", stage);
-  const start = () => { live = true; tAcc = 0; };
-  nodes[0].classList.add("is-on"); fb[0].classList.add("is-on");
+  const chars = $$(".tpap-h1 > span > span");
+  const foot = $$(".tpap-hero-foot > *, .tpap-hero-top > *");
   if (!reduce) {
-    gsap.set(chars, { yPercent: 112 });
-    gsap.set(copyEls, { y: 26, opacity: 0 });
-    gsap.set(sideEls, { x: 26, opacity: 0 });
-    gsap.set(hph, { y: 110, scale: .94, opacity: 0 });
-    gsap.set(hline, { scale: .84, opacity: 0 });
-    gsap.set(nodes, { opacity: 0 });
-    gsap.set([comet, head], { opacity: 0 });
+    gsap.set(chars, { yPercent: 115, opacity: 0 });
+    gsap.set(foot, { y: 30, opacity: 0 });
     TF.ready.then(() => {
-      gsap.timeline()
-        .to(chars, { yPercent: 0, duration: 1.15, stagger: .05, ease: "expo.out" }, 0)
-        .to(hph, { y: 0, scale: 1, opacity: 1, duration: 1.5, ease: "expo.out" }, .1)
-        .to(copyEls, { y: 0, opacity: 1, duration: 1, stagger: .07, ease: "expo.out" }, .35)
-        .to(hline, { scale: 1, opacity: 1, duration: 1.8, ease: "expo.out" }, .3)
-        .to(nodes, { opacity: 1, duration: .6, stagger: .06, ease: "power1.out" }, .55)
-        .to(sideEls, { x: 0, opacity: 1, duration: 1, stagger: .035, ease: "expo.out" }, .5)
-        .to(ban, { opacity: 1, scaleX: 1, scaleY: 1, duration: 1, ease: "expo.out" }, 1.05)
-        .to([comet, head], { opacity: 1, duration: .8 }, 1.1)
-        .add(() => { start(); if (heroOn) pay.play(); }, 1.3);
-    });
-    gsap.ticker.add((t, dt) => {
-      if (!live || !heroOn || hold) return;
-      tAcc += Math.min(dt, 50) / 1000;
-      bars[fi].style.transform = `scaleX(${Math.min(1, tAcc / DWELL).toFixed(4)})`;
-      if (tAcc >= DWELL) go((fi + 1) % NF);
+      const tl = gsap.timeline();
+      tl.to(chars, { yPercent: 0, opacity: 1, duration: 1.2, stagger: .055, ease: "back.out(1.5)" }, 0)
+        .to(S, { lift: 1, duration: 1.5, ease: "expo.out" }, .15)
+        .to(S, { spread: 1, duration: 2.2, ease: "expo.out" }, .45)
+        .to(foot, { y: 0, opacity: 1, duration: 1, stagger: .07, ease: "expo.out" }, .6)
+        .add(() => { if (heroOn) pay.play(); }, 1.1);
     });
   } else {
-    gsap.set(ban, { opacity: 1, scale: 1 });
-    gsap.set([comet, head], { opacity: 1 });
     pay.progress(.62).pause(); // show the paid state
-    start();
   }
-  watch(hero, (v) => { heroOn = v; if (reduce) return; if (v) { if (live) pay.play(); } else pay.pause(); }, "0px");
+  watch(hero, (v) => { heroOn = v; if (reduce) return; if (v) { if (S.lift > .5) pay.play(); } else pay.pause(); }, "0px");
 
   /* =====================================================================
-     2 · your own UPI app: the statement fills word by word, then three journeys travel three rails
+     2 · your own UPI app: the statement fills word by word, then the journeys stage
      ===================================================================== */
   const app = $(".tpap-app");
   stamp($(".tpap-say", app));
@@ -189,130 +183,187 @@
   splitInto(fill);
   if (!reduce) gsap.fromTo(words, { opacity: .13 }, { opacity: 1, stagger: .1, ease: "none", scrollTrigger: { trigger: fill, start: "top 82%", end: "bottom 42%", scrub: 1 } });
 
-  const jy = $("[data-tpap-jy]");
-  const lanes = $$(".tpap-lane", jy);
-  const jn = $("[data-jy-n]", jy), glow = $("[data-jy-glow]", jy);
-  const K = (lane) => { const o = {}; $$("[data-k]", lane).forEach((e) => { o[e.dataset.k] = e; }); return o; };
-  const burst = (tl, el, at) => tl.fromTo(el, { opacity: 0, scale: 1 }, { keyframes: [{ opacity: 1, duration: .01 }, { opacity: 0, scale: 1.9, duration: .75, ease: "power2.out" }], immediateRender: false }, at);
-
-  // 01 · pay: scan, resolve, shoot, paid
-  const buildPay = (l) => {
-    const k = K(l);
-    gsap.set(k.beam, { yPercent: 0, opacity: 0 });
-    gsap.set(k.qr, { opacity: 1, scale: 1 });
-    gsap.set(k.tok, { opacity: 0, scale: .3 });
-    gsap.set(k.mv, { xPercent: 0 });
-    gsap.set(k.fill, { scaleX: 0 });
-    gsap.set([k.pin, k.p2m], { opacity: .3, scale: .9 });
-    gsap.set(k.burst, { opacity: 0 });
-    gsap.set(k.ok, { scale: 0 });
-    const tl = gsap.timeline();
-    tl.to(k.beam, { opacity: 1, duration: .12 }, 0)
-      .to(k.beam, { yPercent: 98, duration: .65, ease: "power1.inOut" }, 0)
-      .to(k.beam, { yPercent: 0, duration: .5, ease: "power1.inOut" }, .65)
-      .to(k.beam, { opacity: 0, duration: .15 }, 1.05)
-      .to(k.pin, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2.4)" }, .85)
-      .to(k.qr, { scale: .45, opacity: 0, duration: .4, ease: "power3.in" }, 1.15)
-      .to(k.tok, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2.2)" }, 1.4)
-      .to(k.mv, { xPercent: 100, duration: .9, ease: "power4.in" }, 1.95)
-      .to(k.fill, { scaleX: 1, duration: .9, ease: "power4.in" }, 1.95)
-      .to(k.tok, { keyframes: [{ scaleX: 1.4, scaleY: .84, duration: .6, ease: "power2.in" }, { scaleX: 1, scaleY: 1, duration: .3 }] }, 1.95)
-      .to(k.tok, { opacity: 0, scale: .4, duration: .22 }, 2.85)
-      .to(k.qr, { opacity: .32, scale: 1, duration: .5, ease: "power2.out" }, 2.5)
-      .to(k.ok, { scale: 1, duration: .5, ease: "back.out(3)" }, 2.9)
-      .to(k.p2m, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2.4)" }, 2.95)
-      .to({}, { duration: .45 });
-    burst(tl, k.burst, 2.85);
-    return tl;
+  /* the journeys stage: three living worlds. Scroll slides each panel over the last (left on desktop, up on phones);
+     passed panels fold into spines, the active world plays its own short film on a loop. */
+  const jx = $("[data-tpap-jx]");
+  stamp($(".tpap-jx-head", jx));
+  const stageW = $(".tpap-jx-stage-w", jx), stage = $("[data-jx-stage]", jx);
+  const jps = $$(".tpap-jp", stage), jmain = jps.map((p) => $(".tpap-jp-main", p)), jshade = jps.map((p) => $(".tpap-jp-shade", p));
+  const jpst = jps.map((p) => p.style), jmst = jmain.map((m) => m.style), jsst = jshade.map((s) => s.style);
+  const jn = $("[data-jx-n]"), jbar = $("[data-jx-bar]");
+  const kq = (w, k) => $(`[data-k="${k}"]`, w);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const io2 = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const rel = (el, w) => { const r = el.getBoundingClientRect(), b = w.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height }; };
+  let JW = 1, JT = 0, vert = false, lastA = -1;
+  const jMeasure = () => {
+    vert = isMob();
+    const sp = $(".tpap-jp-spine", jps[0]);
+    JT = vert ? sp.offsetHeight : sp.offsetWidth;
+    JW = vert ? stage.clientHeight : stage.clientWidth;
   };
-  // 02 · collect: the request goes out, the money comes back
-  const buildCollect = (l) => {
-    const k = K(l);
-    gsap.set([k.req, k.coin], { opacity: 0, scale: .4 });
-    gsap.set(k.mvOut, { xPercent: 0 });
-    gsap.set(k.mvBack, { xPercent: 100 });
-    gsap.set([k.out, k.back], { scaleX: 0 });
-    gsap.set([k.burstA, k.burstB], { opacity: 0 });
-    gsap.set(k.got, { opacity: 0, y: 8 });
-    const tl = gsap.timeline();
-    tl.to(k.req, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.2)" }, .1)
-      .to(k.mvOut, { xPercent: 100, duration: 1.2, ease: "power2.inOut" }, .5)
-      .to(k.out, { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, .5)
-      .to(k.req, { opacity: 0, scale: .5, duration: .22 }, 1.7)
-      .to(k.coin, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.2)" }, 1.95)
-      .to(k.mvBack, { xPercent: 0, duration: 1, ease: "power3.in" }, 2.35)
-      .to(k.back, { scaleX: 1, duration: 1, ease: "power3.in" }, 2.35)
-      .to(k.coin, { opacity: 0, scale: .4, duration: .22 }, 3.35)
-      .to(k.got, { opacity: 1, y: 0, duration: .5, ease: "back.out(2)" }, 3.4)
-      .to({}, { duration: .45 });
-    burst(tl, k.burstB, 1.7);
-    burst(tl, k.burstA, 3.35);
-    return tl;
-  };
-  // 03 · autopay: the mandate ticks month by month
-  const buildAuto = (l) => {
-    const k = K(l), lit = $$(".tpap-ticks s", l), n = lit.length, T = .26, mv = T * .62;
-    gsap.set(lit, { opacity: 0, scale: .3 });
-    gsap.set(k.mv, { xPercent: 0 });
-    gsap.set(k.puck, { opacity: 0, scale: .4, y: 0 });
-    gsap.set(k.fill, { scaleX: 0 });
-    const tl = gsap.timeline();
-    tl.to(k.puck, { opacity: 1, scale: 1, duration: .35, ease: "back.out(2.4)" }, 0);
-    for (let i = 0; i < n; i++) {
-      const at = .4 + i * T;
-      if (i) {
-        tl.to(k.mv, { xPercent: i * 100 / (n - 1), duration: mv, ease: "power3.inOut" }, at - mv)
-          .to(k.fill, { scaleX: i / (n - 1), duration: mv, ease: "power3.inOut" }, at - mv)
-          .to(k.puck, { keyframes: [{ y: -10, duration: mv / 2, ease: "power2.out" }, { y: 0, duration: mv / 2, ease: "power2.in" }] }, at - mv);
-      }
-      tl.to(lit[i], { opacity: 1, scale: 1, duration: .3, ease: "back.out(3)" }, at)
-        .to(k.puck, { keyframes: [{ scaleX: 1.16, scaleY: .8, duration: .06 }, { scaleX: 1, scaleY: 1, duration: .22, ease: "back.out(3)" }] }, at);
+  // scroll progress → a (0..2): hold, slide, hold, slide, hold
+  const toA = (p) => (p < .14 ? 0 : p < .42 ? io2((p - .14) / .28) : p < .58 ? 1 : p < .86 ? 1 + io2((p - .58) / .28) : 2);
+  const jRender = (a, p) => {
+    for (let k = 0; k < jps.length; k++) {
+      const inn = k ? clamp01(a - (k - 1)) : 1, cov = clamp01(a - k);
+      const off = k ? (JW - (3 - k) * JT) + ((k * JT) - (JW - (3 - k) * JT)) * inn : 0;
+      const sh = (1 - inn) * 90;
+      jpst[k].transform = vert ? `translate3d(0,${off.toFixed(1)}px,0)` : `translate3d(${off.toFixed(1)}px,0,0)`;
+      jmst[k].transform = vert ? `translate3d(0,${sh.toFixed(1)}px,0)` : `translate3d(${sh.toFixed(1)}px,0,0)`;
+      jsst[k].opacity = (cov * .42).toFixed(3);
     }
-    tl.to({}, { duration: .5 });
-    return tl;
-  };
-  const BUILD = [buildPay, buildCollect, buildAuto];
-
-  const master = () => {
-    const tl = gsap.timeline({ paused: true }), marks = [];
-    lanes.forEach((l, i) => {
-      const at = tl.duration() + (i ? .2 : 0);
-      marks.push(at);
-      tl.to(l, { opacity: 1, duration: .45, ease: "power1.out" }, at);
-      if (i) tl.to(lanes[i - 1], { opacity: .42, duration: .45, ease: "power1.out" }, at);
-      tl.add(BUILD[i](l), at + .25);
-    });
-    tl.to(lanes, { opacity: 1, duration: .6 }).to({}, { duration: .3 });
-    return { tl, marks };
+    if (p != null) jbar.style.transform = `scaleX(${p.toFixed(4)})`;
+    const i = Math.round(a);
+    if (i !== lastA) { lastA = i; jn.textContent = "0" + (i + 1); setW(i); }
   };
 
-  if (reduce) {
-    master().tl.progress(1);
-    jn.textContent = "03";
-  } else {
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 761px)", () => {
-      gsap.set(lanes, { opacity: .26 });
-      const { tl, marks } = master();
-      const glowTo = gsap.quickTo(glow, "y", { duration: 1.1, ease: "expo.out" });
-      const centre = (i) => lanes[i].offsetTop + lanes[i].offsetHeight / 2;
-      let cj = -1;
-      const setJ = (i) => { if (i === cj) return; cj = i; jn.textContent = pad2(i + 1); glowTo(centre(i)); };
-      gsap.set(glow, { y: centre(0) }); setJ(0);
-      ST.create({
-        trigger: jy, start: "top top", end: "+=290%", pin: true, anticipatePin: 1, scrub: 1, animation: tl,
-        onUpdate: () => { const t = tl.time(); setJ(t >= marks[2] ? 2 : t >= marks[1] ? 1 : 0); },
-        onRefresh: () => { if (cj >= 0) gsap.set(glow, { y: centre(cj) }); },
+  /* the three films */
+  const film = (o = {}) => gsap.timeline({ repeat: -1, paused: true, ...o });
+  const facts = $$(".tpap-jp-facts li", jps[0]);
+  const nudge = (tl, el, at) => tl.fromTo(el, { scale: 1 }, { keyframes: [{ scale: 1.1, duration: .16, ease: "power2.out" }, { scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, at);
+  const WORLD = {
+    pay(w) {
+      const vf = kq(w, "vf"), beam = kq(w, "beam"), qok = kq(w, "qok"), p2m = kq(w, "p2m"), coin = kq(w, "coin"), pk = kq(w, "pk"), btn = kq(w, "btn"), bar = kq(w, "bar"), done = kq(w, "done"), disc = kq(w, "disc"), tick = kq(w, "tick");
+      const dots = $$("[data-k='dots'] i", w), ps = $(".tpap-ps", w), qs = $(".tpap-qs", w), qr = $(".tpap-qs-qr", w);
+      const kids = [...ps.children].filter((c) => !c.classList.contains("tpap-ps-done"));
+      let G = null;
+      const geo = () => { const a = rel(btn, w), b = rel(qr, w); G = { x0: a.x - a.w * .3, y0: a.y, x1: b.x, y1: b.y }; return G; };
+      geo();
+      const tl = film({ repeatDelay: .2, onRepeat: geo });
+      tl.set(vf, { scale: 1.45, opacity: 0 }, 0).set(beam, { opacity: 0, y: 0 }, 0).set([qok, p2m], { opacity: 0 }, 0).set(coin, { opacity: 0 }, 0)
+        .set(done, { opacity: 0 }, 0).set(disc, { scale: 0 }, 0).set(tick, { strokeDashoffset: 1 }, 0).set(bar, { scaleX: 0 }, 0).set(ps, { y: 50, opacity: 0 }, 0)
+        .add(() => { dots.forEach((d) => d.classList.remove("on")); pk.classList.remove("on"); geo(); }, 0)
+        // the viewfinder finds the shop's QR and locks
+        .to(vf, { scale: 1, opacity: 1, duration: .8, ease: "expo.out" }, .2)
+        .to(beam, { opacity: 1, duration: .2 }, .45)
+        .fromTo(beam, { y: 0 }, { y: () => qr.clientHeight * .8, duration: .65, ease: "sine.inOut", yoyo: true, repeat: 1 }, .45)
+        .to(beam, { opacity: 0, duration: .2 }, 1.7)
+        .to(vf, { scale: .93, duration: .14, yoyo: true, repeat: 1, ease: "power2.out" }, 1.75)
+        .fromTo(qok, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: "back.out(3)" }, 1.8)
+        // the payment sheet rises, the PIN is entered on the device
+        .to(ps, { y: 0, opacity: 1, duration: .9, ease: "expo.out" }, 2)
+        .fromTo(kids, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .05, ease: "expo.out" }, 2.05);
+      dots.forEach((d, i) => tl.add(() => d.classList.add("on"), 2.9 + i * .11));
+      tl.add(() => pk.classList.add("on"), 3.45);
+      nudge(tl, facts[0], 3.45);
+      // pay securely: 1.4 s, paid
+      tl.to(btn, { scale: .94, duration: .12, ease: "power2.in" }, 3.8)
+        .to(btn, { scale: 1, duration: .5, ease: "elastic.out(1, .45)" }, 3.92)
+        .to(bar, { scaleX: 1, duration: 1.4, ease: "none" }, 3.92)
+        .to(disc, { scale: 1, duration: .7, ease: "expo.out" }, 5.32)
+        .to(done, { opacity: 1, duration: .25 }, 5.32)
+        .fromTo(tick, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: "power2.out" }, 5.45)
+        // the money crosses to the counter
+        .fromTo(coin, { x: () => G.x0, y: () => G.y0, xPercent: -50, yPercent: -50, scale: .4, opacity: 0 }, { keyframes: [
+          { x: () => (G.x0 + G.x1) / 2, y: () => Math.min(G.y0, G.y1) - w.clientHeight * .16, scale: 1.1, opacity: 1, duration: .45, ease: "power1.out" },
+          { x: () => G.x1, y: () => G.y1, scale: .5, duration: .4, ease: "power2.in" },
+          { opacity: 0, duration: .12 },
+        ] }, 5.55)
+        .fromTo(qs, { y: 0 }, { keyframes: [{ y: 8, duration: .1, ease: "power2.out" }, { y: 0, duration: .7, ease: "elastic.out(1, .35)" }] }, 6.4)
+        .fromTo(p2m, { scale: 1.9, opacity: 0 }, { scale: 1, opacity: 1, duration: .34, ease: "power4.in" }, 6.42);
+      nudge(tl, facts[1], 6.76);
+      tl.to({}, { duration: 1.9 })
+        .to([ps, qok, p2m, vf], { opacity: 0, duration: .4, ease: "power2.in" });
+      tl.final = 7.2; tl.geo = geo;
+      return tl;
+    },
+    collect(w) {
+      const up = kq(w, "up"), dn = kq(w, "dn"), you = kq(w, "you"), pri = kq(w, "pri"), ringA = kq(w, "ringA"), ringB = kq(w, "ringB"), got = kq(w, "got"), ok = kq(w, "ok"), bub = kq(w, "bub"), coin = kq(w, "coin"), btn = kq(w, "btn");
+      const avA = $(".tpap-wc-av", you), avB = $(".tpap-wc-av", pri);
+      let A = { x: 0, y: 0 }, B = { x: 0, y: 0 }, CU = { x: 0, y: 0 }, CD = { x: 0, y: 0 };
+      const geo = () => {
+        const W = w.clientWidth || 1, H = w.clientHeight || 1;
+        A = rel(avA, w); B = rel(avB, w);
+        const r = Math.max(A.h, B.h) * .5;
+        CU = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) - H * .5 }; CD = { x: (A.x + B.x) / 2, y: Math.max(A.y, B.y) + Math.min(H * .42, r * 4) };
+        const P = (p) => `${(p.x / W * 100).toFixed(2)} ${(p.y / H * 100).toFixed(2)}`;
+        up.setAttribute("d", `M${P({ x: A.x + r * .4, y: A.y - r * .8 })}Q${P(CU)} ${P({ x: B.x - r * .4, y: B.y - r * .8 })}`);
+        dn.setAttribute("d", `M${P({ x: B.x - r * .4, y: B.y + r * .8 })}Q${P(CD)} ${P({ x: A.x + r * .4, y: A.y + r * .8 })}`);
+      };
+      const qp = (t, a, c, b) => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+      const fly = (el, from, ctl, to) => { const o = { t: 0 }; return gsap.to(o, { t: 1, duration: 1.25, ease: "power1.inOut", onStart: () => { o.t = 0; }, onUpdate: () => { const p = qp(o.t, from(), ctl(), to()); gsap.set(el, { x: p.x, y: p.y }); } }); };
+      geo();
+      const tl = film({ repeatDelay: .2, onRepeat: geo });
+      tl.set([bub, coin], { xPercent: -50, yPercent: -50, opacity: 0, scale: .5 }, 0).set([got, ok], { opacity: 0 }, 0).set([ringA, ringB], { opacity: 0 }, 0)
+        .to(btn, { scale: .94, duration: .12, yoyo: true, repeat: 1, ease: "power2.inOut" }, .4)
+        // the request flies out over the top arc
+        .set(bub, { x: () => A.x, y: () => A.y - A.h * .4 }, .6)
+        .to(bub, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.4)" }, .6)
+        .add(fly(bub, () => ({ x: A.x, y: A.y - A.h * .4 }), () => CU, () => ({ x: B.x, y: B.y - B.h * .2 })), .7)
+        .to(bub, { scale: .3, opacity: 0, duration: .25, ease: "power2.in" }, 1.85)
+        .fromTo(ringB, { scale: .9, opacity: .9 }, { scale: 1.7, opacity: 0, duration: .9, ease: "power2.out" }, 1.95)
+        .fromTo(avB, { scale: 1 }, { keyframes: [{ scale: 1.12, duration: .14 }, { scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, 1.95)
+        .fromTo(ok, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: "back.out(3)" }, 2.3)
+        // the money comes back under the bottom arc
+        .set(coin, { x: () => B.x, y: () => B.y }, 2.7)
+        .to(coin, { opacity: 1, scale: 1, duration: .35, ease: "back.out(2.4)" }, 2.7)
+        .add(fly(coin, () => ({ x: B.x, y: B.y }), () => CD, () => ({ x: A.x, y: A.y })), 2.8)
+        .to(coin, { scale: .4, opacity: 0, duration: .22, ease: "power2.in" }, 3.95)
+        .fromTo(ringA, { scale: .9, opacity: .9 }, { scale: 1.7, opacity: 0, duration: .9, ease: "power2.out" }, 4.02)
+        .fromTo(avA, { scale: 1 }, { keyframes: [{ scale: 1.1, duration: .14 }, { scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, 4.02)
+        .fromTo(got, { y: 14, opacity: 0, scale: .6 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: "back.out(2.6)" }, 4.05)
+        .to({}, { duration: 2 })
+        .to([got, ok], { opacity: 0, duration: .35 });
+      tl.final = 4.8; tl.geo = geo;
+      return tl;
+    },
+    autopay(w) {
+      const mand = kq(w, "mand"), mark = kq(w, "mark"), chip = kq(w, "chip"), tray = $(".tpap-wa-tray", w);
+      const lis = $$(".tpap-wa-slots li", w), coins = lis.map((l) => $("b", l));
+      let P = [];
+      const geo = () => {
+        const mb = mand.offsetTop + mand.offsetHeight;
+        P = lis.map((l) => ({ x: l.offsetLeft, y: l.offsetTop, w: l.offsetWidth, drop: Math.max(40, tray.offsetTop + l.offsetTop - mb + 10) }));
+        mark.style.width = P[0].w + "px";
+        mark.style.setProperty("--drop", Math.max(0, P[0].drop - 24) + "px");
+      };
+      geo();
+      const tl = film({ repeatDelay: .3, onRepeat: geo });
+      tl.set(coins, { opacity: 0, y: (k) => -P[k].drop }, 0).set(mark, { x: () => P[0].x, y: () => P[0].y - 14, opacity: 0 }, 0)
+        .to(mark, { opacity: 1, duration: .3 }, .2)
+        .fromTo(chip, { scale: 1 }, { keyframes: [{ scale: 1.12, duration: .16 }, { scale: 1, duration: .6, ease: "elastic.out(1, .4)" }] }, .25);
+      lis.forEach((l, k) => {
+        const t = .5 + k * .55;
+        if (k) tl.to(mark, { x: () => P[k].x, y: () => P[k].y - 14, duration: .32, ease: "power2.inOut" }, t - .3);
+        tl.fromTo(mand, { y: 0 }, { y: -4, duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, t)
+          .fromTo(coins[k], { y: () => -P[k].drop, opacity: 0 }, { keyframes: [{ opacity: 1, duration: .08 }, { y: 0, duration: .52, ease: "bounce.out" }] }, t);
       });
-    });
-    mm.add("(max-width: 760px)", () => {
-      const tls = lanes.map((l, i) => gsap.timeline({ repeat: -1, repeatDelay: 1.4, paused: true }).add(BUILD[i](l)));
-      const io = new IntersectionObserver((es) => es.forEach((e) => { const t = tls[lanes.indexOf(e.target)]; if (e.isIntersecting) t.play(); else t.pause(); }), { threshold: .3 });
-      lanes.forEach((l) => io.observe(l));
-      return () => io.disconnect();
-    });
+      tl.to({}, { duration: 1.6 }).to(coins, { opacity: 0, y: 10, duration: .3, stagger: .03, ease: "power2.in" }).to(mark, { opacity: 0, duration: .3 }, "<");
+      tl.final = 7.3; tl.geo = geo;
+      return tl;
+    },
+  };
+  const worlds = jps.map((p) => { const w = $("[data-world]", p); return WORLD[w.dataset.world](w); });
+  let wOn = -1, jVis = false;
+  function setW(i) {
+    if (reduce || i === wOn) return;
+    worlds.forEach((t, k) => { if (k !== i) t.pause(); });
+    wOn = i;
+    worlds[i].restart();
+    if (!jVis) worlds[i].pause();
   }
-  watch(jy);
+  jMeasure();
+  if (reduce) {
+    worlds.forEach((t) => t.seek(t.final, false));
+  } else {
+    jRender(0, 0);
+    watch(jx, (v) => { jVis = v; const t = worlds[wOn]; if (t) v ? t.play() : t.pause(); });
+    const prox = { p: 0 };
+    const draw = () => jRender(toA(prox.p), prox.p);
+    const HOLD = [.07, .5, .93];
+    const mm = gsap.matchMedia();
+    const pinIt = (trigger, len) => () => {
+      jMeasure(); lastA = -1;
+      const tw = gsap.fromTo(prox, { p: 0 }, { p: 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger, start: "top top", end: "+=" + len, pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: () => { jMeasure(); draw(); } } });
+      const st = tw.scrollTrigger;
+      const go = $$("[data-jp-go]", stage).map((b) => { const h = () => TF.scrollTo(st.start + (st.end - st.start) * HOLD[+b.dataset.jpGo]); b.addEventListener("click", h); return [b, h]; });
+      return () => go.forEach(([b, h]) => b.removeEventListener("click", h));
+    };
+    mm.add("(min-width: 761px)", pinIt(jx, "260%"));
+    mm.add("(max-width: 760px)", pinIt(stageW, "240%"));
+    addEventListener("resize", () => { worlds.forEach((t) => { t.geo?.(); t.invalidate(); }); });
+  }
 
   /* =====================================================================
      3 · the sticker reel: each feature gets its own little film
