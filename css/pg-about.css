@@ -324,3 +324,7 @@ body.pg-about main > section { overflow-x: clip; }
 .pg-about .is-stage .ab-vs-head { margin-bottom: clamp(18px, 3vh, 36px); }
 .pg-about .is-stage .ab-vs-list { flex: 1 1 auto; align-content: center; padding-top: 0; }
 .pg-about .is-stage .ab-vs-item { align-self: center; }
+/* "payments": the gold gradient (background-clip:text) only paints inside the word's box, so the p and y tails were cut.
+   Extend the painted box past the descenders and the italic overhang, cancelled by equal negative margins so nothing moves. */
+.pg-about .ab-m-pay { padding: .12em .12em .42em .12em; margin: -.12em -.12em -.42em -.12em; }
+.pg-about .ab-m-pay .ab-wd { padding: .08em .1em .34em .1em; margin: -.08em -.1em -.34em -.1em; }
