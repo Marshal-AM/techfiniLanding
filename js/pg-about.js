@@ -1,8 +1,8 @@
 /* TechFini · About page
    hero: the team photo opens as a panoramic pill, then flies into its slot between the words; the caps rise around it
-   values: one dark stage holds a single field of particles that re-forms into each value as you scroll
-           (a line that climbs through a ceiling, motion streaks, a constellation that grows, a ring that opens and lets the best idea out);
-           phones and reduced motion get four living tiles instead of the pin
+   values: no frame. One field of particles lives on the page itself and re-forms around a giant word for each value
+           (a line that breaks through the word’s own baseline, streaks through the letters, a constellation across the page,
+           a ring that opens around the word and lets the best idea out); phones and reduced motion get four free scenes
    investors: the angels are real photos; each one develops once from a gold halftone print as it scrolls in, then stays a photo
    join: big role rows with a photo that follows the pointer */
 (() => {
@@ -78,188 +78,262 @@
     ST.matchMedia({ "(min-width: 761px)": () => { lines.forEach((l, i) => gsap.to(l, { xPercent: drift[i], ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1 } })); } });
   }
 
-  /* ================= values: one particle field, four formations ================= */
-  // every formation writes, per particle: position (x in 0..A, y in 0..1; A = stage aspect), radius, alpha, gold (0/1) and streak length
+  /* ================= values: one free particle field, four formations around a giant word ================= */
+  // The field has no frame: it covers the whole pinned viewport (or, on phones, bleeds edge to edge behind each scene).
+  // Every formation is laid out from the real type: L holds the word box (wx0..wx1, cap top wt, baseline wb), the reading
+  // text rects to keep clear (mk), and the top/bottom limits (hb, fb). Units: y 0..1 of the canvas height, x 0..A (A = aspect).
+  // Each formation writes, per particle: position, radius, alpha, gold (0/1) and streak length.
   const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const MONO = (getComputedStyle(document.body).getPropertyValue("--f-mono") || "monospace").trim();
-  const buf = (N) => ({ X: new Float32Array(N), Y: new Float32Array(N), R: new Float32Array(N), AL: new Float32Array(N), G: new Float32Array(N), L: new Float32Array(N), decor: null });
+  const buf = (N) => ({ X: new Float32Array(N), Y: new Float32Array(N), R: new Float32Array(N), AL: new Float32Array(N), G: new Float32Array(N), L: new Float32Array(N), decor: null, edges: null });
+  const INK = "#1b1e29", GOLD = "#ad7f22", GOLD_T = "#9a6c14";
 
-  // 01 Ambition: a line climbs from the bottom left, breaks through a dotted ceiling and keeps going; flecks of the ceiling spray up
-  const fAmbition = (N, A, R) => {
-    const o = buf(N), nP = Math.round(N * .5), nC = Math.round(N * .3), nD = N - nP - nC, yc = .42;
+  // a smooth line through points, resampled to n evenly spaced stops; also returns where each control point falls (0..1)
+  const spline = (P, n) => {
+    const sx = [], sy = [], at = [0];
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      for (let j = 0; j < 40; j++) {
+        const t = j / 40, t2 = t * t, t3 = t2 * t;
+        sx.push(.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3));
+        sy.push(.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3));
+      }
+      at.push(sx.length);
+    }
+    sx.push(P[P.length - 1][0]); sy.push(P[P.length - 1][1]);
+    const cl = [0];
+    for (let i = 1; i < sx.length; i++) cl.push(cl[i - 1] + Math.hypot(sx[i] - sx[i - 1], sy[i] - sy[i - 1]));
+    const tot = cl[cl.length - 1], X = new Float32Array(n), Y = new Float32Array(n);
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      const d = tot * i / (n - 1);
+      while (j < cl.length - 2 && cl[j + 1] < d) j++;
+      const q = clamp((d - cl[j]) / (cl[j + 1] - cl[j] || 1), 0, 1);
+      X[i] = sx[j] + (sx[j + 1] - sx[j]) * q; Y[i] = sy[j] + (sy[j + 1] - sy[j]) * q;
+    }
+    return { X, Y, at: at.map((k) => cl[Math.min(k, cl.length - 1)] / tot) };
+  };
+
+  // 01 Ambition: the word stands on a dotted CEILING (its own baseline). A line runs low from the left edge, hits the
+  // ceiling under the first letters, breaks it, climbs straight through the word and leaves the top of the page.
+  const fAmbition = (N, A, R, L) => {
+    const o = buf(N), nP = Math.round(N * .36), nC = Math.round(N * .34), nD = N - nP - nC;
     const sd = Float32Array.from({ length: N }, R);
-    const px = (s) => A * (.08 + .84 * s), py = (s) => .9 - .8 * Math.pow(s, 1.5) + .03 * Math.sin(s * 19) * (1 - s);
-    let sx = 0; for (let s = 0; s <= 1; s += .0005) if (py(s) <= yc) { sx = s; break; }
-    const xc = px(sx);
+    const ww = L.wx1 - L.wx0, yc = L.wb + .014, xc = L.wx0 + ww * .13, cap = L.wb - L.wt;
+    const open = L.sx0 > xc + .05; // the reading text is clear of the run-up (desktop): the line can come from low down
+    const yl = open ? Math.min(L.fb - .03, yc + .34) : yc + Math.max(.012, (L.st - yc) * .5);
+    const xe = Math.min(xc + .17, L.hx0 - .05);
+    const sp = spline([[-.04, yl], [xc * .45, yl - (yl - yc) * (open ? .26 : .2)], [xc - .03, yc + .03], [xc + .02, yc - cap * .5], [xc + .07, L.wt - .06], [xe, L.hx0 > 50 ? Math.max(.08, L.wt - .3) : -.06]], nP);
+    const sx = sp.at[2] + (sp.at[3] - sp.at[2]) * .45;
     o.fill = (t, age) => {
-      const h = eo(age / 2.1), brk = sm((h - sx) / .1), comet = fr(t * .27) * 1.5 - .25;
+      const h = eo(age / 2.3) * 1.02, brk = sm((h - sx) / .07), comet = fr(t * .24) * 1.4 - .2;
       for (let i = 0; i < nP; i++) {
-        const s = i / (nP - 1), on = s <= h, ss = on ? s : h, c = Math.exp(-((s - comet) * (s - comet)) / .0011), up = s > sx;
-        o.X[i] = px(ss); o.Y[i] = py(ss);
-        const head = on && h < 1 && h - s < 1.5 / nP;
-        o.R[i] = (up ? .0048 : .004) * (1 + c * 1.3) * (head ? 2.4 : 1);
-        o.AL[i] = on ? (up ? .8 : .5) + .2 * c : 0;
-        o.G[i] = up || c > .35 || head ? 1 : 0; o.L[i] = 0;
+        const s = i / (nP - 1), on = s <= h, k = on ? i : Math.max(0, Math.floor(h * (nP - 1))), c = Math.exp(-((s - comet) * (s - comet)) / .0014), up = s > sx;
+        o.X[i] = sp.X[k] + (up ? 0 : Math.sin(s * 23) * .004 * (1 - s)); o.Y[i] = sp.Y[k];
+        const head = on && h < 1 && h - s < 2 / nP;
+        o.R[i] = (up ? .0034 : .0026) * (1 + c * 1.1) * (head ? 2.6 : 1);
+        o.AL[i] = on ? (up ? .95 : .42) + .3 * c : 0;
+        o.G[i] = up || c > .4 || head ? 1 : 0; o.L[i] = 0;
       }
       for (let k = 0; k < nC; k++) {
-        const i = nP + k, x = A * (.04 + .92 * k / (nC - 1)), dx = Math.abs(x - xc), cr = brk * Math.max(0, 1 - dx / (.07 + .03 * sd[i]));
-        o.X[i] = x + Math.sign(x - xc) * cr * .025; o.Y[i] = yc - cr * (.03 + .06 * sd[i]);
-        o.R[i] = .0028; o.AL[i] = .55 * (1 - cr * .85); o.G[i] = 0; o.L[i] = 0;
+        const i = nP + k, x = A * (.015 + .97 * k / (nC - 1)), dx = Math.abs(x - xc), cr = brk * Math.max(0, 1 - dx / (.06 + .03 * sd[i]));
+        o.X[i] = x + Math.sign(x - xc) * cr * .03; o.Y[i] = yc - cr * (.02 + .07 * sd[i]);
+        o.R[i] = .0026; o.AL[i] = (.62 - .3 * Math.min(1, Math.abs(x - A / 2) / (A / 2)) ** 2) * (1 - cr * .9); o.G[i] = cr > .3 ? 1 : 0; o.L[i] = 0;
       }
       for (let k = 0; k < nD; k++) {
-        const i = nP + nC + k, r = sd[i], ph = fr(t * (.16 + r * .22) + r * 7), a = -Math.PI / 2 + (r - .5) * 1.5, d = ph * (.12 + r * .26);
-        o.X[i] = xc + Math.cos(a) * d; o.Y[i] = yc + Math.sin(a) * d;
-        o.R[i] = .002 + r * .0022; o.AL[i] = brk * (1 - ph) * .9; o.G[i] = r > .45 ? 1 : 0; o.L[i] = 0;
+        const i = nP + nC + k, r = sd[i], ph = fr(t * (.14 + r * .2) + r * 7), a = -Math.PI / 2 + (r - .5) * 1.7, d = ph * (.06 + r * .3);
+        o.X[i] = xc + Math.cos(a) * d * 1.3; o.Y[i] = yc + Math.sin(a) * d;
+        o.R[i] = .0018 + r * .0024; o.AL[i] = brk * (1 - ph) * .9; o.G[i] = r > .4 ? 1 : 0; o.L[i] = 0;
       }
     };
     o.decor = (ctx, w, W, H) => {
-      ctx.globalAlpha = .5 * w; ctx.fillStyle = "#f3f0e8"; ctx.font = `500 10px ${MONO}`;
-      ctx.fillText("CEILING", A * .04 * H, yc * H - 12);
-      ctx.globalAlpha = .7 * w; ctx.fillStyle = "#e2c46a";
-      ctx.fillText("↑ PAST IT", px(1) * H - 64, py(1) * H - 14 < 18 ? 18 : py(1) * H - 14);
+      ctx.font = `500 10.5px ${MONO}`; ctx.textAlign = "right";
+      ctx.globalAlpha = .55 * w; ctx.fillStyle = INK;
+      ctx.fillText("CEILING", A * .985 * H, yc * H + 20);
+      ctx.textAlign = "left"; ctx.globalAlpha = .9 * w; ctx.fillStyle = GOLD_T;
+      const ly = Math.max(L.hb * H + 14, (L.wt - .1) * H);
+      ctx.fillText("↑ PAST IT", (xc + .09) * H + 14, ly);
     };
     return o;
   };
 
-  // 02 Speed: lanes of streaks; the closer to the centre line, the faster and longer, in gold
-  const fSpeed = (N, A, R) => {
-    const o = buf(N), nL = 15, sd = Float32Array.from({ length: N }, R), ph = Float32Array.from({ length: N }, R);
-    const ly = new Float32Array(nL), lc = new Float32Array(nL), lv = new Float32Array(nL);
-    for (let j = 0; j < nL; j++) { ly[j] = .17 + .66 * j / (nL - 1); lc[j] = 1 - Math.abs(j - (nL - 1) / 2) / ((nL - 1) / 2); lv[j] = .16 + .34 * lc[j] * lc[j] + R() * .05; }
-    const span = A + .7;
+  // 02 Speed: lanes of streaks across the whole page. In the word's band they run fast, long and gold, straight through
+  // the letters; further out they slow and thin to ink.
+  const fSpeed = (N, A, R, L) => {
+    const lanes = [], gap = L.ph ? .03 : .026;
+    for (let y = L.hb + .02; y < L.fb - .015; y += gap) if (!L.mk.some((m) => y > m[1] - .012 && y < m[3] + .012)) lanes.push(y);
+    const nL = Math.max(1, lanes.length), o = buf(N), sd = Float32Array.from({ length: N }, R), ph = Float32Array.from({ length: N }, R);
+    const ly = Float32Array.from(lanes), lc = new Float32Array(nL), lv = new Float32Array(nL), half = (L.wb - L.wt) * .75, mid = (L.wt + L.wb) / 2;
+    for (let j = 0; j < nL; j++) { lc[j] = Math.exp(-(((ly[j] - mid) / half) ** 2)); lv[j] = .07 + .2 * lc[j] + R() * .03; }
+    const span = A + 1;
     o.fill = (t, age) => {
       const acc = eo(age / 1.1);
       for (let i = 0; i < N; i++) {
-        const j = i % nL, c = lc[j], x = fr(ph[i] + t * lv[j] * (.5 + .5 * acc)) * span - .2;
-        o.X[i] = x; o.Y[i] = ly[j] + (sd[i] - .5) * .012 * (1 - c);
-        o.L[i] = (.02 + .2 * c * c + sd[i] * .06) * (.25 + .75 * acc);
-        o.R[i] = .0017 + .0024 * c;
-        o.AL[i] = sm((x + .05) / .3) * sm((A - x) / .25) * (.2 + .78 * c * c);
-        o.G[i] = c > .7 || sd[i] > .92 ? 1 : 0;
+        const j = i % nL, c = lc[j], x = fr(ph[i] + t * lv[j] * (.4 + .6 * acc)) * span - .4;
+        o.X[i] = x; o.Y[i] = ly[j] + (sd[i] - .5) * .006 * (1 - c);
+        o.L[i] = (.03 + .3 * c * c + sd[i] * .08) * (.25 + .75 * acc);
+        o.R[i] = .0014 + .0019 * c;
+        o.AL[i] = sm((x + .1) / .3) * sm((A + .1 - x) / .3) * (.24 + .76 * c);
+        o.G[i] = c > .5 || sd[i] > .93 ? 1 : 0;
       }
     };
     o.decor = (ctx, w, W, H) => {
-      ctx.globalAlpha = .07 * w; ctx.strokeStyle = "#f3f0e8"; ctx.lineWidth = 1; ctx.beginPath();
-      for (let j = 0; j < nL; j++) { const y = Math.round(ly[j] * H) + .5; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.globalAlpha = .07 * w; ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath();
+      for (let j = 0; j < nL; j++) if (lc[j] < .5) { const y = Math.round(ly[j] * H) + .5; ctx.moveTo(0, y); ctx.lineTo(W, y); }
       ctx.stroke();
     };
     return o;
   };
 
-  // 03 People: a constellation that grows outward from one dot, each new person reaching out from someone already there
-  const fPeople = (N, A, R) => {
-    const o = buf(N), nN = Math.min(120, Math.round(N * .34)), sd = Float32Array.from({ length: N }, R), sd2 = Float32Array.from({ length: N }, R);
+  // 03 People: a constellation seeded in the middle of the word that grows out across the whole page,
+  // each new person reaching out from someone already there; a slow pulse travels out through it
+  const fPeople = (N, A, R, L) => {
+    const o = buf(N), nN = Math.min(220, Math.round(N * .38)), sd = Float32Array.from({ length: N }, R), sd2 = Float32Array.from({ length: N }, R);
+    const cx = A / 2, cy = (L.wt + L.wb) / 2, y0 = L.hb + .02, y1 = L.fb - .02, x0 = A * .02, x1 = A * .98;
+    const free = (x, y) => !L.mk.some((m) => x > m[0] - .02 && x < m[2] + .02 && y > m[1] - .025 && y < m[3] + .025);
+    const px = [cx], py = [cy];
+    for (let k = 1; k < nN; k++) { // best-candidate sampling: evenly spread, never on the reading text
+      let bx = 0, by = 0, bd = -1;
+      for (let c = 0; c < 14; c++) {
+        const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0);
+        if (!free(x, y)) continue;
+        let d = 1e9; for (let j = 0; j < px.length; j++) { const e = (px[j] - x) ** 2 + (py[j] - y) ** 2; if (e < d) d = e; }
+        if (d > bd) { bd = d; bx = x; by = y; }
+      }
+      if (bd < 0) { bx = x0 + R() * (x1 - x0); by = y0 + R() * (y1 - y0); }
+      px.push(bx); py.push(by);
+    }
+    const ex = Math.max(cx - x0, .01), ey = Math.max(y1 - cy, cy - y0, .01);
+    const ord = px.map((x, k) => k).sort((a, b) => Math.hypot((px[a] - cx) / ex, (py[a] - cy) / ey) - Math.hypot((px[b] - cx) / ex, (py[b] - cy) / ey));
     const nx = new Float32Array(nN), ny = new Float32Array(nN), par = new Int16Array(nN), tk = new Float32Array(nN), dn = new Float32Array(nN);
-    const rx = .4 * Math.min(A, 1.55), ry = .39, cx = A / 2, cy = .5;
-    for (let k = 0; k < nN; k++) {
-      const q = Math.sqrt((k + .5) / nN), a = k * 2.39996;
-      nx[k] = cx + Math.cos(a) * q * rx + (R() - .5) * .03; ny[k] = cy + Math.sin(a) * q * ry + (R() - .5) * .03;
-      dn[k] = q; tk[k] = .15 + k * (2.6 / nN);
-      let best = -1, bd = 1e9;
-      for (let j = 0; j < k; j++) { const d = (nx[j] - nx[k]) ** 2 + (ny[j] - ny[k]) ** 2; if (d < bd) { bd = d; best = j; } }
-      par[k] = best < 0 ? 0 : best;
-    }
+    ord.forEach((k, r) => { nx[r] = px[k]; ny[r] = py[k]; });
     const edges = [];
-    for (let k = 1; k < nN; k++) {
-      edges.push(par[k], k);
-      let b2 = -1, bd = 1e9;
-      for (let j = 0; j < k; j++) { if (j === par[k]) continue; const d = (nx[j] - nx[k]) ** 2 + (ny[j] - ny[k]) ** 2; if (d < bd) { bd = d; b2 = j; } }
-      if (b2 >= 0 && bd < .012 && R() < .55) edges.push(b2, k);
+    for (let k = 0; k < nN; k++) {
+      dn[k] = clamp(Math.hypot((nx[k] - cx) / ex, (ny[k] - cy) / ey), 0, 1.4) / 1.4; tk[k] = .1 + k * (3 / nN);
+      let b1 = -1, d1 = 1e9, b2 = -1, d2 = 1e9;
+      for (let j = 0; j < k; j++) { const d = (nx[j] - nx[k]) ** 2 + (ny[j] - ny[k]) ** 2; if (d < d1) { b2 = b1; d2 = d1; b1 = j; d1 = d; } else if (d < d2) { b2 = j; d2 = d; } }
+      par[k] = b1 < 0 ? 0 : b1;
+      if (k) { edges.push(par[k], k); if (b2 >= 0 && d2 < d1 * 2.2 && R() < .6) edges.push(b2, k); }
     }
-    const E = Int16Array.from(edges), na = new Float32Array(nN);
+    const cross = (a, b) => { for (let q = 1; q < 12; q++) { const x = nx[a] + (nx[b] - nx[a]) * q / 12, y = ny[a] + (ny[b] - ny[a]) * q / 12; if (!free(x, y)) return true; } return false; };
+    const ok = []; for (let e = 0; e < edges.length; e += 2) if (!cross(edges[e], edges[e + 1])) ok.push(edges[e], edges[e + 1]);
+    const E = Int16Array.from(ok), na = new Float32Array(nN);
     o.fill = (t, age) => {
-      const pr = fr(t * .2) * 1.5;
+      const pr = fr(t * .16) * 1.6 - .1;
       for (let k = 0; k < nN; k++) {
-        const a = eo((age - tk[k]) / .7), p = par[k], g = clamp((age - tk[k]) / 3.2, 0, 1), hit = Math.exp(-((dn[k] - pr) ** 2) / .005);
+        const a = eo((age - tk[k]) / .8), p = par[k], g = clamp((age - tk[k]) / 3, 0, 1), hit = Math.exp(-((dn[k] - pr) ** 2) / .004);
         na[k] = a;
-        o.X[k] = nx[p] + (nx[k] - nx[p]) * a + Math.sin(t * .7 + k) * .003; o.Y[k] = ny[p] + (ny[k] - ny[p]) * a + Math.cos(t * .6 + k * 1.3) * .003;
-        o.R[k] = (.0034 + .0062 * (1 - dn[k])) * (.45 + .55 * g) * (1 + hit * .6);
-        o.AL[k] = a > .02 ? .62 + .38 * Math.max(hit, 1 - dn[k]) : 0; o.G[k] = hit > .3 || k < 4 ? 1 : 0; o.L[k] = 0;
+        o.X[k] = nx[p] + (nx[k] - nx[p]) * a + Math.sin(t * .6 + k) * .003; o.Y[k] = ny[p] + (ny[k] - ny[p]) * a + Math.cos(t * .5 + k * 1.3) * .003;
+        o.R[k] = (.0032 + .005 * (1 - dn[k])) * (.45 + .55 * g) * (1 + hit * .7);
+        o.AL[k] = a > .02 ? .5 + .5 * Math.max(hit, 1 - dn[k] * 1.2) : 0; o.G[k] = hit > .3 || k < 5 || sd[k] > .86 ? 1 : 0; o.L[k] = 0;
       }
       for (let i = nN; i < N; i++) {
-        const h = i % nN, an = sd[i] * TAU + t * (.35 + sd2[i] * .7) * (sd2[i] > .5 ? 1 : -1), rr = .011 + sd2[i] * .02;
+        const h = i % nN, an = sd[i] * TAU + t * (.3 + sd2[i] * .6) * (sd2[i] > .5 ? 1 : -1), rr = .01 + sd2[i] * .02;
         o.X[i] = o.X[h] + Math.cos(an) * rr; o.Y[i] = o.Y[h] + Math.sin(an) * rr * .9;
-        o.R[i] = .0015 + sd[i] * .0008; o.AL[i] = na[h] * .4; o.G[i] = 0; o.L[i] = 0;
+        o.R[i] = .0014 + sd[i] * .0008; o.AL[i] = na[h] * .38; o.G[i] = 0; o.L[i] = 0;
       }
     };
     o.edges = (ctx, w, PX, PY, PA) => {
-      ctx.globalAlpha = .2 * w * w * w; ctx.strokeStyle = "#e9dcae"; // lines join only once the dots have nearly arrived ctx.lineWidth = 1; ctx.beginPath();
+      ctx.globalAlpha = .2 * w * w * w; ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); // lines join once the dots have nearly arrived
       for (let e = 0; e < E.length; e += 2) { const a = E[e], b = E[e + 1]; if (PA[a] < .05 || PA[b] < .05) continue; ctx.moveTo(PX[a], PY[a]); ctx.lineTo(PX[b], PY[b]); }
       ctx.stroke();
     };
     return o;
   };
 
-  // 04 Honesty: a closed ring opens at the top; the ideas drift inside, and every few seconds the best one rises, grows, turns gold and leaves through the opening
-  const fHonesty = (N, A, R) => {
-    const o = buf(N), nR = Math.round(N * .5), nI = Math.round(N * .26), nB = N - nR - nI;
+  // 04 Honesty: a ring closes around the word and its sentence, then opens at the top. The ideas drift inside it, and
+  // every few seconds the best one gathers over the word, turns gold and rises out through the opening.
+  const fHonesty = (N, A, R, L) => {
+    const o = buf(N), nR = Math.round(N * .5), nI = Math.round(N * .28), nB = N - nR - nI;
     const sd = Float32Array.from({ length: N }, R), s2 = Float32Array.from({ length: N }, R), s3 = Float32Array.from({ length: N }, R);
-    const cx = A / 2, cy = .57, rad = .29;
+    const cx = A / 2, top = Math.max(L.hb + .05, L.wt - (L.ph ? .2 : .12)), bot = Math.min(L.fb - .03, L.sb + (L.ph ? .1 : .08));
+    const cy = (top + bot) / 2, ry = (bot - top) / 2, rx = Math.min(A / 2 - .025, Math.max(L.wx1 - L.wx0, L.sx1 - L.sx0) / 2 + .14);
+    const sy = L.wt - Math.min(.06, (L.wt - top) * .45), ty = Math.max(L.hb + .03, top - .2);
     o.fill = (t, age) => {
-      const op = eo((age - .15) / 1.5), gap = .03 + .4 * op;
+      const op = eo((age - .15) / 1.5), gap = .025 + .36 * op;
       for (let k = 0; k < nR; k++) {
-        const u = k / (nR - 1), a = -Math.PI / 2 + gap + u * (TAU - 2 * gap), lip = u < .025 || u > .975;
-        o.X[k] = cx + Math.cos(a) * rad; o.Y[k] = cy + Math.sin(a) * rad;
-        o.R[k] = lip ? .0058 : .0034; o.AL[k] = lip ? 1 : .72; o.G[k] = lip ? 1 : 0; o.L[k] = 0;
+        const u = k / (nR - 1), a = -Math.PI / 2 + gap + u * (TAU - 2 * gap), lip = u < .02 || u > .98;
+        o.X[k] = cx + Math.cos(a) * rx; o.Y[k] = cy + Math.sin(a) * ry;
+        o.R[k] = lip ? .0058 : .0032; o.AL[k] = lip ? 1 : .62; o.G[k] = lip ? 1 : 0; o.L[k] = 0;
       }
       const cyc = t / 4.6, win = Math.floor(cyc) % nI, wp = fr(cyc);
       for (let k = 0; k < nI; k++) {
-        const i = nR + k, r0 = Math.sqrt(sd[i]) * .2, a0 = s2[i] * TAU + t * .12 * (s3[i] - .5) * 2;
-        let x = cx + Math.cos(a0) * r0 * 1.05 + Math.sin(t * .8 + k) * .01, y = cy + Math.sin(a0) * r0 + Math.cos(t * .7 + k * 1.7) * .01;
-        o.R[i] = .0024 + s3[i] * .0014; o.AL[i] = .5; o.G[i] = 0; o.L[i] = 0;
+        const i = nR + k, q0 = .7 + .22 * sd[i], a0 = s2[i] * TAU + t * .05 * (s3[i] - .5) * 2;
+        let x = cx + Math.cos(a0) * rx * q0 + Math.sin(t * .8 + k) * .008, y = cy + Math.sin(a0) * ry * q0 + Math.cos(t * .7 + k * 1.7) * .008;
+        o.R[i] = .0022 + s3[i] * .0016; o.AL[i] = .5; o.G[i] = s3[i] > .88 ? 1 : 0; o.L[i] = 0;
         if (k === win && op > .6) {
-          const tx = cx, ty = cy - rad - .2;
-          if (wp > .25 && wp <= .5) { const q = eo((wp - .25) / .25); x += (cx - x) * q; y += (cy - y) * q; o.R[i] = .0028 + .0085 * q; o.G[i] = q > .3 ? 1 : 0; o.AL[i] = .5 + .5 * q; }
-          else if (wp > .5) { const q = sm((wp - .5) / .38); x = cx + (tx - cx) * q; y = cy + (ty - cy) * q; o.R[i] = .0113; o.G[i] = 1; o.AL[i] = wp > .9 ? 1 - (wp - .9) / .1 : 1; }
+          if (wp > .25 && wp <= .5) { const q = eo((wp - .25) / .25); x += (cx - x) * q; y += (sy - y) * q; o.R[i] = .0026 + .009 * q; o.G[i] = q > .3 ? 1 : 0; o.AL[i] = .5 + .5 * q; }
+          else if (wp > .5) { const q = sm((wp - .5) / .38); x = cx; y = sy + (ty - sy) * q; o.R[i] = .0116; o.G[i] = 1; o.AL[i] = wp > .9 ? 1 - (wp - .9) / .1 : 1; }
         }
         o.X[i] = x; o.Y[i] = y;
       }
       for (let k = 0; k < nB; k++) {
-        const i = nR + nI + k, s = fr(t * (.18 + s3[i] * .12) + sd[i]);
-        o.X[i] = cx + (s2[i] - .5) * .05 * (1 + s * 3); o.Y[i] = cy - rad - s * .34 + .015;
-        o.R[i] = .0017 + s3[i] * .0012; o.AL[i] = op * (1 - s) * sm(s / .08) * .7; o.G[i] = 1; o.L[i] = 0;
+        const i = nR + nI + k, s = fr(t * (.16 + s3[i] * .12) + sd[i]);
+        o.X[i] = cx + (s2[i] - .5) * .05 * (1 + s * 3); o.Y[i] = top + .01 - s * (top - ty + .02);
+        o.R[i] = .0016 + s3[i] * .0012; o.AL[i] = op * (1 - s) * sm(s / .08) * .75; o.G[i] = 1; o.L[i] = 0;
       }
     };
     return o;
   };
   const FORMS = [fAmbition, fSpeed, fPeople, fHonesty];
 
-  const LV = [.14, .32, .52, .74, .96], COL = ["#f3f0e8", "#e2c46a"];
-  const Field = (cv, N, seed) => {
+  // ink and gold dots in five alpha steps each, batched into ten fills per frame; no shadows, no per-frame allocation
+  const LV = [.1, .2, .32, .46, .62, .26, .45, .64, .82, 1], COL = [INK, GOLD];
+  const Field = (cv, N, seed, measure, topPx = 0) => {
     const ctx = cv.getContext("2d");
     const PX = new Float32Array(N), PY = new Float32Array(N), PR = new Float32Array(N), PA = new Float32Array(N), PL = new Float32Array(N), BK = new Uint8Array(N), BT = new Uint8Array(N);
     const r0 = rng(seed), dl = Float32Array.from({ length: N }, r0), arc = Float32Array.from({ length: N }, () => (r0() - .5) * .3);
     const born = [0, 0, 0, 0], inPair = [false, false, false, false];
-    let W = 0, H = 0, RS = 1, forms = null;
+    let W = 0, H = 0, RS = 1, A = 1, forms = [null, null, null, null], lays = [null, null, null, null];
+    const get = (k) => { if (!forms[k]) { lays[k] = measure(k, cv); forms[k] = FORMS[k](N, A, rng(seed * 7 + k * 101), lays[k]); } return forms[k]; };
+    const relayout = () => { forms = [null, null, null, null]; };
     const resize = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return false;
-      if (w === W && h === H && forms) return true;
-      W = w; H = h;
+      if (w === W && h === H) return true;
+      W = w; H = h; A = W / H;
       const d = DPR(); cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0);
-      RS = clamp(H, 330, 700);
-      const A = W / H; forms = FORMS.map((f, k) => f(N, A, rng(seed * 7 + k * 101)));
+      RS = clamp(H, 330, 760); relayout();
       return true;
     };
+    // soft keep-out over the reading text, so no dot ever sits on a sentence or a heading
+    const keep = (x, y, mk) => {
+      let f = 1;
+      for (let j = 0; j < mk.length; j++) {
+        const m = mk[j], dx = Math.max(m[0] - x, x - m[2]), dy = Math.max(m[1] - y, y - m[3]), d = Math.max(dx, dy);
+        if (d < .02) f = Math.min(f, d <= 0 ? 0 : d / .02);
+      }
+      return f;
+    };
+    const restart = () => { inPair.fill(false); };
+    // the field makes way around the pointer (a soft push, translate only)
+    let mx = 0, my = 0, ms = 0;
+    const ptr = (x, y, st) => { mx = x; my = y; ms = st; };
     // a, b: formations; m: 0..1 morph from a to b; t: seconds; now: clock for ages (fix = a fixed age for still frames)
     const render = (a, b, m, t, now, fix) => {
-      if (!forms && !resize()) return;
+      if (!resize()) return;
       if (b === a) m = 0;
       for (let k = 0; k < 4; k++) {
         const isIn = k === a || (k === b && m > .001);
         if (isIn && !inPair[k]) born[k] = now;
         inPair[k] = isIn;
       }
-      const FA = forms[a], FB = forms[b];
+      const FA = get(a), FB = m > 0 ? get(b) : FA, ma = lays[a].mk, mb = lays[b] ? lays[b].mk : ma;
       FA.fill(t, fix != null ? fix : now - born[a]);
       if (m > 0) FB.fill(t, fix != null ? fix : now - born[b]);
       for (let i = 0; i < N; i++) {
-        let x = FA.X[i], y = FA.Y[i], r = FA.R[i], al = FA.AL[i], g = FA.G[i], l = FA.L[i];
+        let x = FA.X[i], y = FA.Y[i], r = FA.R[i], al = FA.AL[i], g = FA.G[i], l = FA.L[i], q = 0;
         if (m > 0) {
-          const q = m >= 1 ? 1 : sm((m - dl[i] * .4) / .6), off = Math.sin(Math.PI * q) * arc[i];
+          q = m >= 1 ? 1 : sm((m - dl[i] * .4) / .6); const off = Math.sin(Math.PI * q) * arc[i];
           x += (FB.X[i] - x) * q + off * .5; y += (FB.Y[i] - y) * q - off;
           r += (FB.R[i] - r) * q; al += (FB.AL[i] - al) * q; g += (FB.G[i] - g) * q; l += (FB.L[i] - l) * q;
         }
+        if (al > .03) al *= q < .5 ? keep(x, y, ma) : keep(x, y, mb);
+        if (ms > .01) {
+          const dx = x * H - mx, dy = y * H - my, d2 = dx * dx + dy * dy;
+          if (d2 < 12100 && d2 > .01) { const d = Math.sqrt(d2), f = 1 - d / 110, push = f * f * 38 * ms / (d * H); x += dx * push; y += dy * push; }
+        }
+        if (topPx && al > .03) { const e = (y * H - topPx) / 70; al *= e <= 0 ? 0 : e >= 1 ? 1 : e; }
         PX[i] = x * H; PY[i] = y * H; PR[i] = r * RS; PL[i] = l * H; PA[i] = al;
         const lv = Math.min(4, (al * 5) | 0), gc = g > .5 ? 5 : 0;
         BK[i] = al < .04 || PR[i] < .25 ? 255 : gc + lv;
@@ -276,7 +350,7 @@
         ctx.beginPath();
         for (let i = 0; i < N; i++) {
           const x = PX[i], y = PY[i], rr = PR[i], ln = PL[i];
-          // streaks: a bright rounded head and a fainter tapering tail
+          // streaks: a rounded head and a fainter tapering tail
           if (BK[i] === c) {
             if (ln > 1) { const h = ln * .38; ctx.moveTo(x, y - rr); ctx.arc(x, y, rr, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x - h, y + rr); ctx.lineTo(x - h, y - rr); ctx.closePath(); }
             else { ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, TAU); }
@@ -284,17 +358,24 @@
           }
           if (BT[i] === c) { const h = ln * .38, r2 = rr * .8; ctx.moveTo(x - h, y - r2); ctx.lineTo(x - h, y + r2); ctx.lineTo(x - ln, y + r2 * .3); ctx.lineTo(x - ln, y - r2 * .3); ctx.closePath(); n++; }
         }
-        if (n) { ctx.globalAlpha = LV[c % 5]; ctx.fillStyle = COL[c < 5 ? 0 : 1]; ctx.fill(); }
+        if (n) { ctx.globalAlpha = LV[c]; ctx.fillStyle = COL[c < 5 ? 0 : 1]; ctx.fill(); }
       }
       ctx.globalAlpha = 1;
     };
-    return { resize, render, reset: () => { forms = null; W = H = 0; } };
+    return { resize, render, relayout, restart, ptr, reset: () => { relayout(); W = H = 0; } };
   };
 
-  const vs = $("[data-ab-vs]"), val = $(".ab-val"), items = $$(".ab-vs-item", vs), stage = $(".ab-vs-stage", vs);
-  const steps = $$(".ab-vs-steps button", vs), bars = steps.map((b) => $("i", b)), sfig = $(".ab-vs-sfig > span", stage), cntB = $(".ab-vs-cnt b", stage);
-  const FIGS = items.map((li) => $(".ab-vs-fig", li).textContent);
-  const wis = items.map((li) => $$(".ab-vs-wi", li)), nums = items.map((li) => $(".ab-vs-n", li));
+  const vs = $("[data-ab-vs]"), val = $(".ab-val"), items = $$(".ab-vs-item", vs), cvS = $(".ab-vs-cv", vs), head = $(".ab-vs-head", vs), stepsEl = $(".ab-vs-steps", vs);
+  const steps = $$("button", stepsEl), bars = steps.map((b) => $("i", b));
+  // the giant word: one span per letter, plus a zero-size mark that sits exactly on the baseline
+  const wis = items.map((li) => {
+    const wm = $(".ab-vs-wm", li), word = wm.textContent.trim();
+    wm.textContent = "";
+    const out = [...word].map((ch) => { const s = document.createElement("span"); s.className = "ab-vs-wi"; s.textContent = ch; wm.append(s); return s; });
+    const bl = document.createElement("i"); bl.className = "ab-vs-bl"; bl.setAttribute("aria-hidden", "true"); wm.append(bl);
+    return out;
+  });
+  const nums = items.map((li) => $(".ab-vs-n", li));
   const splitW = (p) => {
     const out = [];
     const walk = (node) => [...node.childNodes].forEach((n) => {
@@ -313,8 +394,37 @@
   };
   const tws = items.map((li) => splitW($(".ab-vs-t", li)));
 
-  const stageF = Field($("canvas", stage), 380, 11);
-  const tiles = items.map((li, k) => ({ k, el: $(".ab-vs-tile", li), f: Field($(".ab-vs-tile canvas", li), 260, 23 + k), vis: false, drawn: false }));
+  // read the real type into canvas units
+  const CAP = .727; // Inter Tight cap height
+  const measure = (k, cv) => {
+    const c = cv.getBoundingClientRect(), H = c.height || 1, li = items[k], u = (v) => v / H;
+    const ls = wis[k], a = ls[0].getBoundingClientRect(), b = ls[ls.length - 1].getBoundingClientRect();
+    const w = $(".ab-vs-w", li), fs = parseFloat(getComputedStyle(w).fontSize) || 100;
+    const base = $(".ab-vs-bl", li).getBoundingClientRect().top - c.top;
+    const tr = $(".ab-vs-t", li).getBoundingClientRect(), ls2 = ls[ls.length - 1];
+    const R = (r) => [u(r.left - c.left), u(r.top - c.top), u(r.right - c.left), u(r.bottom - c.top)];
+    const st = R(tr), mk = [st];
+    const L = { ph: c.width < 760, wx0: u(a.left - c.left), wx1: u(b.right - c.left - parseFloat(getComputedStyle(ls2).letterSpacing || 0)), wb: u(base), wt: u(base - fs * CAP), sx0: st[0], sy0: st[1], sx1: st[2], st: st[1], sb: st[3], hb: .02, fb: .98, hx0: 99, mk };
+    if (cv === cvS) {
+      const hr = head.getBoundingClientRect(), h2 = $("h2", head).getBoundingClientRect(), sr = stepsEl.getBoundingClientRect();
+      L.hb = u(hr.bottom - c.top); L.fb = u(sr.top - c.top); L.hx0 = u(h2.left - c.left);
+      mk.push(R(hr), R(sr));
+    } else {
+      const n = nums[k].getBoundingClientRect(); mk.push(R(n));
+    }
+    return L;
+  };
+
+  const stageF = Field(cvS, 560, 11, measure, 64);
+  const scenes = items.map((li, k) => {
+    const cv = $(".ab-vs-scv", li);
+    return { k, el: li, cv, f: Field(cv, isPhone() ? 230 : 380, 23 + k, (kk, c) => measure(k, c)), vis: false, drawn: false };
+  });
+  let pX = 0, pY = 0, pOn = false, pS = 0;
+  if (fine) {
+    vs.addEventListener("pointermove", (e) => { pX = e.clientX; pY = e.clientY; pOn = true; }, { passive: true });
+    vs.addEventListener("pointerleave", () => { pOn = false; });
+  }
   let stageOn = false, stageVis = false, pinST = null, target = 0, cur = 0, active = -1, lastT = 0;
   const HOLD = .75, UNITS = 4 * HOLD + 3;
   const mapP = (p) => {
@@ -323,68 +433,84 @@
     return 3;
   };
 
+  // each word arrives in its own character: Ambition climbs letter by letter, Speed snaps in fast,
+  // People gathers from the middle outward, Honesty opens from both ends
+  const IN = [
+    { stagger: .06, duration: 1.05, from: "start" },
+    { stagger: .028, duration: .62, from: "start" },
+    { stagger: { each: .065, from: "center" }, duration: 1 },
+    { stagger: { each: .07, from: "edges" }, duration: 1 },
+  ];
   const show = (k, instant) => {
     const p = active, dir = p < 0 || k > p ? 1 : -1;
     active = k;
     steps.forEach((b, i) => b.classList.toggle("is-on", i === k));
-    cntB.textContent = "0" + (k + 1);
     items.forEach((li, i) => li.classList.toggle("is-on", i === k));
     if (instant || p < 0) {
-      items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], nums[i], ...tws[i]]); gsap.set(li, { autoAlpha: i === k ? 1 : 0 }); gsap.set(wis[i], { yPercent: i === k ? 0 : 110 }); gsap.set([nums[i], ...tws[i]], { opacity: 1, y: 0 }); });
-      sfig.textContent = FIGS[k];
+      items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], ...tws[i]]); gsap.set(li, { visibility: i === k ? "visible" : "hidden" }); gsap.set(wis[i], { yPercent: i === k ? 0 : 110 }); gsap.set(tws[i], { opacity: 1, y: 0 }); });
       return;
     }
-    items.forEach((li, i) => { if (i !== k && i !== p) { gsap.killTweensOf([li, ...wis[i]]); gsap.set(li, { autoAlpha: 0 }); } });
-    gsap.to(wis[p], { yPercent: -110 * dir, duration: .55, stagger: .04, ease: "expo.in", overwrite: true });
-    gsap.to([nums[p], ...tws[p]], { opacity: 0, y: -8 * dir, duration: .3, ease: "power2.in", overwrite: true });
-    gsap.to(items[p], { autoAlpha: 0, duration: .01, delay: .56, overwrite: true });
-    gsap.set(items[k], { autoAlpha: 1, overwrite: true });
-    gsap.fromTo(wis[k], { yPercent: 110 * dir }, { yPercent: 0, duration: 1, delay: .32, stagger: .07, ease: "expo.out", overwrite: true });
-    gsap.fromTo(nums[k], { opacity: 0, y: 10 * dir }, { opacity: 1, y: 0, duration: .7, delay: .4, ease: "expo.out", overwrite: true });
-    gsap.fromTo(tws[k], { opacity: 0, y: 14 * dir }, { opacity: 1, y: 0, duration: .8, delay: .48, stagger: .022, ease: "expo.out", overwrite: true });
-    gsap.fromTo(sfig, { yPercent: 0 }, { yPercent: -110, duration: .3, ease: "power2.in", overwrite: true, onComplete: () => { sfig.textContent = FIGS[k]; gsap.fromTo(sfig, { yPercent: 110 }, { yPercent: 0, duration: .6, ease: "expo.out" }); } });
+    items.forEach((li, i) => { if (i !== k && i !== p) { gsap.killTweensOf([li, ...wis[i]]); gsap.set(li, { visibility: "hidden" }); } });
+    gsap.to(wis[p], { yPercent: -110 * dir, duration: .5, stagger: { each: .03, from: dir > 0 ? "start" : "end" }, ease: "expo.in", overwrite: true });
+    gsap.to(tws[p], { opacity: 0, y: -8 * dir, duration: .3, ease: "power2.in", overwrite: true });
+    gsap.set(items[p], { visibility: "hidden", delay: .62 });
+    gsap.set(items[k], { visibility: "visible", overwrite: true });
+    const s = IN[k];
+    gsap.fromTo(wis[k], { yPercent: 110 * dir }, { yPercent: 0, duration: s.duration, delay: .3, stagger: s.stagger, ease: "expo.out", overwrite: true });
+    gsap.fromTo(tws[k], { opacity: 0, y: 14 * dir }, { opacity: 1, y: 0, duration: .8, delay: .5, stagger: .02, ease: "expo.out", overwrite: true });
   };
   const lastBar = [-1, -1, -1, -1];
   const tick = () => {
-    const nowMs = performance.now(), t = nowMs / 1000, dt = Math.min(.05, lastT ? t - lastT : .016);
+    const t = performance.now() / 1000, dt = Math.min(.05, lastT ? t - lastT : .016);
     lastT = t;
-    if (stageOn && stageVis) {
+    if (stageOn) {
+      if (!stageVis) return;
       cur += (target - cur) * (1 - Math.exp(-dt * 7));
+      pS += ((pOn ? 1 : 0) - pS) * (1 - Math.exp(-dt * 4));
+      if (pS > .01) { const r = cvS.getBoundingClientRect(); stageF.ptr(pX - r.left, pY - r.top, pS); } else stageF.ptr(0, 0, 0);
       if (Math.abs(target - cur) < .0006) cur = target;
       const a = Math.min(3, Math.floor(cur)), m = a >= 3 ? 0 : cur - a;
       stageF.render(a, Math.min(3, a + 1), m, t, t);
       const k = Math.round(cur);
       if (k !== active) show(k);
       for (let j = 0; j < 4; j++) { const f = clamp(cur - j + 1, 0, 1); if (Math.abs(f - lastBar[j]) > .002) { bars[j].style.transform = `scaleX(${f.toFixed(3)})`; lastBar[j] = f; } }
-    } else if (!stageOn) {
-      for (const ti of tiles) if (ti.vis) ti.f.render(ti.k, ti.k, 0, t, t);
+    } else {
+      for (const sc of scenes) if (sc.vis) sc.f.render(sc.k, sc.k, 0, t, t);
     }
   };
 
-  const tileIO = new IntersectionObserver((es) => es.forEach((e) => {
-    const ti = tiles.find((x) => x.el === e.target);
-    ti.vis = e.isIntersecting && !reduce;
-    if (e.isIntersecting && reduce && !ti.drawn) { ti.drawn = true; ti.f.resize(); ti.f.render(ti.k, ti.k, 0, 3.3, 0, 99); }
-  }), { rootMargin: "60px 0px" });
-  tiles.forEach((ti) => tileIO.observe(ti.el));
-  new IntersectionObserver(([e]) => { stageVis = e.isIntersecting; }, { rootMargin: "40px 0px" }).observe(stage);
+  // scenes (phones, tablets, reduced motion): each field runs only while its scene is on screen, and replays as it comes back
+  const sceneIO = new IntersectionObserver((es) => es.forEach((e) => {
+    const sc = scenes.find((x) => x.el === e.target);
+    if (stageOn) { sc.vis = false; return; }
+    if (e.isIntersecting && !sc.vis) sc.f.restart();
+    sc.vis = e.isIntersecting && !reduce;
+    if (e.isIntersecting && reduce && !sc.drawn) { sc.drawn = true; sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); }
+  }), { rootMargin: "0px" });
+  scenes.forEach((sc) => sceneIO.observe(sc.el));
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !stageVis) stageF.restart(); stageVis = e.isIntersecting; }, { rootMargin: "40px 0px" }).observe(cvS);
+  // once the real fonts are in, the type has its final metrics: lay the formations out again
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stageF.relayout(); scenes.forEach((sc) => { sc.f.relayout(); if (reduce && sc.drawn) sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); }); });
 
-  if (!reduce) {
+  if (reduce) {
+    gsap.set(wis.flat(), { yPercent: 0 });
+  } else {
     gsap.ticker.add(tick);
     ST.matchMedia({
       "(min-width: 901px)": () => {
         stageOn = true; vs.classList.add("is-stage"); val.classList.add("is-staged");
+        scenes.forEach((sc) => { sc.vis = false; });
         active = -1; show(0, true);
         pinST = ST.create({
           trigger: vs, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.4), pin: true, anticipatePin: 1,
           onUpdate: (s) => { target = mapP(s.progress); },
-          onRefresh: (s) => { target = cur = mapP(s.progress); stageF.resize(); if (active !== Math.round(cur)) show(Math.round(cur), true); },
+          onRefresh: (s) => { target = cur = mapP(s.progress); stageF.reset(); if (active !== Math.round(cur)) show(Math.round(cur), true); },
         });
         return () => {
           stageOn = false; pinST = null; active = -1;
           vs.classList.remove("is-stage"); val.classList.remove("is-staged");
-          items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], nums[i], ...tws[i]]); gsap.set([li, ...wis[i], nums[i], ...tws[i]], { clearProps: "all" }); });
-          tiles.forEach((ti) => ti.f.reset());
+          items.forEach((li, i) => { gsap.killTweensOf([li, ...wis[i], ...tws[i]]); gsap.set([li, ...wis[i], ...tws[i]], { clearProps: "all" }); });
+          scenes.forEach((sc) => { sc.f.reset(); sceneIO.unobserve(sc.el); sceneIO.observe(sc.el); });
         };
       },
     });
@@ -403,9 +529,16 @@
       if (TF.lenis) TF.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
       pinST.update();
     });
-    let rw0 = innerWidth, rT;
-    addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (innerWidth === rw0) return; rw0 = innerWidth; stageF.resize(); tiles.forEach((ti) => ti.f.resize()); }, 160); });
   }
+  let rw0 = innerWidth, rh0 = innerHeight, rT;
+  addEventListener("resize", () => {
+    clearTimeout(rT);
+    rT = setTimeout(() => {
+      if (innerWidth === rw0 && (innerHeight === rh0 || isPhone())) return; // ignore the phone address bar
+      rw0 = innerWidth; rh0 = innerHeight;
+      stageF.reset(); scenes.forEach((sc) => { sc.f.reset(); if (reduce && sc.drawn) sc.f.render(sc.k, sc.k, 0, 3.3, 0, 99); });
+    }, 160);
+  });
 
   /* ================= angels: real photos that develop once from a halftone print ================= */
   // at rest every card is simply the photo. Shortly before a card scrolls in it becomes a gold print, and as it enters

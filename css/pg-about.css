@@ -79,71 +79,76 @@ body.pg-about {
 @keyframes ab-drip { 0% { transform: translateY(-100%); } 55% { transform: none; } 100% { transform: translateY(100%); } }
 
 /* ================= values ================= */
-/* Base layout (phones, reduced motion): four living tiles. On desktop the script turns the block into one pinned stage (.is-stage). */
-.pg-about .ab-val { position: relative; padding: clamp(110px, 15vh, 180px) 0 clamp(90px, 12vh, 140px); }
+/* No frame anywhere. One particle field lives on the page itself (dark gold, ink and shadow dots on the cream) and re-forms
+   around a giant centred word for each value. The canvas sits above the word and below the reading text, so the ink dots
+   vanish into the letters and the gold ones cross over them: the field weaves through the type.
+   Base layout (phones, tablets, reduced motion): four free scenes down the page, each with its own field bleeding to both edges.
+   Desktop: the script pins the block as one full-viewport stage (.is-stage). */
+.pg-about .ab-val { position: relative; padding: clamp(100px, 14vh, 170px) 0 clamp(70px, 10vh, 120px); }
 .pg-about .ab-val.is-staged { padding-top: 0; }
-.pg-about .ab-vs-head { margin-bottom: clamp(44px, 6vh, 72px); }
-.pg-about .ab-val-h { max-width: 9em; }
-.pg-about .ab-vs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 6vw, 84px) clamp(16px, 2vw, 28px); }
-.pg-about .ab-vs-item { position: relative; min-width: 0; }
+.pg-about .ab-vs { position: relative; isolation: isolate; }
+.pg-about .ab-vs-cv { display: none; }
+.pg-about .ab-vs-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pg-about .ab-val-h { font-size: clamp(40px, 6.4vw, 104px); }
+/* "us": italic gold. background-clip:text only paints inside the box, so pad it past the italic overhang and cancel with margins */
+.pg-about .ab-val-h .ln { padding: 0 .1em .12em; margin: 0 -.1em -.12em; }
+.pg-about .ab-val-h .gold-text { display: inline-block; padding: .02em .12em .1em .04em; margin: -.02em -.12em -.1em -.04em; }
 
-/* the dark frames: a dotted ground, a low gold glow, crosshair corners */
-.pg-about .ab-vs-tile, .pg-about .ab-vs-stage {
-  position: relative; overflow: hidden; border-radius: 26px; isolation: isolate;
-  background:
-    radial-gradient(90% 70% at 50% 108%, rgba(213, 179, 84, .16), transparent 62%),
-    radial-gradient(rgba(243, 240, 232, .075) 1px, transparent 1.4px) 0 0 / 26px 26px,
-    #0a0c13;
-  box-shadow: 0 40px 80px -50px rgba(7, 8, 13, .55);
+.pg-about .ab-vs-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pg-about .ab-vs-item { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(150px, 40vw, 280px) 0 clamp(90px, 26vw, 180px); }
+.pg-about .ab-vs-scv {
+  position: absolute; z-index: 1; top: -10vw; bottom: -10vw; left: 50%; width: 100vw; margin-left: -50vw; height: calc(100% + 20vw); display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
 }
-.pg-about .ab-vs-tile { aspect-ratio: 4 / 3; margin-bottom: 26px; }
-.pg-about .ab-vs-tile canvas, .pg-about .ab-vs-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pg-about .ab-vs-c { position: absolute; z-index: 1; width: 14px; height: 14px; border: 0 solid rgba(213, 179, 84, .8); pointer-events: none; }
-.pg-about .ab-vs-c1 { left: 16px; top: 16px; border-width: 1.5px 0 0 1.5px; }
-.pg-about .ab-vs-c2 { right: 16px; top: 16px; border-width: 1.5px 1.5px 0 0; }
-.pg-about .ab-vs-c3 { right: 16px; bottom: 16px; border-width: 0 1.5px 1.5px 0; }
-.pg-about .ab-vs-c4 { left: 16px; bottom: 16px; border-width: 0 0 1.5px 1.5px; }
-.pg-about .ab-vs-fig { position: absolute; z-index: 1; left: 40px; bottom: 15px; font-size: 10.5px; color: rgba(243, 240, 232, .5); white-space: nowrap; }
-
-.pg-about .ab-vs-n { color: var(--fg-3); font-size: 11px; }
+.pg-about .ab-vs-n { position: relative; z-index: 2; color: var(--fg-3); font-size: 11px; margin-bottom: clamp(14px, 2vw, 22px); }
 .pg-about .ab-vs-n b { color: var(--ab-gold-ink); font-weight: 500; }
-.pg-about .ab-vs-w { margin: 12px 0 14px; font: 600 clamp(46px, 5.2vw, 88px)/.86 var(--f-sans); letter-spacing: -.058em; text-transform: uppercase; color: var(--ab-ink); }
-.pg-about .ab-vs-wm { display: block; overflow: hidden; padding: .06em 0 .08em; margin: -.06em 0 -.08em; }
+/* the giant word: every value shares one size, so the baseline (the ceiling) never moves */
+.pg-about .ab-vs-w {
+  position: relative; z-index: 0; max-width: 100%;
+  font: 600 var(--ab-vw, min(19.5vw, 26svh))/.8 var(--f-sans); letter-spacing: -.062em; text-transform: uppercase; color: var(--ab-ink);
+}
+.pg-about .ab-vs-wm { display: inline-block; white-space: nowrap; overflow: hidden; padding: .1em .122em .1em .06em; margin: -.1em -.06em -.1em; }
 .pg-about .ab-vs-wi { display: inline-block; }
-.pg-about .ab-vs-t { max-width: 25em; font: 500 clamp(15px, 1.2vw, 18px)/1.45 var(--f-sans); letter-spacing: -.012em; color: var(--fg-2); text-wrap: pretty; }
+.pg-about .ab-vs-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.pg-about .ab-vs-t {
+  position: relative; z-index: 2; max-width: 27em; margin-top: clamp(22px, 3.6vh, 40px);
+  font: 500 clamp(16px, 1.36vw, 22px)/1.42 var(--f-sans); letter-spacing: -.014em; color: var(--fg-2); text-wrap: balance;
+}
 .pg-about .ab-vs-t em { font-size: 1.14em; letter-spacing: 0; color: var(--ab-gold-ink); }
 .pg-about .ab-vs-tw { display: inline-block; }
-.pg-about .ab-vs-steps, .pg-about .ab-vs-stage, .pg-about .ab-vs-big { display: none; }
-.pg-about .is-stage .ab-vs-big { display: block; overflow: hidden; margin-bottom: -.02em; padding-top: .04em; font: 500 clamp(120px, 14vw, 230px)/.8 var(--f-sans); letter-spacing: -.07em; color: transparent; -webkit-text-stroke: 1.2px rgba(154, 108, 20, .5); }
-.pg-about .is-stage .ab-vs-n { display: none; }
+.pg-about .ab-vs-steps { display: none; }
 
-/* ---- desktop: one pinned stage ---- */
+/* ---- desktop: one pinned, full-viewport stage ---- */
 .pg-about .ab-vs.is-stage { height: 100vh; height: 100svh; }
-.pg-about .is-stage .ab-vs-in {
-  height: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 76px);
-  padding-top: clamp(96px, 13vh, 122px); padding-bottom: clamp(26px, 4.5vh, 44px);
+/* a quiet page grid and a low warm glow, both static */
+.pg-about .ab-vs.is-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46% 38% at 50% 50%, rgba(213, 179, 84, .14), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 calc((100% - 1px) / 6), rgba(11, 15, 26, .05) calc((100% - 1px) / 6) calc((100% - 1px) / 6 + 1px));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
 }
-.pg-about .is-stage .ab-vs-copy { display: flex; flex-direction: column; min-height: 0; }
-.pg-about .is-stage .ab-vs-head { margin-bottom: auto; }
-.pg-about .is-stage .ab-val-h { font-size: clamp(40px, 4.2vw, 72px); margin-top: 16px; }
-.pg-about .is-stage .ab-vs-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
-.pg-about .is-stage .ab-vs-item { grid-area: 1 / 1; align-self: end; }
-.pg-about .is-stage .ab-vs-tile { display: none; }
-.pg-about .is-stage .ab-vs-w { font-size: clamp(58px, 7.1vw, 122px); margin: 16px 0 20px; }
-.pg-about .is-stage .ab-vs-t { font-size: clamp(16px, 1.32vw, 20px); max-width: 24em; min-height: 2.9em; }
-.pg-about .is-stage .ab-vs-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: clamp(28px, 5vh, 54px); }
+.pg-about .is-stage .ab-vs-cv { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.pg-about .is-stage .ab-vs-in {
+  height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center;
+  padding-top: clamp(94px, 12.6vh, 128px); padding-bottom: clamp(22px, 4.2vh, 42px);
+}
+.pg-about .is-stage .ab-val-h { font-size: clamp(30px, 3.05vw, 58px); margin-top: clamp(12px, 1.8vh, 18px); white-space: nowrap; }
+.pg-about .is-stage .ab-val-h .ln { display: inline-block; }
+.pg-about .is-stage .ab-vs-list { width: 100%; align-content: center; }
+.pg-about .is-stage .ab-vs-item { grid-area: 1 / 1; align-self: start; padding: 0; visibility: hidden; }
+.pg-about .is-stage .ab-vs-scv, .pg-about .is-stage .ab-vs-n { display: none; }
+.pg-about .is-stage .ab-vs-t { min-height: 2.84em; }
+.pg-about .is-stage .ab-vs-steps { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); width: min(100%, 820px); }
 .pg-about .ab-vs-steps button {
-  position: relative; display: flex; gap: 8px; align-items: baseline; padding: 14px 0 2px; border: 0; border-top: 1px solid var(--line);
-  background: none; font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); text-align: left; cursor: pointer; transition: color .4s;
+  position: relative; display: flex; justify-content: center; gap: 9px; align-items: baseline; padding: 15px 0 4px; border: 0; border-top: 1px solid var(--line);
+  background: none; font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); cursor: pointer; transition: color .4s;
 }
 .pg-about .ab-vs-steps button b { color: var(--ab-gold-ink); font-weight: 500; }
 .pg-about .ab-vs-steps button i { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ab-gold-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .pg-about .ab-vs-steps button.is-on, .pg-about .ab-vs-steps button:hover { color: var(--fg); }
-.pg-about .is-stage .ab-vs-stage { display: block; min-height: 0; border-radius: 30px; }
-.pg-about .ab-vs-sfig { left: 42px; bottom: 16px; overflow: hidden; }
-.pg-about .ab-vs-sfig > span { display: inline-block; }
-.pg-about .ab-vs-cnt { position: absolute; z-index: 1; right: 42px; top: 16px; font-size: 10.5px; color: rgba(243, 240, 232, .5); }
-.pg-about .ab-vs-cnt b { color: var(--gold); font-weight: 500; }
 
 /* trusted by: a calm strip under the values */
 .pg-about .ab-trust {
@@ -274,13 +279,6 @@ body.pg-about {
   .pg-about .ab-idx { gap: 16px; }
   .pg-about .ab-idx a { flex-direction: column; gap: 4px; }
 
-  .pg-about .ab-vs-list { grid-template-columns: minmax(0, 1fr); gap: 56px; }
-  .pg-about .ab-vs-tile { border-radius: 20px; margin-bottom: 20px; }
-  .pg-about .ab-vs-c1, .pg-about .ab-vs-c2 { top: 12px; } .pg-about .ab-vs-c3, .pg-about .ab-vs-c4 { bottom: 12px; }
-  .pg-about .ab-vs-c1, .pg-about .ab-vs-c4 { left: 12px; } .pg-about .ab-vs-c2, .pg-about .ab-vs-c3 { right: 12px; }
-  .pg-about .ab-vs-fig { left: 34px; bottom: 11px; font-size: 9.5px; }
-  .pg-about .ab-vs-w { font-size: clamp(44px, 13vw, 60px); margin: 10px 0 12px; }
-  .pg-about .ab-vs-t { font-size: 16px; }
   .pg-about .ab-trust { grid-template-columns: minmax(0, 1fr); padding-top: 26px; }
   .pg-about .ab-logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
   .pg-about .ab-logos li { height: 54px; }
@@ -320,10 +318,6 @@ body.pg-about main > section { overflow-x: clip; }
 /* angels: black and white at rest, colour on hover. A grayscale copy sits over the colour photo and only its opacity animates */
 .pg-about .ab-loupe img.ab-bw { filter: grayscale(1) contrast(1.05); opacity: 1; transition: opacity .7s var(--e-out), transform 1.1s var(--e-out); }
 .pg-about .ab-card:hover .ab-loupe img.ab-bw, .pg-about .ab-card:focus-within .ab-loupe img.ab-bw { opacity: 0; }
-/* values stage: the current value (big number, word, sentence) sits centred in the column between the heading and the steps */
-.pg-about .is-stage .ab-vs-head { margin-bottom: clamp(18px, 3vh, 36px); }
-.pg-about .is-stage .ab-vs-list { flex: 1 1 auto; align-content: center; padding-top: 0; }
-.pg-about .is-stage .ab-vs-item { align-self: center; }
 /* "payments": the gold gradient (background-clip:text) only paints inside the word's box, so the p and y tails were cut.
    Extend the painted box past the descenders and the italic overhang, cancelled by equal negative margins so nothing moves. */
 .pg-about .ab-m-pay { padding: .12em .12em .42em .12em; margin: -.12em -.12em -.42em -.12em; }

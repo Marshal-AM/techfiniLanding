@@ -85,60 +85,48 @@
   <div class="ab-fly" aria-hidden="true"><img src="assets/pg/about/team-office.webp" alt="" width="1600" height="1200"></div>
 </section>
 
-<!-- ============ values: one dark stage where a single field of gold particles re-forms into each value ============ -->
+<!-- ============ values: no frame. One field of particles lives on the page itself, re-forming around a giant word for each value ============ -->
 <section class="ab-val" id="values" data-theme="light" aria-labelledby="ab-val-h">
   <div class="ab-vs" data-ab-vs>
+    <canvas class="ab-vs-cv" aria-hidden="true"></canvas>
     <div class="wrap ab-vs-in">
-      <div class="ab-vs-copy">
-        <div class="ab-vs-head">
-          <p class="mono kicker"><i></i>Values</p>
-          <h2 class="h2 ab-val-h" id="ab-val-h"><span class="ln"><span class="ln-in">Values that</span></span> <span class="ln"><span class="ln-in">define <em class="serif gold-text">us</em></span></span></h2>
-        </div>
-
-        <ol class="ab-vs-list">
-          <li class="ab-vs-item" data-k="0">
-            <div class="ab-vs-tile" aria-hidden="true"><canvas></canvas><i class="ab-vs-c ab-vs-c1"></i><i class="ab-vs-c ab-vs-c2"></i><i class="ab-vs-c ab-vs-c3"></i><i class="ab-vs-c ab-vs-c4"></i><span class="mono ab-vs-fig">Fig. 01 · Past the ceiling</span></div>
-            <span class="ab-vs-big" aria-hidden="true"><span class="ab-vs-wi">01</span></span>
-            <p class="mono ab-vs-n" aria-hidden="true"><b>01</b> / 04</p>
-            <h3 class="ab-vs-w"><span class="ab-vs-wm"><span class="ab-vs-wi">Ambition</span></span></h3>
-            <p class="ab-vs-t">We’re driven by the thought, <em class="serif">“if they can, why can’t us?”</em></p>
-          </li>
-          <li class="ab-vs-item" data-k="1">
-            <div class="ab-vs-tile" aria-hidden="true"><canvas></canvas><i class="ab-vs-c ab-vs-c1"></i><i class="ab-vs-c ab-vs-c2"></i><i class="ab-vs-c ab-vs-c3"></i><i class="ab-vs-c ab-vs-c4"></i><span class="mono ab-vs-fig">Fig. 02 · Full speed</span></div>
-            <span class="ab-vs-big" aria-hidden="true"><span class="ab-vs-wi">02</span></span>
-            <p class="mono ab-vs-n" aria-hidden="true"><b>02</b> / 04</p>
-            <h3 class="ab-vs-w"><span class="ab-vs-wm"><span class="ab-vs-wi">Speed</span></span></h3>
-            <p class="ab-vs-t">We’re decisive and action oriented, and believe in <em class="serif">moving quickly</em></p>
-          </li>
-          <li class="ab-vs-item" data-k="2">
-            <div class="ab-vs-tile" aria-hidden="true"><canvas></canvas><i class="ab-vs-c ab-vs-c1"></i><i class="ab-vs-c ab-vs-c2"></i><i class="ab-vs-c ab-vs-c3"></i><i class="ab-vs-c ab-vs-c4"></i><span class="mono ab-vs-fig">Fig. 03 · Growing together</span></div>
-            <span class="ab-vs-big" aria-hidden="true"><span class="ab-vs-wi">03</span></span>
-            <p class="mono ab-vs-n" aria-hidden="true"><b>03</b> / 04</p>
-            <h3 class="ab-vs-w"><span class="ab-vs-wm"><span class="ab-vs-wi">People</span></span></h3>
-            <p class="ab-vs-t">We believe in <em class="serif">investing in people</em> and fostering growth as the company grows</p>
-          </li>
-          <li class="ab-vs-item" data-k="3">
-            <div class="ab-vs-tile" aria-hidden="true"><canvas></canvas><i class="ab-vs-c ab-vs-c1"></i><i class="ab-vs-c ab-vs-c2"></i><i class="ab-vs-c ab-vs-c3"></i><i class="ab-vs-c ab-vs-c4"></i><span class="mono ab-vs-fig">Fig. 04 · Open by default</span></div>
-            <span class="ab-vs-big" aria-hidden="true"><span class="ab-vs-wi">04</span></span>
-            <p class="mono ab-vs-n" aria-hidden="true"><b>04</b> / 04</p>
-            <h3 class="ab-vs-w"><span class="ab-vs-wm"><span class="ab-vs-wi">Honesty</span></span></h3>
-            <p class="ab-vs-t">We bring our real selves to work and create an environment where <em class="serif">the best ideas win</em></p>
-          </li>
-        </ol>
-
-        <div class="ab-vs-steps mono" aria-label="Values">
-          <button type="button" data-go="0"><b>01</b>Ambition<i></i></button>
-          <button type="button" data-go="1"><b>02</b>Speed<i></i></button>
-          <button type="button" data-go="2"><b>03</b>People<i></i></button>
-          <button type="button" data-go="3"><b>04</b>Honesty<i></i></button>
-        </div>
+      <div class="ab-vs-head">
+        <p class="mono kicker"><i></i>Values</p>
+        <h2 class="h2 ab-val-h" id="ab-val-h"><span class="ln"><span class="ln-in">Values that</span></span> <span class="ln"><span class="ln-in">define <em class="serif gold-text">us</em></span></span></h2>
       </div>
 
-      <div class="ab-vs-stage" aria-hidden="true">
-        <canvas></canvas>
-        <i class="ab-vs-c ab-vs-c1"></i><i class="ab-vs-c ab-vs-c2"></i><i class="ab-vs-c ab-vs-c3"></i><i class="ab-vs-c ab-vs-c4"></i>
-        <span class="mono ab-vs-fig ab-vs-sfig"><span>Fig. 01 · Past the ceiling</span></span>
-        <span class="mono ab-vs-cnt"><b>01</b> / 04</span>
+      <ol class="ab-vs-list">
+        <li class="ab-vs-item" data-k="0">
+          <canvas class="ab-vs-scv" aria-hidden="true"></canvas>
+          <p class="mono ab-vs-n" aria-hidden="true"><b>01</b> / 04</p>
+          <h3 class="ab-vs-w"><span class="ab-vs-wm">Ambition</span></h3>
+          <p class="ab-vs-t">We’re driven by the thought, <em class="serif">“if they can, why can’t us?”</em></p>
+        </li>
+        <li class="ab-vs-item" data-k="1">
+          <canvas class="ab-vs-scv" aria-hidden="true"></canvas>
+          <p class="mono ab-vs-n" aria-hidden="true"><b>02</b> / 04</p>
+          <h3 class="ab-vs-w"><span class="ab-vs-wm">Speed</span></h3>
+          <p class="ab-vs-t">We’re decisive and action oriented, and believe in <em class="serif">moving quickly</em></p>
+        </li>
+        <li class="ab-vs-item" data-k="2">
+          <canvas class="ab-vs-scv" aria-hidden="true"></canvas>
+          <p class="mono ab-vs-n" aria-hidden="true"><b>03</b> / 04</p>
+          <h3 class="ab-vs-w"><span class="ab-vs-wm">People</span></h3>
+          <p class="ab-vs-t">We believe in <em class="serif">investing in people</em> and fostering growth as the company grows</p>
+        </li>
+        <li class="ab-vs-item" data-k="3">
+          <canvas class="ab-vs-scv" aria-hidden="true"></canvas>
+          <p class="mono ab-vs-n" aria-hidden="true"><b>04</b> / 04</p>
+          <h3 class="ab-vs-w"><span class="ab-vs-wm">Honesty</span></h3>
+          <p class="ab-vs-t">We bring our real selves to work and create an environment where <em class="serif">the best ideas win</em></p>
+        </li>
+      </ol>
+
+      <div class="ab-vs-steps mono" aria-label="Values">
+        <button type="button" data-go="0"><b>01</b>Ambition<i></i></button>
+        <button type="button" data-go="1"><b>02</b>Speed<i></i></button>
+        <button type="button" data-go="2"><b>03</b>People<i></i></button>
+        <button type="button" data-go="3"><b>04</b>Honesty<i></i></button>
       </div>
     </div>
   </div>
