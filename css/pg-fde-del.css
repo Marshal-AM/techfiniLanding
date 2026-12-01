@@ -1,0 +1,109 @@
+/* TechFini · FDE · Deliverables line art (the seven drawings in .fd-del), their frame, and the phone/tablet rail.
+   Layout of the pinned index lives in css/pg-fde.css; motion in js/pg-fde-del.js.
+   Every class inside the drawings is prefixed d- (generated markup), so page-wide short names never reach them. */
+
+/* ---------- one line language ---------- */
+body.pg-fde .fd-del .fd-dw { --k: 1; overflow: visible; }
+body.pg-fde .fd-dw :is(path, rect, circle, ellipse, line) { fill: none; stroke: var(--navy); stroke-width: calc(1.15px * var(--k)); stroke-linecap: round; stroke-linejoin: round; }
+body.pg-fde .fd-dw .fdd-d { stroke-dasharray: 1 2; }
+body.pg-fde .fd-dw .d-t { stroke-width: calc(.75px * var(--k)); stroke-opacity: .48; }
+body.pg-fde .fd-dw .d-m { stroke-width: calc(1.6px * var(--k)); }
+body.pg-fde .fd-dw .d-h { stroke-width: calc(2.6px * var(--k)); }
+body.pg-fde .fd-dw .d-g { stroke: var(--fd-gd); stroke-width: calc(1.5px * var(--k)); }
+body.pg-fde .fd-dw .d-g.d-h, body.pg-fde .fd-dw .d-gw { stroke-width: calc(2.4px * var(--k)); }
+body.pg-fde .fd-dw .d-gt { stroke: var(--fd-gd); stroke-width: calc(.9px * var(--k)); }
+body.pg-fde .fd-dw .d-tdot { stroke-dasharray: .4 2.6; stroke-opacity: .5; }
+/* code tokens on the dark block */
+body.pg-fde .fd-dw .d-iv { stroke: var(--ivory); stroke-opacity: .72; stroke-width: calc(2.3px * var(--k)); }
+body.pg-fde .fd-dw .d-ivd { stroke: var(--ivory); stroke-opacity: .28; stroke-width: calc(.9px * var(--k)); }
+body.pg-fde .fd-dw .d-gl { stroke: var(--fd-g); stroke-width: calc(2.3px * var(--k)); }
+/* fills: d-fl = fill only (never drawn) */
+body.pg-fde .fd-dw .d-fl { stroke: none; }
+body.pg-fde .fd-dw .d-fp, body.pg-fde .fd-dw .d-fpp { fill: var(--paper); }
+body.pg-fde .fd-dw .d-fk { fill: #ede7d8; }
+body.pg-fde .fd-dw .d-fh, body.pg-fde .fd-dw .d-fhh { fill: url(#fdd-hatch); }
+body.pg-fde .fd-dw .d-fg, body.pg-fde .fd-dw .d-fgg { fill: rgba(213, 179, 84, .2); }
+body.pg-fde .fd-dw .d-fgs { fill: var(--fd-gd); }
+body.pg-fde .fd-dw .d-fn { fill: var(--navy); }
+body.pg-fde .fd-dw .d-fgl { fill: var(--fd-gl); }
+body.pg-fde .fd-dw .d-fsoft { opacity: .45; }
+/* type */
+body.pg-fde .fd-dw text { font: 500 6.2px var(--f-mono); letter-spacing: .1em; fill: var(--navy); fill-opacity: .62; stroke: none; }
+body.pg-fde .fd-dw text.d-ts { font-size: 5.4px; }
+body.pg-fde .fd-dw text.d-tx { font-size: 4.8px; letter-spacing: .12em; }
+body.pg-fde .fd-dw text.d-tb { font-size: 6.6px; font-weight: 600; fill-opacity: .9; letter-spacing: .04em; }
+body.pg-fde .fd-dw text.d-tg { fill: var(--fd-gd); fill-opacity: 1; }
+body.pg-fde .fd-dw text.d-tc { text-anchor: middle; }
+body.pg-fde .fd-dw text.d-tr2 { text-anchor: end; }
+body.pg-fde .fd-dw text.d-tn { font-size: 6.4px; font-weight: 600; letter-spacing: 0; }
+body.pg-fde .fd-dw text.d-tr { font-size: 6px; font-weight: 600; letter-spacing: .14em; }
+
+/* ---------- idle loops (start once a drawing has finished; paused off screen and when inactive) ---------- */
+body.pg-fde .fd-dw .d-lp-run { fill: none; stroke: #c99a2e; stroke-width: calc(3.2px * var(--k)); stroke-linecap: round; stroke-dasharray: .07 3; stroke-dashoffset: .07; opacity: 0; }
+body.pg-fde .fd-dw .d-lp-run.d-lp-navy { stroke: var(--navy); stroke-width: calc(2.6px * var(--k)); }
+body.pg-fde .fd-dw .d-lp-run.d-lp-ring { stroke-dasharray: .05 3; stroke-width: calc(3.4px * var(--k)); }
+body.pg-fde .fd-dw.is-live .d-lp-run { animation: fdd-run 2.8s cubic-bezier(.5, 0, .3, 1) infinite; }
+body.pg-fde .fd-dw.is-live .d-lp-run.d-lp-fast { animation-duration: 2.2s; }
+body.pg-fde .fd-dw.is-live .d-lp-run.d-lp-slow { animation-duration: 3.6s; animation-timing-function: linear; }
+body.pg-fde .fd-dw.is-live .d-lp-run.d-lp-ring { animation: fdd-orbit 3.2s linear infinite; }
+body.pg-fde .fd-dw.is-live .d-lp-d1 { animation-delay: .45s; }
+body.pg-fde .fd-dw.is-live .d-lp-d2 { animation-delay: .9s; }
+@keyframes fdd-run { 0% { stroke-dashoffset: .07; opacity: 0; } 5% { opacity: 1; } 52% { opacity: 1; } 58% { stroke-dashoffset: -1; opacity: 0; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes fdd-orbit { 0% { stroke-dashoffset: .05; opacity: 1; } 100% { stroke-dashoffset: -.95; opacity: 1; } }
+
+body.pg-fde .fd-dw.is-live .d-lp-blink { animation: fdd-blink 1.05s steps(1) infinite; }
+@keyframes fdd-blink { 50% { opacity: 0; } }
+
+body.pg-fde .fd-dw .d-lp-spin, body.pg-fde .fd-dw .d-lp-tap, body.pg-fde .fd-dw .d-lp-tick, body.pg-fde .fd-dw .d-lp-bob { transform-box: fill-box; transform-origin: 50% 50%; }
+body.pg-fde .fd-dw.is-live .d-lp-spin { animation: fdd-spin 40s linear infinite; }
+@keyframes fdd-spin { to { transform: rotate(360deg); } }
+
+body.pg-fde .fd-dw .d-lp-tap { opacity: 0; }
+body.pg-fde .fd-dw.is-live .d-lp-tap { animation: fdd-tap 2.6s cubic-bezier(.2, .7, .3, 1) infinite; }
+@keyframes fdd-tap { 0% { transform: scale(.6); opacity: 0; } 8% { opacity: .9; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+
+body.pg-fde .fd-dw.is-live .d-lp-bob { animation: fdd-bob 3.2s ease-in-out infinite alternate; }
+@keyframes fdd-bob { from { transform: translateY(1.5px); } to { transform: translateY(-2.5px); } }
+
+body.pg-fde .fd-dw .d-lp-scan { opacity: 0; }
+body.pg-fde .fd-dw.is-live .d-lp-scan { animation: fdd-scan 6s ease-in-out infinite; }
+@keyframes fdd-scan { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 46% { transform: translateY(80px); opacity: 1; } 54% { transform: translateY(80px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+
+body.pg-fde .fd-dw.is-live .d-lp-tick { animation: fdd-tick 3.6s ease-out infinite; }
+body.pg-fde .fd-dw.is-live .d-lp-t1 { animation-delay: 1.2s; }
+body.pg-fde .fd-dw.is-live .d-lp-t2 { animation-delay: 2.4s; }
+@keyframes fdd-tick { 0% { transform: scale(1); } 6% { transform: scale(1.4); } 20%, 100% { transform: scale(1); } }
+
+body.pg-fde .fd-del:not(.fdd-on) .fd-dw .d-lp,
+body.pg-fde .fd-del.is-pinned .fd-set li:not(.is-act) .fd-dw .d-lp,
+body.pg-fde .fd-del:not(.is-pinned) .fd-set li:not(.fdd-vis) .fd-dw .d-lp { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.pg-fde .fd-dw .d-lp { animation: none !important; }
+}
+
+/* ---------- desktop: the drawing board behind the active drawing ---------- */
+body.pg-fde .fd-del.is-pinned .fd-set-in { isolation: isolate; }
+body.pg-fde .fd-del.is-pinned .fd-dw-frame { z-index: -1; border-radius: 6px; background-color: rgba(251, 250, 246, .7);
+  background-image: radial-gradient(circle, rgba(11, 15, 26, .13) .75px, transparent 1.15px); background-size: 18px 18px; background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(11, 15, 26, .07); }
+
+/* ---------- phones, tablets, short screens: a rail of cards ---------- */
+body.pg-fde .fdd-nav { display: none; }
+body.pg-fde .fd-del:not(.is-pinned) .fd-set { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); padding: 2px var(--gut) 4px; margin: 0 calc(var(--gut) * -1); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+body.pg-fde .fd-del:not(.is-pinned) .fd-set::-webkit-scrollbar { display: none; }
+body.pg-fde .fd-del:not(.is-pinned) .fd-set li { flex: 0 0 min(80vw, 440px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; text-align: left; align-items: stretch; }
+body.pg-fde .fd-del:not(.is-pinned) .fd-set li b { font-size: clamp(21px, 5.6vw, 28px); line-height: 1.1; }
+body.pg-fde .fd-del:not(.is-pinned) .fd-set li .fd-dw { --k: 1.3; order: -1; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 10px; border-radius: 16px; overflow: hidden;
+  background-color: var(--paper); background-image: radial-gradient(circle, rgba(11, 15, 26, .12) .7px, transparent 1.1px); background-size: 14px 14px; background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(11, 15, 26, .08); }
+body.pg-fde .fd-del:not(.is-pinned) .fdd-nav { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+body.pg-fde .fdd-b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px rgba(11, 15, 26, .16); transition: opacity .3s, box-shadow .3s; }
+body.pg-fde .fdd-b:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--fd-gd); }
+body.pg-fde .fdd-b:disabled { opacity: .3; }
+body.pg-fde .fdd-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+body.pg-fde .fdd-ct { flex: none; color: var(--fg-3); font-size: 11px; }
+body.pg-fde .fdd-ct b { color: var(--fd-gd); font-weight: 500; }
+body.pg-fde .fdd-bar { position: relative; flex: 1; height: 1px; background: rgba(11, 15, 26, .14); }
+body.pg-fde .fdd-bar b { position: absolute; inset: 0; background: var(--fd-gd); transform-origin: 0 50%; transform: scaleX(.143); transition: transform .45s var(--e-out, ease); }
+body.pg-fde .fdd-defs { position: absolute; width: 0; height: 0; overflow: hidden; }

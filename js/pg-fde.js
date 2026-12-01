@@ -4,13 +4,14 @@
          lanes and wires up your systems (js/fde-hero-gl.js)
    does: a pinned word wheel turns through the five phases while the point walks the track and loops on after go-live;
          then one table, seen from above, fills with the people in the room
-   helps: six lines fill word by word, each with a live glyph chip; then a pinned tangle of re-keying pulls straight into one workflow
-   how: one engagement builds itself, six sheets on a pinned stage (stacked on phones)
+   helps: one pinned ink stage draws six situations in turn (sketch to flow, a bridge, a product reshaping to its slot, a proof,
+          a pilot scaling to a grid, a live line); then a pinned tangle of re-keying pulls straight into one workflow
+   how: see js/pg-fde-how.js (loaded deferred from the section)
    uc: six plugs slide past (your systems wired through the FDE into a product)
    ways: two sides slide in and meet at the line; ring seals draw for what is agreed at scoping
    del: the drawing set, each deliverable draws itself in line
    care: an infinity of light that never stops
-   gov: a working day at your gate, scrubbed by the clock
+   gov: a working day at your gate (js/pg-fde-gov.js, loaded deferred from the section)
    Animates transform and opacity (and stroke-dashoffset on small strokes). Loops stop off screen. */
 (() => {
   "use strict";
@@ -41,7 +42,7 @@
     const offs = [];
     const tickers = [];
     const addTick = (fn) => { gsap.ticker.add(fn); tickers.push(fn); };
-    offs.push(does(), helps(), how(big), uc(big), ways(), del(big), care(), gov(), faq());
+    offs.push(does(), helps(), uc(big), ways(), del(big), care(), faq());
     return () => { tickers.forEach((f) => gsap.ticker.remove(f)); offs.forEach((f) => f && f()); };
 
     /* ---------------- WHAT AN FDE DOES ---------------- */
@@ -134,24 +135,155 @@
     /* ---------------- WHERE IT HELPS ---------------- */
     function helps() {
       const sec = $(".fd-helps"); if (!sec) return;
-      $$(".fd-sit-t", sec).forEach((h) => {
-        if (!h._split) {
-          h._split = 1;
-          [...h.childNodes].forEach((n) => {
-            if (n.nodeType === 3) {
-              const frag = document.createDocumentFragment();
-              n.textContent.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) frag.append(w); else { const s = document.createElement("span"); s.className = "fd-w"; s.textContent = w; frag.append(s); } });
-              n.replaceWith(frag);
-            } else if (n.classList?.contains("fd-chip")) n.classList.add("fd-w");
-          });
+      const a = situations(sec), b = untangle(sec);
+      return () => { a && a(); b && b(); };
+    }
+
+    /* one ink stage, six situations: each is a drawing whose build is scrubbed by the pin (P = 0..5.6, one unit each);
+       the numeral rolls, the title swaps, the index fills. Reduced motion and very short screens get six still tiles. */
+    function situations(sec) {
+      const box = $("[data-fd-hs]", sec); if (!box) return;
+      const its = $$(".fd-hs-it", box), arts = its.map((li) => $(".fd-hs-art", li)), tts = its.map((li) => $(".fd-hs-t", li));
+      const roll = $(".fd-hs-rl-in", box), btns = $$(".fd-hs-idx button", box), fills = btns.map((b) => $("b", b)), tel = $(".fd-hs-tel em", box);
+      const flat = reduce || innerHeight < 520;
+      box.classList.toggle("is-flat", flat);
+      const io = vis(box, (v) => box.classList.toggle("fd-on", v), "0px");
+      const tls = its.map((li, i) => sceneBuild(li, i));
+      if (flat) {
+        gsap.set([...arts, ...tts], { clearProps: "opacity,transform" });
+        if (reduce) tls.forEach((t) => t.progress(1));
+        else its.forEach((li, i) => { li.classList.add("is-on"); ST.create({ trigger: li, start: "top 82%", once: true, onEnter: () => tls[i].timeScale(.45).play() }); });
+        return () => { io.disconnect(); box.classList.remove("is-flat", "fd-on"); its.forEach((li) => li.classList.remove("is-on")); };
+      }
+      const PM = 5.6, P0 = -.3, S = { pre: -.5, p: P0 }, lastB = its.map(() => -1), lastO = its.map(() => -1), lastT = its.map(() => -9);
+      let act = -1, lastPos = -1;
+      const render = () => {
+        const P = S.p > P0 ? S.p : S.pre;
+        let pos = 0; for (let j = 1; j < 6; j++) pos += sm((P - (j - .58)) / .16);
+        its.forEach((li, i) => {
+          const b = clamp((P - (i - .5)) / .55, 0, 1);
+          if (b !== lastB[i]) { lastB[i] = b; tls[i].progress(b); }
+          const fin = sm((P - (i - .5)) / .12), out = i === 5 ? 0 : sm((P - (i + .42)) / .16), o = fin * (1 - out);
+          if (Math.abs(o - lastO[i]) > .002 || (o !== lastO[i] && (o === 0 || o === 1))) {
+            lastO[i] = o; const a = arts[i];
+            a.style.opacity = o.toFixed(3);
+            a.style.transform = o > .999 ? "none" : `translate3d(0,${((1 - fin) * 26 - out * 26).toFixed(1)}px,0) scale(${(.965 + .035 * fin - .02 * out).toFixed(4)})`;
+            a.style.visibility = o < .002 ? "hidden" : "";
+            li.classList.toggle("is-on", o > .5);
+          }
+          const d = pos - i;
+          if (Math.abs(d - lastT[i]) > .001) {
+            lastT[i] = d; const t = tts[i];
+            t.style.opacity = clamp(1 - Math.abs(d) * 2.5, 0, 1).toFixed(3);
+            t.style.transform = `translate3d(0,${(-d * 48).toFixed(1)}px,0)`;
+          }
+          fills[i].style.transform = `scaleX(${(i < 5 ? clamp(P - (i - .5), 0, 1) : clamp((P - 4.5) / 1.1, 0, 1)).toFixed(3)})`;
+        });
+        if (Math.abs(pos - lastPos) > .0005) { lastPos = pos; roll.style.transform = `translate3d(0,${(-pos * 100 / 6).toFixed(3)}%,0)`; }
+        const a = Math.round(pos);
+        if (a !== act) { act = a; btns.forEach((b, i) => b.classList.toggle("is-on", i === a)); tel.textContent = "0" + (a + 1); }
+        // the scanner wipes the stage through each change of situation
+        let u = -1; for (let j = 1; j < 6; j++) { const k = (P - (j - .66)) / .32; if (k > 0 && k < 1) { u = k; break; } }
+        if (u !== lastU) {
+          lastU = u;
+          sweep.style.opacity = u < 0 ? "0" : Math.sin(Math.PI * u).toFixed(3);
+          if (u >= 0) sweep.style.transform = `translate3d(${(u * (SW + 160)).toFixed(1)}px,0,0)`;
         }
-        const ws = $$(".fd-w", h);
-        if (reduce) { gsap.set(ws, { opacity: 1 }); return; }
-        gsap.fromTo(ws, { opacity: .14 }, { opacity: 1, stagger: .12, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: .6 } });
-        const d = h.nextElementSibling;
-        gsap.fromTo(d, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 62%" } });
-      });
-      return untangle(sec);
+      };
+      const stageEl = $(".fd-hs-stage", box), sweep = $(".fd-hs-sw", box);
+      let SW = stageEl.offsetWidth, lastU = -2;
+      const ro = new ResizeObserver(() => { SW = stageEl.offsetWidth; lastU = -2; render(); }); ro.observe(stageEl);
+      gsap.to(S, { pre: P0, ease: "none", onUpdate: render, scrollTrigger: { trigger: box, start: "top 85%", end: "top top", scrub: .8, refreshPriority: 9.5 } });
+      const tw = gsap.to(S, { p: PM, ease: "none", onUpdate: render, scrollTrigger: { trigger: box, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1, scrub: 1, refreshPriority: 9.5, invalidateOnRefresh: true } });
+      PINS.push(tw.scrollTrigger);
+      const go = (e) => { const i = +e.currentTarget.dataset.go, st = tw.scrollTrigger; TF.scrollTo(Math.round(st.start + ((i + .14 - P0) / (PM - P0)) * (st.end - st.start))); };
+      btns.forEach((b) => b.addEventListener("click", go));
+      render();
+      return () => { io.disconnect(); ro.disconnect(); btns.forEach((b) => b.removeEventListener("click", go)); its.forEach((li) => li.classList.remove("is-on")); };
+    }
+
+    /* each situation's drawing, as a paused 1-second timeline */
+    function sceneBuild(li, i) {
+      const q = (s) => $$(s, li), tl = gsap.timeline({ paused: true });
+      const ft0 = tl.fromTo.bind(tl); // carry a transform origin given in the from-vars into the to-vars
+      tl.fromTo = (t, f, v, at) => ft0(t, f, f.transformOrigin && !v.transformOrigin ? { ...v, transformOrigin: f.transformOrigin } : v, at);
+      const dash = (els, at, dur = .2, o = {}) => tl.fromTo(els, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut", ...o }, at);
+      const fade = (els, at, dur = .08, from = {}, to = {}) => tl.fromTo(els, { opacity: 0, ...from }, { opacity: 1, duration: dur, ease: "power2.out", ...to }, at);
+      const later = { immediateRender: false };
+      const C = { transformOrigin: "50% 50%" };
+      if (i === 0) { // a loose sketch snaps into a clean flow; both sides sign off
+        dash(q(".s1-sk .d"), 0, .26, { stagger: .012 });
+        q(".s1-sk path[data-to]").forEach((p) => { const [x, y] = p.dataset.to.split(" ").map(Number); tl.fromTo(p, { x: 0, y: 0, scale: 1, opacity: 1, ...C }, { x, y, scale: .86, opacity: 0, duration: .2, ease: "power2.in", ...later }, .32); });
+        tl.fromTo(q(".s1-sk .k2"), { opacity: 1 }, { opacity: 0, duration: .14, ...later }, .32);
+        fade(q(".s1-n .nd"), .44, .18, { scale: .55, ...C }, { scale: 1, stagger: .03, ease: "back.out(2.2)" });
+        dash(q(".s1-c .d"), .6, .12, { stagger: .035, ease: "none" });
+        fade(q(".s1-ah path"), .68, .05, {}, { stagger: .035 });
+        dash(q(".s1-br"), .76, .14);
+        fade(q(".s1-lb text"), .82, .1, { y: 6 }, { y: 0, stagger: .03 });
+        dash(q(".s1-ring"), .86, .1);
+        dash(q(".s1-tk"), .93, .07);
+        fade(q(".s1-pkw"), .95, .05);
+      } else if (i === 1) { // two islands, one bridge, packets both ways
+        fade(q(".s2-a"), 0, .24, { x: -50 }, { x: 0, ease: "power3.out" });
+        fade(q(".s2-b"), .05, .24, { x: 50 }, { x: 0, ease: "power3.out" });
+        fade(q(".s2-x"), .22, .1, { scale: .3, ...C }, { scale: 1, ease: "back.out(3)" });
+        tl.fromTo(q(".s2-x"), { opacity: 1, scale: 1 }, { opacity: 0, scale: .5, duration: .08, ...later }, .42);
+        fade(q(".s2-pt rect"), .42, .08, { scale: .3, ...C }, { scale: 1, stagger: .03 });
+        dash(q(".s2-deck"), .44, .2, { stagger: .04 });
+        dash(q(".s2-arch"), .5, .22, { ease: "power2.inOut" });
+        tl.fromTo(q(".s2-hg path"), { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: .1, stagger: .025, ease: "power2.out" }, .66);
+        fade(q(".s2-pk"), .86, .1);
+      } else if (i === 2) { // a standard product grows the tabs your slot needs, then slides home
+        dash(q(".s3-sock"), 0, .3);
+        fade(q(".s3-lb text"), .14, .1, { y: 6 }, { y: 0, stagger: .04 });
+        fade(q(".s3-pc"), .2, .2, { x: 190 }, { x: 130, ease: "power3.out" });
+        tl.fromTo(q(".s3-tt"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .1, ease: "back.out(2)" }, .42)
+          .fromTo(q(".s3-tb"), { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: .1, ease: "back.out(2)" }, .48)
+          .fromTo(q(".s3-tl"), { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: .1, ease: "back.out(2)" }, .54)
+          .fromTo(q(".s3-pc"), { x: 130 }, { x: 0, duration: .2, ease: "power2.inOut", ...later }, .67)
+          .fromTo(q(".s3-sockg"), { opacity: 0 }, { opacity: 1, duration: .06 }, .87)
+          .fromTo(q(".s3-flash"), { opacity: 0, scale: 1, ...C }, { opacity: .9, scale: 1.015, duration: .04 }, .87)
+          .fromTo(q(".s3-flash"), { opacity: .9, scale: 1.015 }, { opacity: 0, scale: 1.07, duration: .1, ...later }, .91);
+        fade(q(".s3-in"), .93, .06);
+      } else if (i === 3) { // one point of light opens into a working prototype, tested and sealed
+        fade(q(".s4-dot"), 0, .08, { scale: 0, ...C }, { scale: 1, ease: "back.out(3)" });
+        tl.fromTo(q(".s4-halo"), { scale: 1, opacity: .55, ...C }, { scale: 4.5, opacity: 0, duration: .18, ease: "power2.out" }, .03)
+          .fromTo(q(".s4-dot"), { y: 0 }, { y: -110, duration: .12, ease: "power2.in", ...later }, .15)
+          .fromTo(q(".s4-dot"), { opacity: 1 }, { opacity: 0, duration: .05, ...later }, .27);
+        dash(q(".s4-win"), .25, .22, { ease: "power2.inOut" });
+        fade(q(".s4-hd"), .44, .06);
+        tl.fromTo(q(".s4-bars rect"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .1, stagger: .03, ease: "power2.out" }, .48);
+        fade(q(".s4-flow"), .55, .1, { y: 8 }, { y: 0 });
+        tl.fromTo(q(".s4-ch rect"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .1, stagger: .022, ease: "back.out(1.6)" }, .6);
+        fade(q(".s4-ch text"), .68, .08);
+        tl.fromTo(q(".s4-scan"), { y: 0, opacity: 0 }, { y: 180, opacity: .9, duration: .12, ease: "none" }, .72)
+          .fromTo(q(".s4-scan"), { opacity: .9 }, { opacity: 0, duration: .04, ...later }, .84)
+          .fromTo(q(".s4-sealbg"), { scale: 0, ...C }, { scale: 1, duration: .06 }, .83);
+        dash(q(".s4-ring"), .85, .1);
+        dash(q(".s4-tk"), .93, .07);
+        fade(q(".s4-fpw"), .9, .06);
+        fade(q(".s4-pw"), .96, .04);
+      } else if (i === 4) { // one pilot module scales into a production grid; tested, documented, ready
+        const tiles = q(".s5-grid rect");
+        fade(q(".s5-mod"), 0, .12, { scale: 0, x: 27, y: 27, ...C }, { scale: 1.8, x: 27, y: 27, ease: "back.out(2)" });
+        tl.fromTo(q(".s5-mod"), { scale: 1.8, x: 27, y: 27 }, { scale: 1, x: 0, y: 0, duration: .14, ease: "power3.inOut", ...later }, .17);
+        fade(tiles, .3, .12, { scale: 0, ...C }, { scale: 1, ease: "back.out(2)", stagger: (k, el) => Math.hypot(+el.getAttribute("x") - 253, +el.getAttribute("y") - 184) / 54 * .045 });
+        dash(q(".s5-fr"), .62, .18, { ease: "power2.inOut" });
+        fade(q(".s5-ft"), .7, .08);
+        fade(q(".s5-ck > g"), .8, .07, { y: 8 }, { y: 0, stagger: .05 });
+        dash(q(".s5-ck path"), .84, .05, { stagger: .05 });
+        fade(q(".s5-bw"), .92, .08);
+      } else { // a steady live line, an upgrade pulse, the care that keeps it current
+        fade(q(".s6-end"), 0, .1);
+        dash(q(".s6-ecg path"), 0, .34, { ease: "power1.inOut" });
+        fade(q(".s6-live"), .18, .08);
+        dash(q(".s6-tl"), .34, .18);
+        fade(q(".s6-mk > g"), .5, .1, { y: 10 }, { y: 0, stagger: .06 });
+        fade(q(".s6-cur"), .8, .08);
+        fade(q(".s6-amb"), .86, .08);
+      }
+      tl.set({}, {}, 1);
+      return tl;
     }
 
     function untangle(sec) {
@@ -240,113 +372,6 @@
       PINS.push(tw.scrollTrigger);
       addTick(() => { if (on) frame(performance.now() / 1000); });
       return () => { ro.disconnect(); io.disconnect(); };
-    }
-
-    /* ---------------- HOW IT WORKS ---------------- */
-    function how(big) {
-      const sec = $(".fd-how"); if (!sec) return;
-      const pin = $("[data-fd-how]", sec), steps = $$(".fd-step", sec), btns = $$(".fd-rail button", sec);
-      const pinned = big && !reduce;
-      sec.classList.toggle("is-pinned", pinned);
-      const live = []; // per-step loops (packets, ticket) run only while that step shows
-      const tls = steps.map((st, i) => scene(st, i, live));
-      if (reduce) { tls.forEach((t) => t.progress(1)); return () => sec.classList.remove("is-pinned"); }
-      let active = -1, on = false;
-      const io = vis(pin, (v) => (on = v), "0px");
-      addTick((t) => { if (!on && pinned) return; live.forEach((f, i) => f && (pinned ? i === active : true) && f(t)); });
-      if (!pinned) {
-        steps.forEach((st, i) => ST.create({ trigger: $(".fd-scene", st), start: "top 78%", once: true, onEnter: () => tls[i].play(0) }));
-        return () => { io.disconnect(); };
-      }
-      const txt = steps.map((s) => $(".fd-step-txt", s)), scn = steps.map((s) => $(".fd-scene", s));
-      const show = (i) => {
-        if (i === active) return;
-        const prev = active; active = i;
-        btns.forEach((b, k) => b.classList.toggle("is-act", k === i));
-        if (prev >= 0) {
-          gsap.to([txt[prev], scn[prev]], { opacity: 0, y: (i > prev ? -1 : 1) * 36, duration: .4, ease: "power2.in", overwrite: true, onComplete: () => { if (active !== prev) steps[prev].classList.remove("is-act"); } });
-        }
-        steps[i].classList.add("is-act");
-        gsap.fromTo(txt[i], { opacity: 0, y: (i >= prev ? 1 : -1) * 46 }, { opacity: 1, y: 0, duration: 1, delay: prev >= 0 ? .28 : 0, ease: "expo.out", overwrite: true });
-        gsap.fromTo(scn[i], { opacity: 0, y: (i >= prev ? 1 : -1) * 70 }, { opacity: 1, y: 0, duration: 1.1, delay: prev >= 0 ? .34 : 0, ease: "expo.out", overwrite: true });
-        tls[i].restart(true).delay(prev >= 0 ? .5 : .15);
-      };
-      gsap.set([...txt, ...scn], { opacity: 0 });
-      const st = ST.create({ trigger: pin, start: "top top", end: () => "+=" + Math.round(innerHeight * 5.4), pin: true, anticipatePin: 1, refreshPriority: 8,
-        onUpdate: (s) => { const p = s.progress * 6; show(Math.min(5, Math.floor(p))); btns.forEach((b, k) => b.style.setProperty("--f", clamp(p - k, 0, 1).toFixed(3))); } });
-      PINS.push(st);
-      show(0);
-      btns.forEach((b, k) => (b.onclick = () => TF.scrollTo(st.start + ((k + .5) / 6) * (st.end - st.start))));
-      return () => { io.disconnect(); sec.classList.remove("is-pinned"); steps.forEach((s) => s.classList.remove("is-act")); btns.forEach((b) => (b.onclick = null)); };
-    }
-
-    // each sheet's own build, as a paused timeline from empty to done
-    function scene(st, i, live) {
-      const sc = $(".fd-scene", st), tl = gsap.timeline({ paused: true });
-      const pop = (els, at, o = {}) => tl.fromTo(els, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .7, stagger: .07, ease: "back.out(2)", ...o }, at);
-      const rise = (els, at, o = {}) => tl.fromTo(els, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .9, stagger: .12, ease: "expo.out", ...o }, at);
-      const strokes = (els, at, o = {}) => tl.fromTo(els, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power2.inOut", ...o }, at);
-      if (i === 0) {
-        pop($$(".sc1-ppl .fd-av", sc), 0); rise($(".sc1-ppl small", sc), .3);
-        rise($$(".sc1-notes li", sc), .35, { stagger: .18 });
-        strokes($$(".sc1-brace path", sc), 1, { stagger: .1 });
-        rise($(".sc1-ps .mono", sc), 1.4);
-        const t = $(".sc1-ps-t", sc); const ch = t._ch || (t._ch = TF.splitChars(t));
-        tl.fromTo(ch, { opacity: 0 }, { opacity: 1, duration: .05, stagger: .028, ease: "none" }, 1.55);
-      } else if (i === 1) {
-        rise($(".sc2-top p", sc), 0);
-        strokes($$(".sc2-seal circle", sc), .2, { duration: 1.3 }); pop($(".sc2-seal b", sc), .9);
-        rise($$(".sc2-del li", sc), .3, { stagger: .1 }); strokes($$(".sc2-del path", sc), .55, { stagger: .1, duration: .5 });
-        rise($$(".sc2-own li, .sc2-acc", sc), .7);
-        tl.fromTo($(".sc2-ms-line", sc), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, .9);
-        pop($$(".sc2-ms i", sc), 1, { stagger: .3 }); rise($$(".sc2-ms b, .sc2-ms small", sc), 1.05, { stagger: .15 });
-      } else if (i === 2) {
-        tl.fromTo($$(".sc3-sys li", sc), { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .9, stagger: .12, ease: "expo.out" }, 0);
-        strokes($$(".sc3-w path", sc), .4, { stagger: .12 });
-        tl.fromTo($(".sc3-app", sc), { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: 1.1, ease: "expo.out" }, .8);
-        rise($$(".sc3-con p", sc), 1.1, { stagger: .3 });
-        pop($$(".sc3-team .fd-av", sc), 1.6); rise($(".sc3-team small", sc), 1.8);
-        // packets ride the three wires into the product
-        const map = $(".sc3-map", sc), wsvg = $(".sc3-w", sc), pks = $$(".sc3-pk", sc);
-        const P3 = [[[0, 50], [110, 50], [90, 150], [200, 150]], [[0, 150], [70, 150], [130, 150], [200, 150]], [[0, 250], [110, 250], [90, 150], [200, 150]]];
-        const bz = (p, t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
-        let pkOn = 0; tl.add(() => (pkOn = 1), 1.2);
-        tl.eventCallback("onStart", () => (pkOn = 0));
-        live[i] = (t) => {
-          if (!pkOn) { pks.forEach((p) => (p.style.opacity = 0)); return; }
-          const ox = wsvg.offsetLeft, oy = wsvg.offsetTop, w = wsvg.clientWidth, h = wsvg.clientHeight;
-          pks.forEach((p, k) => { const f = (t * .55 + k * .33) % 1, [x, y] = bz(P3[k], f); p.style.opacity = (Math.sin(f * Math.PI)).toFixed(2); p.style.transform = `translate3d(${(ox + x / 200 * w).toFixed(1)}px,${(oy + y / 300 * h).toFixed(1)}px,0)`; });
-        };
-      } else if (i === 3) {
-        const g = $(".ticks", sc);
-        if (!g.childNodes.length) { for (let k = 0; k < 33; k++) { const a = (k / 33) * TAU, l = document.createElementNS("http://www.w3.org/2000/svg", "line"); l.setAttribute("x1", 100 + Math.cos(a) * 74); l.setAttribute("y1", 100 + Math.sin(a) * 74); l.setAttribute("x2", 100 + Math.cos(a) * 68); l.setAttribute("y2", 100 + Math.sin(a) * 68); g.append(l); } }
-        const n = $(".sc4-n", sc), C = { v: 0 };
-        strokes($(".sc4-gauge .v", sc), .1, { duration: 1.8, ease: "power2.inOut" });
-        tl.fromTo(C, { v: 0 }, { v: 33, duration: 1.8, ease: "power2.inOut", onUpdate: () => (n.textContent = Math.round(C.v)) }, .1);
-        rise($(".sc4-gl", sc), .3);
-        rise($$(".sc4-rows li", sc), .4, { stagger: .16 });
-        pop($$(".sc4-rows em", sc), 1.2, { stagger: .22 });
-        strokes($$(".sc4-seal circle", sc), 1.7, { duration: 1.2 }); rise($$(".sc4-seal .rot, .sc4-seal b", sc), 2.1);
-      } else if (i === 4) {
-        rise($$(".sc5-top > *, .sc5-t", sc), 0);
-        const lis = $$(".sc5-flow li", sc), C = { v: 0 };
-        rise(lis, .25, { stagger: .08 });
-        tl.fromTo(C, { v: 0 }, { v: 1, duration: 1.8, ease: "power1.inOut", onUpdate: () => { lis.forEach((l, k) => l.classList.toggle("is-on", C.v >= k / 5 - .01)); } }, .6);
-        tl.fromTo($(".sc5-line span", sc), { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power1.inOut" }, .6);
-        strokes($$(".sc5-seal circle, .sc5-seal path", sc), 1.6, { duration: .9, stagger: .25 });
-        rise($(".sc5-rel > span:last-child", sc), 1.7);
-        tl.fromTo($$(".sc5-pack li", sc), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .1, ease: "back.out(1.6)" }, 1.9);
-        rise($(".sc5-pack .mono", sc), 1.8);
-      } else if (i === 5) {
-        rise($$(".sc6-tk > .mono, .sc6-tk > b, .sc6-tk > small", sc), 0);
-        const lis = $$(".sc6-st li", sc), mk = $(".sc6-mk", sc), tr = $(".sc6-track", sc), C = { v: 0 };
-        tl.fromTo(C, { v: 0 }, { v: 1, duration: 2, ease: "power2.inOut", onUpdate: () => { mk.style.transform = `translate3d(${(C.v * tr.clientWidth).toFixed(1)}px,0,0)`; lis.forEach((l, k) => l.classList.toggle("is-on", C.v >= k / 2 - .02)); } }, .5);
-        tl.fromTo($(".sc6-track span", sc), { scaleX: 0 }, { scaleX: 1, duration: 2, ease: "power2.inOut" }, .5);
-        rise($(".sc6-sla", sc), 2.2);
-        rise($$(".sc6-mt li", sc), .7, { stagger: .14 });
-        strokes($(".sc6-rv .l", sc), 1.2, { duration: 1.6 }); rise($$(".sc6-rv b, .sc6-rv small", sc), 1.8);
-      }
-      return tl;
     }
 
     /* ---------------- USE CASES ---------------- */
@@ -438,24 +463,17 @@
       const pinEl = $("[data-fd-set]", sec), lis = $$(".fd-set li", sec), dws = lis.map((l) => $(".fd-dw", l)), num = $(".fd-dw-n", sec);
       const pinned = big && !reduce;
       sec.classList.toggle("is-pinned", pinned);
-      const strokesOf = (d) => $$("rect, path, circle, line, ellipse", d);
       meas(sec);
       if (reduce) return () => sec.classList.remove("is-pinned");
-      if (!pinned) {
-        dws.forEach((d) => { gsap.set(strokesOf(d), { strokeDashoffset: 1 }); ST.create({ trigger: d, start: "top 85%", once: true, onEnter: () => draw(strokesOf(d), { stagger: .05, duration: 1.1 }) }); });
-        return;
-      }
+      if (!pinned) return; // the line art draws itself in stages: js/pg-fde-del.js
       let act = -1;
-      dws.forEach((d) => { gsap.set(d, { opacity: 0 }); gsap.set(strokesOf(d), { strokeDashoffset: 1 }); });
+      dws.forEach((d) => gsap.set(d, { opacity: 0 }));
       const show = (i) => {
         if (i === act) return; const prev = act; act = i;
         lis.forEach((l, k) => l.classList.toggle("is-act", k === i));
         num.textContent = `D-0${i + 1}`;
         if (prev >= 0) { gsap.to(dws[prev], { opacity: 0, y: -20, duration: .35, ease: "power2.in", overwrite: true }); }
         gsap.fromTo(dws[i], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: "expo.out", overwrite: true });
-        const s = strokesOf(dws[i]); gsap.killTweensOf(s);
-        gsap.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, stagger: .06, ease: "power2.inOut" });
-        const txt = $$("text", dws[i]); if (txt.length) gsap.fromTo(txt, { opacity: 0 }, { opacity: 1, duration: .6, stagger: .3, delay: .5 });
       };
       const st = ST.create({ trigger: pinEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 2.6), pin: true, anticipatePin: 1, refreshPriority: 6,
         onUpdate: (s) => show(Math.min(6, Math.floor(s.progress * 7))) });
@@ -535,60 +553,6 @@
       gsap.fromTo(gl, { opacity: 0 }, { opacity: 1, duration: 1, scrollTrigger: { trigger: box, start: "top 70%" } });
       addTick(() => { if (!on) return; const n = performance.now(), dt = Math.min(.05, (n - last) / 1000); last = n; frame(dt); });
       return () => { ro.disconnect(); io.disconnect(); };
-    }
-
-    /* ---------------- GOVERNANCE · a day at the gate ---------------- */
-    function gov() {
-      const sec = $(".fd-gov"); if (!sec) return;
-      const pinEl = $("[data-fd-gov]", sec), envs = $(".fd-envs", sec), dev = $(".is-dev", envs), test = $(".is-test", envs), prod = $(".is-prod", envs), gate = $(".fd-gate", envs);
-      const arm = $(".fd-gate-arm", gate), cr = $(".fd-cr", gate), pkt = $(".fd-pkt", envs), logs = $$(".fd-log li", sec);
-      const hh = $(".fd-hh", sec), mmE = $(".fd-mm", sec), nowT = $(".fd-now-t", sec), nowS = $(".fd-now-s", sec);
-      const TIMES = logs.map((l) => { const [h, m] = $("time", l).textContent.split(":").map(Number); return h * 60 + m; });
-      const TXT = logs.map((l) => [$("span", l).textContent, $("em", l).textContent]);
-      const ctrls = $$(".fd-ctrls li", sec);
-      if (!reduce) {
-        ctrls.forEach((li) => gsap.set($$("svg *", li), { strokeDashoffset: 1 }));
-        ST.create({ trigger: $(".fd-ctrls", sec), start: "top 80%", once: true, onEnter: () => {
-          gsap.fromTo(ctrls, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, stagger: .08, ease: "expo.out" });
-          ctrls.forEach((li, k) => draw($$("svg *", li), { delay: .2 + k * .08, duration: 1 }));
-        } });
-      }
-      let C = {}, beat = -1;
-      const centre = (el, slot) => { const r = el.getBoundingClientRect(), b = envs.getBoundingClientRect(); return slot ? [r.right - b.left - (isPhone() ? 34 : 46), r.top - b.top + r.height * (isPhone() ? .5 : .56)] : [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2]; };
-      const measure = () => { C = { dev: centre(dev, 1), test: centre(test, 1), gate: centre(gate), prod: centre(prod, 1), ph: isPhone() }; };
-      const mv = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
-      const render = (t) => {
-        const b = Math.min(5, Math.floor(t)), fr = t - b;
-        // the clock runs between log entries
-        const nx = Math.min(5, b + 1), m = Math.round(lerp(TIMES[b], TIMES[nx], sm(clamp((fr - .55) / .45, 0, 1)) * (b < 5 ? 1 : 0)));
-        hh.textContent = String(Math.floor(m / 60)).padStart(2, "0"); mmE.textContent = String(m % 60).padStart(2, "0");
-        if (b !== beat) { beat = b; nowT.textContent = TXT[b][0]; nowS.textContent = TXT[b][1]; logs.forEach((l, k) => { l.classList.toggle("is-now", k === b); l.classList.toggle("is-past", k < b); }); gsap.fromTo([nowT, nowS], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .5, ease: "expo.out", overwrite: true }); }
-        dev.classList.toggle("is-on", t > .25);
-        test.classList.toggle("is-on", t > .25 && t < 5.3);
-        prod.classList.toggle("is-on", t > 4.6);
-        cr.style.opacity = sm(clamp((t - 2.2) / .3, 0, 1)).toFixed(2);
-        const open = sm(clamp((t - 3.15) / .5, 0, 1));
-        arm.style.transform = C.ph ? `translate3d(${(open * 101).toFixed(1)}%,0,0)` : `translate3d(0,${(-open * 101).toFixed(1)}%,0)`;
-        if (!C.dev) return;
-        let p = C.dev, op = sm(clamp((t - .45) / .3, 0, 1));
-        const gl = [C.gate[0] - (C.ph ? 0 : 54), C.gate[1] - (C.ph ? 28 : 0)];
-        if (t >= 1) p = mv(C.dev, C.test, sm(clamp((t - 1.1) / .6, 0, 1)));
-        if (t >= 2) p = mv(C.test, gl, sm(clamp((t - 2.1) / .5, 0, 1)));
-        if (t >= 4) p = mv(gl, C.prod, sm(clamp((t - 4.1) / .6, 0, 1)));
-        pkt.classList.toggle("is-ours", t > 4.6);
-        pkt.style.opacity = op.toFixed(2);
-        pkt.style.transform = `translate3d(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px,0)`;
-      };
-      const ro = new ResizeObserver(() => { measure(); render(S.t); }); ro.observe(envs);
-      const S = { t: reduce ? 5.99 : 0 };
-      measure();
-      if (reduce) { render(5.99); logs.forEach((l) => l.classList.add("is-past")); return () => ro.disconnect(); }
-      sec.classList.add("is-pinned");
-      const tw = gsap.to(S, { t: 5.99, ease: "none", onUpdate: () => render(S.t),
-        scrollTrigger: { trigger: pinEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 3), pin: true, anticipatePin: 1, scrub: .8, refreshPriority: 5, onRefresh: () => { measure(); render(S.t); } } });
-      PINS.push(tw.scrollTrigger);
-      render(0);
-      return () => { ro.disconnect(); sec.classList.remove("is-pinned"); };
     }
 
     /* ---------------- FAQ ---------------- */
