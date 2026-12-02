@@ -1,0 +1,15 @@
+/* TechFini · Use Cases · scene 04 · merchant-risk (dark case). Everything scoped under the case id; colours only via --uk-*. */
+#merchant-risk .u3-c { fill: var(--uk-p1); stroke: var(--uk-ln2); stroke-width: calc(var(--uk-u) * 1.2); }
+#merchant-risk .u3-c.is-on { fill: var(--uk-gold); stroke: var(--uk-gold-d); }
+#merchant-risk .u3-c.u3-miss { fill: none; stroke: var(--uk-rose); stroke-dasharray: 4 4; }
+#merchant-risk .u3-scan { fill: var(--uk-gold); fill-opacity: .14; }
+#merchant-risk .u3-pz { fill: var(--uk-bg); stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 2.8); }
+#merchant-risk .u3-ndl { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 4); }
+#merchant-risk .u3-gr { fill: var(--uc-ink); font: 600 62px var(--f-sans); }
+#merchant-risk .u3-sc { fill: var(--uk-ln); }
+#merchant-risk .u3-of { fill: var(--uk-m); }
+#merchant-risk .u3-rl { fill: var(--uk-rose); }
+#merchant-risk .u3-lead { fill: none; stroke: var(--uk-rose); stroke-width: calc(var(--uk-u) * 1.6); }
+#merchant-risk .u3-mring { fill: var(--uk-bg); stroke: var(--uk-rose); stroke-width: calc(var(--uk-u) * 2.4); stroke-dasharray: 5 5; }
+#merchant-risk .u3-mdash { fill: none; stroke: var(--uk-rose); stroke-width: calc(var(--uk-u) * 3); }
+#merchant-risk .u3-hd { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 3); }

@@ -1,0 +1,10 @@
+/* TechFini · Use Cases · scene 10 · collections. Everything scoped under the case id. */
+#collections .u9-dn { fill: var(--uk-m); font: 500 calc(var(--uk-u) * 11px) var(--f-mono); }
+#collections .u9-nm { fill: var(--uk-ln); }
+#collections .u9-scope { fill: var(--uk-gold-d); }
+#collections .u9-qbi { fill: var(--uk-p3); }
+#collections .u9-hollow { fill: none; stroke: var(--uk-rose); stroke-width: calc(var(--uk-u) * 1.6); stroke-dasharray: 4 4; }
+#collections .u9-bt { fill: var(--uk-ln); font: 600 calc(var(--uk-u) * 10px) var(--f-mono); letter-spacing: .08em; }
+#collections .u9-call { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 1.6); }
+#collections .u9-wave { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 2.2); }
+#collections .u9-esc { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 2); }

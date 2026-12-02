@@ -1,0 +1,21 @@
+/* TechFini · Use Cases · scene 05 · customer-finances. Everything scoped under the case id. */
+#customer-finances .u4-seg { fill: none; stroke-width: 58px; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+#customer-finances .u4-wbg { fill: none; stroke: var(--uk-p1); stroke-width: 58px; stroke-linecap: butt; }
+#customer-finances .u4-s0 { stroke: var(--uk-gold); }
+#customer-finances .u4-s1 { stroke: var(--uk-ln); }
+#customer-finances .u4-s2 { stroke: var(--uk-p3); }
+#customer-finances .u4-s3 { stroke: var(--uk-gold-d); }
+#customer-finances .u4-s4 { stroke: var(--uk-p2); }
+#customer-finances .u4-s0f { fill: var(--uk-gold); }
+#customer-finances .u4-s1f { fill: var(--uk-ln); }
+#customer-finances .u4-s2f { fill: var(--uk-p3); }
+#customer-finances .u4-s3f { fill: var(--uk-gold-d); }
+#customer-finances .u4-s4f { fill: var(--uk-p2); stroke: var(--uk-ln); stroke-width: var(--uk-sw2); }
+#customer-finances .u4-ic { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 1.5); }
+#customer-finances .u4-icf { fill: var(--uk-gold); stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 1.2); }
+#customer-finances .u4-pkl { fill: none; stroke: var(--uc-ink); stroke-width: 1.6; }
+#customer-finances .u4-jarline { fill: none; }
+#customer-finances .u4-cn { fill: var(--uk-bg); font: 500 22px var(--f-mono); letter-spacing: .12em; }
+#customer-finances .u4-cc { fill: var(--uk-p3); }
+#customer-finances .u4-rip { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 1.6); }
+#customer-finances .u4-g42 { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 1.6); stroke-dasharray: calc(var(--uk-u) * 4) calc(var(--uk-u) * 4); }

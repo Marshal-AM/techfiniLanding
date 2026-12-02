@@ -1,0 +1,15 @@
+/* TechFini · Use Cases · scene 06 · new-to-credit. Everything scoped under the case id. */
+#new-to-credit .u5-dri { fill: var(--uk-p3); stroke: var(--uk-ln); stroke-width: var(--uk-sw); }
+#new-to-credit .u5-nil { fill: var(--uk-ln2); font: 500 30px var(--f-mono); letter-spacing: .2em; }
+#new-to-credit .u5-led { fill: var(--uk-gold); }
+#new-to-credit .u5-grid { fill: var(--uk-ln); opacity: .18; }
+#new-to-credit .u5-cb { fill: none; stroke: var(--uk-gold-d); stroke-width: var(--uk-sw2); }
+#new-to-credit .u5-hid { fill: none; stroke: var(--uk-gold-d); stroke-width: calc(var(--uk-u) * 2.4); }
+#new-to-credit .u5-day { fill: var(--uk-gold); }
+#new-to-credit .u5-amt { fill: var(--uk-ln); font: 500 calc(var(--uk-u) * 12px) var(--f-mono); letter-spacing: .04em; }
+#new-to-credit .u5-amt-on { fill: var(--uk-gold-d); font-weight: 600; font-size: calc(var(--uk-u) * 14px); }
+#new-to-credit .uc-scene.is-m .u5-amt { font-size: calc(var(--uk-u) * 9px); letter-spacing: 0; }
+#new-to-credit .uc-scene.is-m .u5-amt-on { font-size: calc(var(--uk-u) * 10px); }
+/* labels inside the model are only seen with the camera zoomed in (1.7 desktop, 1.77 phones): pre-shrink them so they read at the usual size */
+#new-to-credit .u5-zl { --uk-lf: 6.5px; }
+#new-to-credit .uc-scene.is-m .u5-zl { --uk-lf: 5.4px; letter-spacing: .06em; }

@@ -1,464 +1,542 @@
-/* TechFini · Use Cases · "Ten problems. Ten screens."
-   Hero: a 3D index drum of the ten use-case titles (CSS 3D, one transform per frame). Scroll turns it through a pinned
-   run with a soft detent on each title, the cursor drifts it a few pixels (straight parallax, never a lean), the focused title turns solid gold serif and
-   clicking any title jumps to its spread. Then ten spreads that slide over one another (pinSpacing:false pins, each
-   covered spread sinks, lifts or drifts back under a veil), each with a drawn screen whose three numbered callouts
-   draw leader lines to the parts they name and take turns lighting up; a different entrance per screen; a dark FOR
-   NBFCS interlude between the halves; and a mini index that follows the current case. Transforms and opacity only;
-   loops and timers pause off screen; reduced motion gets a flat index and screens at rest. */
+/* TechFini · Use Cases · "The Reel"
+   The page is one pinned theatre. Its segments play in order, each driven entirely by scroll:
+     hero (the street of ten vignettes) → five bank cases → the NBFC chapter break → five NBFC cases.
+   A case opens on a title card that docks top-left, then its scene (a paused GSAP timeline registered by
+   js/uc-scenes/<id>.js) is scrubbed to the end, holds, and only then an aperture (a gold-rimmed iris in the next
+   segment's colour) grows out of the scene's last focal point and cuts to the next segment. No plain scroll between
+   segments, no stacked cards, no curtain.
+   The engine owns: the pin, smoothed scrub, segment lengths (data-uc-len, in vh), captions, the chapter strip, the
+   aperture, jumps, place-keeping on resize / F11, live (idle) state, reduced motion and the mobile layout.
+   Scenes: (window.UCQ = window.UCQ || []).push(["<case id>", (ctx) => ({ tl, exit })]). See .work/UC-SPEC.md. */
 (() => {
   "use strict";
   const TF = window.TF;
   if (!TF) return;
   const { $, $$, reduce, fine } = TF;
+  const gsap = TF.gsap, ST = TF.ScrollTrigger, K = window.UCK;
   const body = document.body;
-  const gsap = TF.gsap, ST = TF.ScrollTrigger;
-  if (reduce || !gsap) body.classList.add("uc-rm");
-  if (!gsap) return;
-
-  const hero = $(".uc-hero"), heroIn = $(".uc-hero-in", hero), heroVeil = $(":scope > .uc-veil", hero), heroRun = $(".uc-hero-run");
-  const cases = $$(".uc-case"), inter = $(".uc-inter"), mini = $("[data-uc-mini]");
-  const N = cases.length;
-  const desk = () => innerWidth >= 900;
+  const reel = $("[data-uc-reel]");
+  if (!reel) return;
+  const box = $(".uc-reel-in", reel);
+  const segEls = $$("[data-uc-seg]", reel);
+  const caseEls = segEls.filter((e) => e.dataset.ucSeg === "case");
+  const N = caseEls.length;
   const pad = (n) => String(n).padStart(2, "0");
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const io3 = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const out3 = (t) => 1 - Math.pow(1 - t, 3);
+  const isMob = () => innerWidth < 900;
+  const STATIC = reduce || !gsap || !K;
+
+  // timing of a case segment, in vh of scroll
+  const IN = 60, HOLD = 22, AP = 48;
 
   /* =====================================================================
-     titles: each spread's caps fill their column (the widest line sets the size)
+     segments
      ===================================================================== */
-  const fitTitles = () => $$(".uc-t").forEach((h) => {
-    const lines = $$(".uc-tl-in", h);
+  const segs = segEls.map((el, i) => {
+    const kind = el.dataset.ucSeg;
+    return { el, i, kind, id: el.id, len: +el.dataset.ucLen || (kind === "case" ? 440 : 120), start: 0, theme: el.dataset.ucTheme || "light", ci: kind === "case" ? caseEls.indexOf(el) : -1 };
+  });
+  segs.forEach((s, k) => { s.ap = k < segs.length - 1 ? AP : 0; s.next = segs[k + 1] || null; });
+  const byId = {};
+  segs.forEach((s) => { if (s.kind === "case") byId[s.id] = s; });
+  let total = 0;
+  segs.forEach((s) => { s.start = total; total += s.len; });
+  const bgOf = (s) => getComputedStyle(s.el).getPropertyValue("--uk-bg").trim() || "#f3f0e8";
+
+  /* =====================================================================
+     the scene registry (scene files may load before or after this file)
+     ===================================================================== */
+  const factories = {};
+  let booted = false;
+  const reg = (id, f) => {
+    factories[id] = f;
+    const s = byId[id];
+    if (!s || !booted) return;
+    if (s.scene) destroy(s);
+    if (STATIC || s.want) { build(s); if (!STATIC) render(true); }
+  };
+  const pending = Array.isArray(window.UCQ) ? window.UCQ : [];
+  window.UCQ = { push: (...items) => items.forEach(([id, f]) => reg(id, f)) };
+  pending.forEach(([id, f]) => reg(id, f));
+
+  /* =====================================================================
+     vignettes: the hero street, the chip in the H1, the NBFC break row
+     ===================================================================== */
+  if (K) $$("[data-uc-vig]").forEach((el) => { el.innerHTML = K.vigSVG(+el.dataset.ucVig, el.classList.contains("uc-chip-v") ? "uk-dk" : ""); });
+
+  /* =====================================================================
+     titles fit their column; the title card's transform is measured from the docked layout
+     ===================================================================== */
+  const fitTitles = () => caseEls.forEach((c) => {
+    const h = $(".uc-t", c), lines = $$(".uc-tl", h);
     h.style.setProperty("--fs", "100px");
     const w = Math.max(...lines.map((l) => l.offsetWidth)) || 1;
-    const max = desk() ? Math.min(lines.length > 2 ? 80 : 96, innerHeight * (lines.length > 2 ? .084 : .108)) : 68;
-    h.style.setProperty("--fs", clamp(Math.floor((100 * h.clientWidth / w) * .97), 30, max) + "px");
+    const max = STATIC ? (isMob() ? 44 : 72) : isMob() ? Math.min(40, innerWidth * .105) : Math.min(lines.length > 2 ? 62 : 74, innerHeight * (lines.length > 2 ? .066 : .084));
+    h.style.setProperty("--fs", clamp(Math.floor((100 * h.clientWidth / w) * .98), 26, max) + "px");
   });
 
   /* =====================================================================
-     1 · the drum
+     scenes: build, fit, destroy
      ===================================================================== */
-  const drum = $("[data-uc-drum]"), rot = $("[data-uc-rot]"), its = $$(".uc-dr-it", rot);
-  const chipN = $("[data-uc-chip-n]"), chipI = $$("[data-uc-chip-i]"), aud = $("[data-uc-aud]"), legendA = $$(".uc-legend a");
-  let A = 19, R = 260, cur = 0, target = 0, nud = 0, nudT = 0, px = 0, pxT = 0, py = 0, pyT = 0, focus = -1, heroVis = true, dirty = true;
-  const fitDrum = () => {
-    if (reduce) return;
-    const mob = !desk();
-    A = mob ? 24 : 17;
-    its.forEach((it) => { it.style.transform = "none"; it.style.height = "auto"; });
-    let fs;
-    if (mob) fs = clamp(drum.clientWidth / 12.5, 21, 30);
-    else {
-      drum.style.setProperty("--dfs", "100px");
-      const w = Math.max(...its.map((it) => $(".uc-dr-o", it).offsetWidth)) || 1;
-      fs = clamp((100 * (drum.clientWidth - 110)) / w, 26, 80);
-    }
-    drum.style.setProperty("--dfs", fs.toFixed(1) + "px");
-    const h = Math.max(...its.map((it) => $("a", it).offsetHeight)) + (mob ? 12 : Math.round(fs * .34));
-    drum.style.setProperty("--dh", h + "px");
-    its.forEach((it) => (it.style.height = ""));
-    R = (h / (2 * Math.tan((A / 2) * Math.PI / 180))) * 1.04;
-    its.forEach((it, i) => (it.style.transform = `rotateX(${-i * A}deg) translateZ(${R.toFixed(1)}px)`));
-    dirty = true; render();
+  const NS = "http://www.w3.org/2000/svg";
+  const fitStage = (s) => {
+    if (!s.svg) return;
+    const vb = s.svg.viewBox.baseVal, w = s.svg.clientWidth || 1, h = s.svg.clientHeight || 1;
+    const sc = Math.min(w / vb.width, h / vb.height) || 1;
+    s.svg.style.setProperty("--uk-u", (1 / sc).toFixed(3));
+    s.svgW = w; s.svgH = h; s.apO = null;
   };
-  const setFocus = (f) => {
-    focus = f;
-    its.forEach((it, i) => it.classList.toggle("is-on", i === f));
-    if (chipN) chipN.textContent = pad(f + 1);
-    chipI.forEach((c, i) => c.classList.toggle("on", i === f));
-    legendA.forEach((a) => a.classList.toggle("on", +a.dataset.ucGo === f));
-    if (aud) aud.textContent = f < 5 ? "For banks · 01–05" : "For NBFCs · 06–10";
-  };
-  const render = () => {
-    const p = cur + nud;
-    rot.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,${(-R).toFixed(1)}px) rotateX(${(p * A).toFixed(3)}deg)`;
-    for (let i = 0; i < its.length; i++) {
-      const it = its[i], d = Math.abs((p - i) * A);
-      const o = d >= 80 ? 0 : Math.pow(Math.cos((d * Math.PI) / 180), 2.6);
-      if (Math.abs(o - (it._o ?? -1)) > .004) { it._o = o; it.style.opacity = o.toFixed(3); }
-      const v = o > .02;
-      if (v !== it._v) { it._v = v; it.style.pointerEvents = v ? "" : "none"; }
-    }
-    const f = clamp(Math.round(p), 0, N - 1);
-    if (f !== focus) setFocus(f);
-  };
-  // a soft detent: the drum lingers on each title and rolls quickly between them
-  const detent = (x) => { const i = Math.floor(x), f = x - i; return i + (f < .5 ? .5 * Math.pow(2 * f, 2.4) : 1 - .5 * Math.pow(2 - 2 * f, 2.4)); };
-
-  if (!reduce) {
-    cur = -4.5;
-    fitTitles(); fitDrum();
-    gsap.ticker.add(() => {
-      if (!heroVis) return;
-      const dc = target - cur, dn = nudT - nud, dx = pxT - px, dy = pyT - py;
-      if (!dirty && Math.abs(dc) < 2e-4 && Math.abs(dn) < 2e-4 && Math.abs(dx) < .02 && Math.abs(dy) < .02) return;
-      dirty = false;
-      cur += dc * .085; nud += dn * .07; px += dx * .07; py += dy * .07;
-      render();
+  const build = (s) => {
+    if (s.scene || s.kind !== "case") return;
+    const stage = $("[data-uc-stage]", s.el);
+    let f = factories[s.id];
+    if (!f) { if (!booted) return; f = K.placeholder; }
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "uk-svg uc-scene" + (isMob() ? " is-m" : ""));
+    svg.setAttribute("viewBox", "0 0 1200 900");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    $(".uc-scene", stage)?.remove();
+    stage.prepend(svg);
+    s.svg = svg; s.mob = isMob();
+    fitStage(s);
+    const captions = $$(".uc-caps > li", s.el);
+    const ctx = {
+      id: s.id, index: s.ci, el: s.el, stage, svg, K, gsap, reduce, mobile: s.mob, theme: s.theme, captions,
+      u: +svg.style.getPropertyValue("--uk-u") || 1,
+      view: (w, h) => { svg.setAttribute("viewBox", `0 0 ${w} ${h}`); fitStage(s); ctx.u = +svg.style.getPropertyValue("--uk-u") || 1; },
+      px: (n) => n * ctx.u,
+    };
+    let r;
+    try { r = f(ctx); } catch (e) { console.error("[use-cases] scene " + s.id + " failed:", e); svg.innerHTML = ""; r = K.placeholder(ctx); }
+    if (r && typeof r.progress === "function") r = { tl: r };
+    r = r || {};
+    s.scene = r; s.sp = -1; s.capK = -2;
+    const tl = r.tl, D = tl ? tl.duration() || 1 : 1;
+    s.capT = captions.map((li, k) => {
+      if (tl && tl.labels && tl.labels["cap" + k] != null) return tl.labels["cap" + k] / D;
+      if (li.dataset.at != null) return +li.dataset.at;
+      return k / Math.max(1, captions.length);
     });
-    if (fine) {
-      hero.addEventListener("pointermove", (e) => {
-        if (e.target.closest(".uc-legend")) return;
-        const r = hero.getBoundingClientRect();
-        // the drum never leans with the pointer: it only drifts a few pixels (straight parallax)
-        pxT = ((e.clientX - r.left) / r.width - .6) * -22;
-        pyT = ((e.clientY - r.top) / r.height - .5) * -14;
-      }, { passive: true });
-      hero.addEventListener("pointerleave", () => { pxT = 0; pyT = 0; });
-    }
-    // hovering a legend number turns the drum to it
-    legendA.forEach((a) => a.addEventListener("pointerenter", () => { if (fine) nudT = +a.dataset.ucGo - target; }));
-    $(".uc-legend")?.addEventListener("pointerleave", () => (nudT = 0));
-    // keyboard: a focused title turns to the front
-    rot.addEventListener("focusin", (e) => { const it = e.target.closest(".uc-dr-it"); if (it) { nudT = +it.dataset.i - target; dirty = true; } });
-    rot.addEventListener("focusout", () => (nudT = 0));
-    new IntersectionObserver(([e]) => { heroVis = e.isIntersecting; hero.classList.toggle("is-off", !heroVis); if (heroVis) dirty = true; }).observe(hero);
-  } else {
-    fitTitles(); setFocus(0);
+    fitStage(s);
+    if (STATIC) { setScene(s, 1); setCap(s, captions.length - 1); }
+  };
+  const destroy = (s) => {
+    if (!s.scene) return;
+    s.scene.tl?.kill(); s.scene.idle?.kill?.(); s.scene.destroy?.();
+    s.svg?.remove(); s.svg = null; s.scene = null;
+  };
+  const setScene = (s, p) => {
+    if (!s.scene || Math.abs(p - s.sp) < 1e-5) return;
+    s.sp = p;
+    if (s.scene.tl) s.scene.tl.progress(p);
+    else if (s.scene.render) s.scene.render(p);
+  };
+  const setCap = (s, k) => {
+    if (k === s.capK) return;
+    s.capK = k;
+    const lis = $$(".uc-caps > li", s.el);
+    lis.forEach((li, j) => { li.classList.toggle("is-on", j === k); li.classList.toggle("is-past", j < k); });
+    const n = $("[data-uc-cap-n]", s.el);
+    if (n) n.textContent = pad(Math.max(1, k + 1));
+    s.el.classList.toggle("has-cap", k >= 0);
+  };
+
+  /* =====================================================================
+     reduced motion (or no GSAP): the reel is a plain page, every scene at its end, all text visible
+     ===================================================================== */
+  if (STATIC) {
+    body.classList.add("uc-rm");
+    booted = true;
+    if (!gsap || !K) return;
+    fitTitles();
+    $$(".uc-dt", reel).forEach((d) => (d.open = true));
+    const all = () => segs.forEach((s) => { if (s.kind === "case") { if (s.scene) fitStage(s); else build(s); } });
+    all();
+    addEventListener("load", all);
+    ST.addEventListener("refreshInit", fitTitles);
+    ST.addEventListener("refresh", () => segs.forEach(fitStage));
+    return;
   }
 
-  /* hero intro, once the entry curtain lifts */
-  if (!reduce) {
-    const words = $$(".uc-h1-w"), chip = $(".uc-chip-hero"), rest = [$(".uc-hero-k"), $(".uc-hero-st"), $(".uc-hero-lede"), ...$$(".uc-lg-g")];
+  /* =====================================================================
+     live mode
+     ===================================================================== */
+  body.classList.add("uc-live");
+  ST.config({ ignoreMobileResize: true });
+  const VH = () => innerHeight / 100;
+  let vhRef = VH(); // the vh the pin was last measured with (a resize changes innerHeight before the refresh re-measures)
+  const ap = $(".uc-ap", box), apG = $(".uc-ap-g", ap), apC = $(".uc-ap-c", ap);
+  const strip = $("[data-uc-strip]", box);
+  const stripA = $$("ol a", strip), stripFill = stripA.map((a) => $("i > b", a));
+  const stripN = $("[data-uc-sn]", strip), stripT = $("[data-uc-st]", strip), stripAud = $("[data-uc-sa]", strip);
+  const titles = caseEls.map((c) => $(".uc-t", c).getAttribute("aria-label").replace(/\.$/, ""));
+
+  /* ---------------- the hero: a street of ten vignettes; scroll folds it away into 01 ---------------- */
+  const hero = segs.find((s) => s.kind === "hero");
+  if (hero) {
+    const el = hero.el, top = $(".uc-hero-top", el), items = $$(".uc-street li", el), first = items[0];
+    const v0 = $(".uc-v", first), labs = $$(".uc-street-g > p, .uc-hero-hint", el), hz = $(".uc-street-hz", el);
+    const others = items.slice(1).map((it) => ({ v: $(".uc-v-in", it), t: [$("b", it), $(".uc-st-t", it)] }));
+    const chipVs = $$(".uc-chip-hero [data-uc-vig]", el), chipN = $("[data-uc-chip-n]", el);
+    let hot = 0, held = false, cyc = null;
+    const setHot = (k) => {
+      hot = k;
+      items.forEach((it, j) => it.classList.toggle("is-hot", j === k));
+      chipVs.forEach((c, j) => c.classList.toggle("on", j === k));
+      if (chipN) chipN.textContent = pad(k + 1);
+    };
+    setHot(0);
+    const cycle = () => { cyc = gsap.delayedCall(1.9, () => { if (!held) setHot((hot + 1) % items.length); cycle(); }); };
+    items.forEach((it, k) => {
+      it.addEventListener("pointerenter", () => { if (!fine) return; held = true; setHot(k); });
+      it.addEventListener("pointerleave", () => { held = false; });
+      $("a", it).addEventListener("focus", () => setHot(k));
+    });
+    let geo = null;
+    const measure = () => {
+      const bx = box.getBoundingClientRect();
+      // layout rect of the first vignette (its transform is cleared while measuring); it flies to the centre and grows
+      const prev = first.style.transform; first.style.transform = "none";
+      const rr = v0.getBoundingClientRect(); first.style.transform = prev;
+      const k = Math.min(2.8, (Math.min(innerWidth, innerHeight) * (isMob() ? .52 : .4)) / rr.width);
+      const ox = rr.left + rr.width / 2, oy = rr.top + rr.height * .55;
+      geo = { cx: ox - bx.left, cy: oy - bx.top, w: rr.width, k, tx: innerWidth / 2 - ox, ty: innerHeight * .5 - oy, ox: rr.width / 2, oy: rr.top - first.getBoundingClientRect().top + rr.height * .55 };
+      first.style.transformOrigin = `${geo.ox.toFixed(1)}px ${geo.oy.toFixed(1)}px`;
+    };
+    let last = -1, wrote = false;
+    hero.render = (u) => {
+      if (!geo) measure();
+      const p = clamp((u - 22) / 45);
+      if (Math.abs(p - last) < 1e-4) return;
+      last = p;
+      if (p === 0) {
+        if (!wrote) return;
+        wrote = false;
+        [top, first, ...labs, ...others.flatMap((o) => [o.v, ...o.t])].forEach((x) => { x.style.transform = ""; x.style.opacity = ""; });
+        first.classList.remove("is-solo"); hz.style.opacity = "";
+        return;
+      }
+      wrote = true;
+      const e = io3(p);
+      top.style.transform = `translate3d(0,${(-e * innerHeight * .14).toFixed(1)}px,0)`;
+      top.style.opacity = (1 - clamp(p / .55)).toFixed(3);
+      labs.forEach((l) => (l.style.opacity = (1 - clamp(p / .35)).toFixed(3)));
+      // the other nine sink back into the ground, the far end first
+      others.forEach((o, j) => {
+        const q = clamp((p - (others.length - 1 - j) * .04) / .42);
+        o.v.style.transform = `translate3d(0,${(io3(q) * 104).toFixed(1)}%,0)`;
+        o.t.forEach((t) => (t.style.opacity = (1 - clamp(q * 2)).toFixed(3)));
+      });
+      // 01 steps forward to the centre
+      const kk = lerp(1, geo.k, e);
+      first.style.transform = `translate3d(${(geo.tx * e).toFixed(1)}px,${(geo.ty * e).toFixed(1)}px,0) scale(${kk.toFixed(4)})`;
+      first.classList.toggle("is-solo", p > .02);
+      hz.style.opacity = (1 - clamp((p - .3) / .5)).toFixed(3);
+    };
+    hero.exit = () => {
+      if (!geo) measure();
+      return { x: geo.cx + geo.tx, y: geo.cy + geo.ty, r: geo.w * geo.k * .36 };
+    };
+    hero.measure = () => { geo = null; last = -1; skyLay(); };
+    /* the sky route: one gold line hopping across all ten cases, coins riding it (an idle loop while the hero is live) */
+    const street = $(".uc-street", el), skyNS = "http://www.w3.org/2000/svg";
+    const sky = document.createElementNS(skyNS, "svg");
+    sky.setAttribute("class", "uc-sky"); sky.setAttribute("aria-hidden", "true");
+    street.prepend(sky);
+    let skyTrk = null, skyCoins = [], skyNodes = [];
+    const skyLay = () => {
+      const sr = street.getBoundingClientRect(), H = Math.min(250, innerHeight * .25);
+      const pts = items.map((it) => { const b = $("b", it).getBoundingClientRect(); return [b.left - sr.left + 2, b.top - sr.top - 12 + H]; });
+      const W = sr.width;
+      sky.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${(H + 40).toFixed(0)}`);
+      sky.style.height = (H + 40) + "px"; sky.style.top = -H + "px";
+      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let k = 1; k < pts.length; k++) {
+        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], gap = x1 - x0, hh = k === 5 ? H * .95 : H * (k % 2 ? .42 : .3);
+        d += `C${(x0 + gap * .1).toFixed(1)} ${(y0 - hh).toFixed(1)} ${(x1 - gap * .1).toFixed(1)} ${(y1 - hh).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      }
+      sky.innerHTML = `<path class="uc-sky-p" d="${d}" pathLength="1"/>` + pts.map(([x, y]) => `<circle class="uc-sky-n" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`).join("") +
+        [0, 1, 2].map(() => `<g class="uc-sky-c"><circle r="7.5"/><text y="3" text-anchor="middle">₹</text></g>`).join("");
+      const p = $(".uc-sky-p", sky);
+      skyTrk = K.track(p, 400); skyCoins = $$(".uc-sky-c", sky); skyNodes = $$(".uc-sky-n", sky);
+      skyPos(skyT.t);
+    };
+    const skyT = { t: 0 };
+    const skyPos = (t) => { if (!skyTrk) return; skyCoins.forEach((c, k) => { const v = (t + k / 3) % 1, p = skyTrk(v); c.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); c.style.opacity = Math.min(1, Math.min(v, 1 - v) * 14).toFixed(2); }); };
+    const skyLoop = gsap.to(skyT, { t: 1, duration: 16, ease: "none", repeat: -1, paused: true, onUpdate: () => skyPos(skyT.t) });
+    hero.live = (on) => { if (on) { if (!cyc) cycle(); else cyc.resume(); skyLoop.play(); } else { cyc?.pause(); skyLoop.pause(); } };
+    labs.push(sky);
+    hero.len = Math.max(hero.len, 22 + 45 + AP);
+    // the entry: once the curtain lifts the words rise, the horizon draws and the vignettes grow out of it
+    const words = $$(".uc-h1-w", el), chip = $(".uc-chip-hero", el), rest = [$(".uc-hero-k", el), $(".uc-hero-st", el), $(".uc-hero-lede", el)];
+    const vs = items.map((it) => $(".uc-v-in", it)), meta = items.map((it) => [$("b", it), $(".uc-st-t", it)]).flat();
     gsap.set(words, { yPercent: 110 }); gsap.set(chip, { scale: 0 }); gsap.set(rest, { opacity: 0, y: 22 });
-    gsap.set([$$(".uc-x"), $(".uc-drum-win"), $(".uc-hero-hint")], { opacity: 0 }); gsap.set(rot, { opacity: 0 });
+    gsap.set(hz, { scaleX: 0 }); gsap.set(vs, { yPercent: 104 }); gsap.set([...meta, ...labs], { opacity: 0 });
     TF.ready.then(() => {
-      gsap.timeline({ defaults: { ease: "expo.out" } })
+      gsap.timeline({ defaults: { ease: "expo.out" }, onComplete: () => gsap.set([...words, ...vs], { clearProps: "transform" }) })
         .to(words, { yPercent: 0, duration: 1.3, stagger: .1 }, 0)
         .to(chip, { scale: 1, duration: 1, ease: "back.out(2)" }, .45)
         .to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .25)
-        .to(rot, { opacity: 1, duration: 1.2, ease: "power2.out" }, .1)
-        .to([$$(".uc-x"), $(".uc-drum-win"), $(".uc-hero-hint")], { opacity: 1, duration: .8, stagger: .05 }, .7);
-      dirty = true;
+        .to(hz, { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, .2)
+        .to(vs, { yPercent: 0, duration: 1.1, stagger: .07 }, .75)
+        .to([...meta, ...labs], { opacity: 1, duration: .8, stagger: .02, clearProps: "opacity" }, 1.2)
+        .fromTo($(".uc-sky-p", sky), { strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 1.25);
     });
   }
 
-  /* =====================================================================
-     2 · callouts: numbered labels beside each screen, leader lines to the parts they name
-     ===================================================================== */
-  const NS = "http://www.w3.org/2000/svg";
-  const stages = cases.map((c) => {
-    const stage = $("[data-uc-stage]", c), box = $(".uc-scr-box", stage), scr = $(".uc-s", box), cosEl = $(".uc-cos", stage), svg = $(".uc-lead", stage), trk = $("[data-trk]", box);
-    const isL = c.classList.contains("is-l");
-    const mk = (t, cls) => { const e = document.createElementNS(NS, t); e.setAttribute("class", cls); svg.appendChild(e); return e; };
-    const L = $$(".uc-co", stage).map((co, k) => {
-      const bdg = document.createElement("span"); bdg.className = "uc-bdg"; bdg.textContent = k + 1; bdg.setAttribute("aria-hidden", "true"); box.appendChild(bdg);
-      return { co, bdg, parts: $$(`[data-part="${co.dataset.tgt}"]`, scr), pane: co.dataset.pane, rect: mk("rect", "lr"), base: mk("path", "lb"), hot: mk("path", "lh"), dot: mk("circle", "ld"), len: 1, baseOn: false, hotOn: false };
+  /* ---------------- the NBFC chapter break: a horizon, the giant words rise out of it, five vignettes grow ---------------- */
+  const brk = segs.find((s) => s.kind === "break");
+  if (brk) {
+    const el = brk.el, letters = [];
+    $$(".uc-br-t > span", el).forEach((w) => {
+      const t = w.textContent; w.textContent = "";
+      [...t].forEach((ch) => { const m = document.createElement("span"); m.className = "uc-br-c"; const c = document.createElement("span"); c.textContent = ch; m.appendChild(c); w.appendChild(m); letters.push(c); });
     });
-    // layout position inside the stage, ignoring transforms (entrances, the cover scale); panes count as on screen
-    const posOf = (el) => { let x = 0, y = 0, e = el; while (e && e !== stage) { if (!e.classList.contains("s-pane")) x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y }; };
-    let hot = -1, vis = false, held = false, started = false, timer = null;
-    const dash = (l) => {
-      l.base.style.strokeDasharray = l.hot.style.strokeDasharray = `${l.len} ${l.len}`;
-      gsap.set(l.base, { strokeDashoffset: l.baseOn ? 0 : l.len }); gsap.set(l.hot, { strokeDashoffset: l.hotOn ? 0 : l.len });
+    const items = $$(".uc-br-row li", el), vs = items.map((it) => $(".uc-v-in", it)), meta = items.map((it) => [$("b", it), $(".uc-st-t", it)]).flat();
+    const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } })
+      .fromTo($$(".uc-br-hz", el), { scaleX: 0 }, { scaleX: 1, duration: .3, ease: "power2.inOut", stagger: .22 }, 0)
+      .fromTo($(".uc-br-k", el), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .15 }, .05)
+      .fromTo(letters, { yPercent: 108 }, { yPercent: 0, duration: .22, ease: "power3.out", stagger: .028 }, .1)
+      .fromTo($(".uc-br-n", el), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .18, ease: "power2.out" }, .36)
+      .fromTo(vs, { yPercent: 104 }, { yPercent: 0, duration: .22, ease: "back.out(1.4)", stagger: .06 }, .48)
+      .fromTo(meta, { opacity: 0 }, { opacity: 1, duration: .12, stagger: .02 }, .58)
+      .to({}, { duration: .14 }, .86);
+    brk.len = Math.max(brk.len, 100 + AP);
+    let last = -1;
+    brk.render = (u) => { const p = clamp(u / (brk.len - AP - 14)); if (p !== last) { last = p; tl.progress(p); } };
+    brk.exit = () => { const r = $(".uc-v", items[0]).getBoundingClientRect(), bx = box.getBoundingClientRect(); return { x: r.left + r.width / 2 - bx.left, y: r.top + r.height * .55 - bx.top, r: r.width * .42 }; };
+  }
+  // lengths may have grown: re-sum
+  total = 0; segs.forEach((s) => { s.start = total; total += s.len; });
+
+  /* ---------------- a case: the title card docks, the scene is scrubbed, captions follow, it holds ---------------- */
+  segs.filter((s) => s.kind === "case").forEach((s) => {
+    const el = s.el, hd = $(".uc-hd", el), fade = $$(".uc-stage, .uc-cap, .uc-act", el), stage = $(".uc-stage", el);
+    let geo = null, lastP = -1;
+    s.measure = () => {
+      geo = null; lastP = -1;
     };
-    const layout = () => {
-      if (!stage.offsetWidth) return;
-      const W = stage.offsetWidth, H = stage.offsetHeight;
-      svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      const bp = posOf(box), bw = box.offsetWidth, cp = posOf(cosEl), mob = !desk();
-      L.forEach((l) => {
-        let u = null;
-        l.parts.forEach((p) => { const o = posOf(p), r = { l: o.x, t: o.y, r: o.x + p.offsetWidth, b: o.y + p.offsetHeight }; u = u ? { l: Math.min(u.l, r.l), t: Math.min(u.t, r.t), r: Math.max(u.r, r.r), b: Math.max(u.b, r.b) } : r; });
-        l.u = u || { l: bp.x, t: bp.y, r: bp.x + bw, b: bp.y + box.offsetHeight };
-        const P = 5;
-        l.rect.setAttribute("x", l.u.l - P); l.rect.setAttribute("y", l.u.t - P); l.rect.setAttribute("width", l.u.r - l.u.l + 2 * P); l.rect.setAttribute("height", l.u.b - l.u.t + 2 * P); l.rect.setAttribute("rx", 12);
-      });
-      if (mob) {
-        L.forEach((l) => {
-          l.bdg.style.left = "0px"; l.bdg.style.top = ((l.u.t + l.u.b) / 2 - bp.y) + "px";
-          l.base.setAttribute("d", ""); l.hot.setAttribute("d", ""); l.dot.setAttribute("r", 0);
-        });
-        return;
+    const measure = () => {
+      const W = box.clientWidth, H = box.clientHeight, w = hd.offsetWidth, h = hd.offsetHeight;
+      const k = isMob() ? Math.min(1.32, (W * .9) / w) : Math.min(1.75, (W * .74) / w, (H * .5) / h);
+      geo = { k, dx: W / 2 - (k * w) / 2 - hd.offsetLeft, dy: H * .47 - (k * h) / 2 - hd.offsetTop };
+    };
+    s.render = (u) => {
+      if (!geo) measure();
+      const p = clamp(u / IN);
+      if (p !== lastP) {
+        lastP = p;
+        const a = out3(clamp(p / .22)), d = io3(clamp((p - .36) / .6));
+        const k = lerp(geo.k, 1, d);
+        hd.style.transform = d >= 1 ? "" : `translate3d(${(geo.dx * (1 - d)).toFixed(1)}px,${(geo.dy * (1 - d) + (1 - a) * 26).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+        hd.style.opacity = a >= 1 ? "" : a.toFixed(3);
+        const f = out3(clamp((p - .55) / .45));
+        stage.style.transform = f >= 1 ? "" : `translate3d(0,${((1 - f) * 34).toFixed(1)}px,0)`;
+        fade.forEach((x, j) => (x.style.opacity = j === 0 ? (f >= 1 ? "" : f.toFixed(3)) : clamp((p - .72) / .28).toFixed(3)));
+        el.classList.toggle("is-card", d < .5);
       }
-      // labels level with their parts, pushed apart so they never touch
-      const ys = L.map((l) => (l.u.t + l.u.b) / 2), order = ys.map((_, k) => k); // numbered top to bottom
-      const gap = 50, ly = [];
-      let last = -1e9;
-      order.forEach((k) => { ly[k] = Math.max(ys[k], last + gap, 18); last = ly[k]; });
-      const maxY = H - 18;
-      order.slice().reverse().forEach((k, j) => { ly[k] = Math.min(ly[k], maxY - j * gap); });
-      L.forEach((l, k) => {
-        l.co.style.top = (ly[k] - cp.y) + "px";
-        const ty = (l.u.t + l.u.b) / 2;
-        let ax, ex, tx;
-        if (!isL) { ax = cp.x + 26; ex = bp.x + bw + 14; tx = l.u.r + 5; }
-        else { ax = cp.x + cosEl.offsetWidth - 26; ex = bp.x - 14; tx = l.u.l - 5; }
-        const d = `M${ax.toFixed(1)} ${ly[k].toFixed(1)}H${ex.toFixed(1)}V${ty.toFixed(1)}H${tx.toFixed(1)}`;
-        l.base.setAttribute("d", d); l.hot.setAttribute("d", d);
-        l.len = Math.ceil(Math.abs(ax - ex) + Math.abs(ly[k] - ty) + Math.abs(ex - tx)) + 2;
-        l.dot.setAttribute("cx", tx); l.dot.setAttribute("cy", ty); l.dot.setAttribute("r", 3.5);
-        dash(l);
-      });
+      if (!s.scene) build(s);
+      const sl = s.len - IN - HOLD - s.ap;
+      const sp = clamp((u - IN) / sl);
+      setScene(s, sp);
+      let k = -1;
+      if (u >= IN * .8 && s.capT) { k = 0; for (let j = 0; j < s.capT.length; j++) if (sp + 1e-4 >= s.capT[j]) k = j; }
+      setCap(s, k);
+      s.prog = clamp(u / (s.len - s.ap));
     };
-    const setHot = (k) => {
-      if (k === hot) return;
-      hot = k;
-      L.forEach((l, j) => {
-        const on = j === k;
-        l.co.classList.toggle("is-hot", on); l.bdg.classList.toggle("is-hot", on);
-        if (l.pane != null) l.bdg.classList.toggle("is-pane-off", !on);
-        l.parts.forEach((p) => p.classList.toggle("is-hot", on));
-        l.rect.classList.toggle("on", on); l.dot.classList.toggle("on", on);
-        if (on) { l.hotOn = true; gsap.fromTo(l.hot, { strokeDashoffset: l.len }, { strokeDashoffset: 0, duration: reduce ? .01 : .9, ease: "power2.inOut", overwrite: true }); }
-        else if (l.hotOn) { l.hotOn = false; gsap.to(l.hot, { strokeDashoffset: -l.len, duration: .5, ease: "power2.in", overwrite: true }); }
-      });
-      scr.classList.add("is-focus");
-      if (trk && L[k].pane != null) trk.style.setProperty("--at", L[k].pane);
+    s.exit = () => {
+      const e = s.scene?.exit;
+      if (!e || !s.svg) { const r = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: 60 }; }
+      const m = s.svg.getScreenCTM(), bx = box.getBoundingClientRect();
+      const pt = s.svg.createSVGPoint(); pt.x = e.x; pt.y = e.y;
+      const q = pt.matrixTransform(m);
+      return { x: q.x - bx.left, y: q.y - bx.top, r: (e.r || 20) * m.a };
     };
-    const loop = () => { timer = gsap.delayedCall(2.9, () => { if (vis && !held) setHot((hot + 1) % L.length); loop(); }); if (!vis) timer.pause(); };
-    const start = () => {
-      if (started) return; started = true;
-      layout();
-      if (reduce) { L.forEach((l) => { l.baseOn = true; dash(l); l.co.classList.add("is-shown"); l.bdg.classList.add("is-shown"); }); setHot(0); return; }
-      const tl = gsap.timeline();
-      L.forEach((l, k) => tl.add(() => {
-        l.co.classList.add("is-shown"); l.bdg.classList.add("is-shown"); l.baseOn = true;
-        gsap.fromTo(l.base, { strokeDashoffset: l.len }, { strokeDashoffset: 0, duration: .8, ease: "power2.inOut" });
-      }, k * .3));
-      tl.add(() => { setHot(0); loop(); }, L.length * .3 + .4);
-    };
-    L.forEach((l, k) => {
-      l.co.addEventListener("pointerenter", () => { if (!started) return; held = true; setHot(k); });
-      l.co.addEventListener("pointerleave", () => { held = false; });
-    });
-    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (timer) vis ? timer.resume() : timer.pause(); }, { threshold: .25 }).observe(stage);
-    return { layout, start, scr };
+    s.live = (on) => { const sc = s.scene; if (!sc) return; if (sc.live) sc.live(on); else if (sc.idle) on ? sc.idle.play() : sc.idle.pause(); };
   });
-  const layoutAll = () => stages.forEach((s) => s.layout());
 
   /* =====================================================================
-     3 · the statement film (case 08): a condensed run of the read, on a loop while it is on screen
+     the aperture: a gold rim and the next segment's colour, grown from the last focal point
      ===================================================================== */
-  const film = $("[data-film]");
-  let filmTl = null;
-  if (film) {
-    const q = (s) => $(s, film), rows = $$(".s-fm-rows li", film), revs = $$("[data-fm-rv]", film);
-    const tEl = q("[data-fm-t]"), cap = q("[data-fm-cap]"), total = q("[data-fm-total]"), pages = q("[data-fm-pages]"), dec = q("[data-fm-dec]");
-    const clock = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
-    if (reduce) { revs.forEach((r) => r.classList.add("got")); dec.classList.add("on"); total.textContent = "1,983"; }
-    else {
-      film.classList.add("is-run");
-      const say = (t) => () => { cap.textContent = t; };
-      const T = { v: 0 }, TOT = { v: 0 }, PG = { v: 1 };
-      filmTl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.6 });
-      filmTl.call(() => {
-        film.classList.remove("read", "tagged", "sorted", "numbered", "done");
-        rows.forEach((r) => r.classList.remove("on")); revs.forEach((r) => r.classList.remove("got")); dec.classList.remove("on");
-        cap.textContent = "Reading every page and checking each balance against the one before…"; total.textContent = "…";
-      }, null, .01)
-        .fromTo(T, { v: 0 }, { v: 13.4, duration: 13.4, ease: "none", onUpdate: () => (tEl.textContent = clock(T.v)) }, 0)
-        .fromTo(PG, { v: 1 }, { v: 38, duration: 2.6, ease: "none", onUpdate: () => (pages.textContent = `Read ${Math.round(PG.v)} of 38 pages`) }, 0)
-        .call(() => { film.classList.add("read"); pages.textContent = "1,983 rows read"; }, null, 2.7)
-        .fromTo(TOT, { v: 0 }, { v: 1983, duration: 1.4, ease: "power3.out", onUpdate: () => (total.textContent = Math.round(TOT.v).toLocaleString("en-IN")) }, 2.7)
-        .call(say("Reading the account details printed on the statement…"), null, 3.1)
-        .call(say("Sorting transactions: our rules first, the AI for the unclear ones…"), null, 4.3)
-        .call(() => film.classList.add("tagged", "sorted"), null, 5.1)
-        .call(say("Working out the numbers: balances, income, EMIs, bounces…"), null, 6.4)
-        .call(() => film.classList.add("numbered"), null, 7.2)
-        .call(say("The AI is looking for life patterns: medical, loans, gambling…"), null, 8.2)
-        .call(say("Three specialists are reviewing · 0 of 3 done"), null, 9.5)
-        .call(say("The final AI check is weighing the specialist reviews…"), null, 12.4)
-        .call(() => { dec.classList.add("on"); film.classList.add("done"); cap.textContent = "Decision ready · 00:13"; }, null, 13.4)
-        .to({}, { duration: 2.6 }, 13.4);
-      rows.forEach((r, k) => filmTl.call(() => r.classList.add("on"), null, 2.8 + k * .17));
-      revs.forEach((r, k) => filmTl.call(() => { r.classList.add("got"); cap.textContent = `Three specialists are reviewing · ${k + 1} of 3 done`; }, null, 10.3 + k * .7));
+  let apOn = false, apFor = null, R0 = 1, flashing = false;
+  const apSize = () => { R0 = Math.hypot(innerWidth, innerHeight); [apG, apC].forEach((d) => { d.style.width = d.style.height = 2 * R0 + "px"; d.style.margin = -R0 + "px 0 0 " + -R0 + "px"; }); };
+  const apDraw = (t, o, col) => {
+    if (!apOn) { apOn = true; ap.classList.add("on"); }
+    if (col && apC._c !== col) { apC._c = col; apC.style.background = col; }
+    const R = Math.max(Math.hypot(o.x, o.y), Math.hypot(innerWidth - o.x, o.y), Math.hypot(o.x, innerHeight - o.y), Math.hypot(innerWidth - o.x, innerHeight - o.y));
+    const w = Math.max(18, Math.min(64, Math.min(innerWidth, innerHeight) * .055));
+    const rG = lerp(o.r, R + w + 4, Math.pow(t, 1.65));
+    const rC = Math.max(0, rG - lerp(o.r + 2, w, clamp(t / .18)));
+    apG.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${(rG / R0).toFixed(5)})`;
+    apC.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${(rC / R0).toFixed(5)})`;
+    ap.style.opacity = clamp(t / .04).toFixed(3);
+  };
+  const apHide = () => { if (!apOn) return; apOn = false; apFor = null; ap.classList.remove("on"); ap.style.opacity = ""; };
+
+  /* =====================================================================
+     render: the active segment, the aperture, the chapter strip
+     ===================================================================== */
+  let target = 0, cur = 0, act = -1, inView = true, stripK = -2, stripAudK = "";
+  const segAt = (g) => { for (let i = segs.length - 1; i >= 0; i--) if (g >= segs[i].start) return i; return 0; };
+  const setLive = () => segs.forEach((s, k) => {
+    const on = inView && k === act;
+    if (s._live === on) return;
+    s._live = on; s.el.classList.toggle("is-live", on); s.live?.(on);
+  });
+  const switchTo = (i) => {
+    const prev = segs[act];
+    if (prev) prev.el.classList.remove("is-on");
+    act = i;
+    const s = segs[i];
+    s.el.classList.add("is-on");
+    s.want = true;
+    if (s.kind === "case" && !s.scene) build(s);
+    const nx = segs[i + 1];
+    if (nx && nx.kind === "case") { nx.want = true; if (!nx.scene) build(nx); }
+    TF.setTheme(s.theme); reel.dataset.theme = s.theme;
+    box.classList.toggle("is-dark", s.theme === "dark");
+    strip.classList.toggle("on", s.kind !== "hero");
+    setLive();
+  };
+  const renderStrip = (s, u) => {
+    const ci = s.kind === "case" ? s.ci : s.kind === "break" ? 4.999 : -1;
+    stripFill.forEach((b, k) => {
+      const v = k < ci ? 1 : k === s.ci ? clamp(u / (s.len - s.ap)) : 0;
+      if (b._v !== v) { b._v = v; b.style.transform = `scaleX(${v.toFixed(4)})`; }
+    });
+    const k = s.kind === "case" ? s.ci : s.kind === "break" ? 5 : 0;
+    if (k !== stripK) {
+      stripK = k;
+      stripA.forEach((a, j) => { const on = j === k && s.kind === "case"; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
+      stripN.textContent = pad(Math.min(N, k + 1)); stripT.textContent = titles[Math.min(N - 1, k)];
+      const aud = k < 5 ? "For banks" : "For NBFCs";
+      if (aud !== stripAudK) { stripAudK = aud; stripAud.textContent = aud; }
     }
-  }
+  };
+  const render = (force) => {
+    const g = clamp(cur, 0, total - .001), i = segAt(g), s = segs[i], u = g - s.start;
+    if (i !== act) switchTo(i);
+    if (force) s.measure?.();
+    s.render?.(u);
+    if (!flashing) {
+      const a0 = s.len - s.ap;
+      if (s.ap && u > a0 && s.next) {
+        if (apFor !== s) { apFor = s; s._apO = s.exit(); s._apC = bgOf(s.next); }
+        apDraw((u - a0) / s.ap, s._apO, s._apC);
+      } else apHide();
+    }
+    renderStrip(s, u);
+  };
 
   /* =====================================================================
-     4 · entrances: each screen arrives its own way, then its callouts draw
+     the pin and the smoothed scrub
      ===================================================================== */
-  const count = (el, to, fmt, dur = 1.4) => {
-    if (!el) return gsap.timeline();
-    const fin = el.textContent, o = { v: 0 };
-    return gsap.fromTo(o, { v: 0 }, { v: to, duration: dur, ease: "power3.out", immediateRender: false, onUpdate: () => (el.textContent = fmt(o.v)), onComplete: () => (el.textContent = fin) });
-  };
-  const inr = (v) => Math.round(v).toLocaleString("en-IN");
-  const ENTER = {
-    build(s) { // wireframe skeleton that builds into the live dashboard
-      const cards = $$(".s-card", s);
-      s.classList.add("is-wire");
-      const tl = gsap.timeline().from(s, { opacity: 0, y: 40, duration: .9, ease: "expo.out" });
-      cards.forEach((c, k) => tl.add(() => c.classList.add("is-built"), .45 + k * .13));
-      return tl
-        .from($$(".s-meter > i", s), { scaleX: 0, duration: 1.2, stagger: .05, ease: "expo.out" }, .8)
-        .add(count($(".s-big", s), 1842310, (v) => "₹" + inr(v), 1.6), .5)
-        .add(() => { s.classList.remove("is-wire"); cards.forEach((c) => c.classList.remove("is-built")); }, 2.2);
-    },
-    rise(s) {
-      return gsap.timeline()
-        .from(s, { y: 190, scale: .9, opacity: 0, duration: 1.6, ease: "expo.out" })
-        .from($$(".s-tp-home .s-tile, .s-lite, .s-mh", s), { opacity: 0, scale: .5, duration: .7, stagger: .035, ease: "back.out(2)" }, .45);
-    },
-    slide(s) {
-      const dds = $$("[data-fill]", s);
-      return gsap.timeline()
-        .from(s, { x: 110, opacity: 0, duration: 1.2, ease: "expo.out" })
-        .from($$(".s-steps li", s), { x: -22, opacity: 0, duration: .7, stagger: .08, ease: "power3.out" }, .35)
-        .from($$(".s-um-side .s-card", s), { y: 30, opacity: 0, duration: .9, stagger: .12, ease: "expo.out" }, .5)
-        .add(dds.map((d, k) => typeIn(d, .55, .9 + k * .16)), 0)
-        .from($$(".s-meter > i", s), { scaleX: 0, duration: 1.1, stagger: .1, ease: "expo.out" }, 1.3)
-        .from($(".s-okl", s), { opacity: 0, x: -10, duration: .6 }, 1.7);
-    },
-    flip(s) {
-      return gsap.timeline()
-        .fromTo(s, { clipPath: "inset(0% 0% 100% 0%)", y: 40, opacity: 0 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, opacity: 1, duration: 1.4, ease: "expo.out", clearProps: "clipPath" })
-        .from($(".s-ring .v", s), { strokeDashoffset: 100, duration: 1.4, ease: "expo.out" }, .5)
-        .add(count($(".s-ring b", s), 35, (v) => Math.round(v), 1.3), .5)
-        .from($(".s-stamp", s), { scale: 2.6, opacity: 0, duration: .8, ease: "back.out(2.2)" }, 1.15)
-        .from($$(".s-stats > div, .s-why", s), { y: 18, opacity: 0, duration: .8, stagger: .08, ease: "power3.out" }, .8);
-    },
-    drop(s) {
-      const sp = $(".s-pf-sp path", s), L = sp.getTotalLength();
-      return gsap.timeline()
-        .from(s, { y: -230, opacity: 0, duration: 1.5, ease: "back.out(1.25)" })
-        .fromTo(sp, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" }, .6)
-        .from($$(".s-pf-acts > span, .s-pf-bill, .s-pf-ideas > *, .s-pf-c", s), { y: 22, opacity: 0, duration: .7, stagger: .06, ease: "power3.out" }, .7)
-        .from($(".s-pf-ring .v", s), { strokeDashoffset: 100, duration: 1.2, ease: "expo.out" }, 1);
-    },
-    stamp(s) {
-      return gsap.timeline()
-        .from(s, { scale: 1.07, opacity: 0, duration: 1.1, ease: "expo.out" })
-        .from($(".s-dec-v", s), { scale: 2, opacity: 0, duration: .75, ease: "back.out(2.4)" }, .35)
-        .from($(".s-gauge path.v", s), { strokeDashoffset: 100, duration: 1.4, ease: "expo.out" }, .4)
-        .fromTo($(".s-needle", s), { rotation: -90, svgOrigin: "60 62" }, { rotation: 41, svgOrigin: "60 62", duration: 1.6, ease: "elastic.out(1, .55)" }, .4)
-        .add(count($(".s-gauge > b", s), 730, (v) => Math.round(v), 1.3), .4)
-        .from($$(".s-ten i", s), { scaleY: 0, duration: 1, stagger: .08, ease: "expo.out" }, .9)
-        .from($(".s-box", s), { y: 20, opacity: 0, duration: .8, ease: "expo.out" }, .7);
-    },
-    type(s) {
-      const say = $(".s-say", s), clocks = $$("[data-clock]", s), t = { v: 0 };
-      return gsap.timeline()
-        .from(s, { y: 60, opacity: 0, duration: 1, ease: "expo.out" })
-        .fromTo(t, { v: 0 }, { v: 21, duration: 2.6, ease: "power1.inOut", immediateRender: false, onUpdate: () => clocks.forEach((c) => (c.textContent = `00:${pad(Math.floor(t.v))}`)) }, .3)
-        .from($(".s-steps9 .s-meter > i", s), { scaleX: 0, duration: 2.4, ease: "power2.inOut" }, .4)
-        .add(typeIn(say, 1.2, .9), 0)
-        .from($$(".s-tr", s), { x: -18, opacity: 0, duration: .5, stagger: .26, ease: "power3.out" }, 1.4)
-        .add(count($(".s-read b", s), 1983, inr, 1.4), 1.3)
-        .from($(".s-ok", s), { opacity: 0, duration: .5 }, 2.4);
-    },
-    scan(s) {
-      return gsap.timeline().from(s, { y: 60, opacity: 0, duration: 1.1, ease: "expo.out" }).add(() => filmTl && fvis && filmTl.play(), .4).add(() => (filmOn = true), .4);
-    },
-    wave(s) {
-      const cells = $$(".s-cal i:not(.x)", s), hotIdx = cells.findIndex((c) => c.classList.contains("hot"));
-      const fail = $(".s-upr.f", s);
-      return gsap.timeline()
-        .from(s, { y: 50, opacity: 0, duration: 1, ease: "expo.out" })
-        .from(cells, { scale: 0, opacity: 0, duration: .55, ease: "back.out(2.6)", stagger: { each: .022, from: hotIdx } }, .4)
-        .add($$(".s-kpis b", s).map((b) => count(b, parseInt(b.textContent.replace(/,/g, ""), 10), inr, 1.4)), .4)
-        .from($$(".s-upr", s), { x: 24, opacity: 0, duration: .6, stagger: .1, ease: "power3.out" }, 1)
-        .to(fail, { keyframes: [{ x: -6, duration: .07 }, { x: 6, duration: .07 }, { x: -4, duration: .07 }, { x: 0, duration: .07 }] }, 1.8);
-    },
-    deal(s) {
-      const rs = $$(".s-ca-r", s), top0 = rs[0].offsetTop;
-      return gsap.timeline()
-        .from(s, { y: 40, opacity: 0, duration: .8, ease: "expo.out" })
-        .from(rs, { y: (k) => -(rs[k].offsetTop - top0) + k * 5, opacity: 0, duration: 1, ease: "power3.out", stagger: { each: .14, from: "end" } }, .3)
-        .from($$(".s-ca-r .s-chip", s), { scale: 1.9, opacity: 0, duration: .6, stagger: .12, ease: "back.out(2.6)" }, 1.2)
-        .from($$(".s-dpd i", s), { scaleX: 0, duration: 1, stagger: .1, ease: "expo.out" }, 1.1);
-    },
-  };
-  // types text in letter by letter (the final text is the original, so nothing is lost)
-  function typeIn(el, dur, at) {
-    if (!el) return gsap.timeline();
-    const fin = el.textContent, o = { v: 0 };
-    el.textContent = "";
-    return gsap.timeline().to(o, { v: fin.length, duration: dur, ease: "none", onUpdate: () => (el.textContent = fin.slice(0, Math.round(o.v))), onComplete: () => (el.textContent = fin) }, at);
-  }
-
-  let filmOn = false, fvis = false;
-  if (film && filmTl) new IntersectionObserver(([e]) => { fvis = e.isIntersecting; if (!filmOn) return; fvis ? filmTl.play() : filmTl.pause(); }, { threshold: .15 }).observe(film);
-
-  // each spread's own words: the caps rise line by line, the chip pops, the rest follows
-  const enterTl = cases.map((c, i) => {
-    const s = stages[i].scr;
-    if (reduce) return null;
-    const tl = gsap.timeline({ paused: true });
-    tl.from($(".uc-meta", c), { opacity: 0, y: 14, duration: .7, ease: "power3.out" }, 0)
-      .from($$(".uc-tl-in", c), { yPercent: 112, duration: 1.15, stagger: .09, ease: "expo.out" }, .05)
-      .from($$(".uc-t .uc-chip", c), { scale: 0, duration: .9, ease: "back.out(2.2)" }, .5)
-      .from($(".uc-sub", c), { opacity: 0, y: 18, duration: .9, ease: "expo.out" }, .35)
-      .from([...$(".uc-more", c).children, $(".uc-act", c)], { opacity: 0, y: 26, duration: .9, stagger: .07, ease: "expo.out" }, .5)
-      .from($(".uc-ill", c), { opacity: 0, duration: .6 }, .3)
-      .from($(".uc-ghost", c), { opacity: 0, yPercent: 8, duration: 1.6, ease: "expo.out" }, 0);
-    const en = ENTER[c.dataset.enter];
-    const st = en ? en(s) : gsap.timeline();
-    st.pause(0);
-    tl.add(() => st.play(), .2).add(() => {}, .2 + st.duration());
-    tl.eventCallback("onComplete", () => stages[i].start());
-    return tl;
+  const pinST = ST.create({
+    trigger: reel, start: "top top", end: () => "+=" + Math.round(total * VH()), pin: box, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: (st) => { target = clamp((st.scroll() - st.start) / vhRef, 0, total); },
   });
+  const smooth = (dt) => 1 - Math.pow(1 - .16, Math.min(dt, 64) / 16.667);
+  gsap.ticker.add((time, dt) => {
+    const d = target - cur;
+    if (Math.abs(d) < .004) { if (d !== 0) { cur = target; render(); } return; }
+    cur += d * smooth(dt);
+    render();
+  });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; setLive(); }).observe(box);
 
   /* =====================================================================
-     5 · scroll: the hero pin and the drum run, the stack of spreads, entrances, the mini index
+     jumps: the street, the strip, #hash links. A quick time-based iris in the target's colour masks the cut.
      ===================================================================== */
-  if (!reduce) {
-    ST.create({ trigger: hero, start: "top top", end: () => "+=" + (heroRun.offsetHeight + innerHeight), pin: true, pinSpacing: false, anticipatePin: 1 });
-    ST.create({ trigger: heroRun, start: "top bottom", end: "bottom bottom", onUpdate: (s) => { target = detent(s.progress * (N - 1)); } });
-    ST.create({
-      trigger: cases[0], start: "top bottom", end: "top top", scrub: true,
-      animation: gsap.timeline({ defaults: { ease: "none" } }).fromTo(heroIn, { scale: 1, y: 0 }, { scale: .9, y: () => -innerHeight * .05 }, 0).fromTo(heroVeil, { opacity: 0 }, { opacity: .5 }, 0),
-      onToggle: (s) => heroIn.classList.toggle("is-wc", s.isActive),
-    });
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px)", () => {
-      const panels = [...cases.slice(0, 5), inter, ...cases.slice(5, N - 1)];
-      panels.forEach((p) => {
-        const inn = $(".uc-in", p), veil = $(":scope > .uc-veil", p), kind = p.dataset.exit || "sink";
-        const tall = () => p.offsetHeight > innerHeight + 4;
-        const orig = () => `50% ${Math.round(Math.max(innerHeight / 2, p.offsetHeight - innerHeight / 2))}px`;
-        const tl = gsap.timeline({ defaults: { ease: "none" } });
-        if (kind === "lift") tl.fromTo(inn, { y: 0 }, { y: () => -innerHeight * .2 }, 0);
-        else if (kind === "drift") tl.fromTo(inn, { y: 0, scale: 1, transformOrigin: orig }, { y: () => -innerHeight * .07, scale: .93, transformOrigin: orig }, 0);
-        else tl.fromTo(inn, { scale: 1, transformOrigin: orig }, { scale: .9, transformOrigin: orig }, 0);
-        tl.fromTo(veil, { opacity: 0 }, { opacity: .5 }, 0);
-        ST.create({
-          trigger: p, start: () => (tall() ? "bottom bottom" : "top top"), end: () => "+=" + innerHeight,
-          pin: true, pinSpacing: false, anticipatePin: 1, scrub: true, animation: tl, invalidateOnRefresh: true,
-          onToggle: (s) => inn.classList.toggle("is-wc", s.isActive),
-        });
-      });
-    });
-  }
-  cases.forEach((c, i) => {
-    if (enterTl[i]) ST.create({ trigger: c, start: "top 80%", once: true, onEnter: () => { c.classList.add("is-in"); enterTl[i].play(); } });
-    else { c.classList.add("is-in"); stages[i].start(); }
-    new IntersectionObserver(([e]) => c.classList.toggle("is-vis", e.isIntersecting)).observe(c);
-  });
-
-  const miniA = $$("ol a", mini), miniN = $("[data-uc-mini-n]", mini), miniT = $("[data-uc-mini-t]", mini), miniBar = $(".uc-mini-bar i", mini);
-  const titles = miniA.map((a) => $("span", a).textContent);
-  const setMini = (i) => {
-    miniA.forEach((a, k) => { a.classList.toggle("on", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-    miniN.textContent = pad(i + 1); miniT.textContent = titles[i];
-    miniBar.style.transform = `scaleY(${(i + 1) / N})`;
-    mini.classList.toggle("is-dark", cases[i].dataset.theme === "dark");
-  };
-  setMini(0);
-  cases.forEach((c, i) => ST.create({ trigger: c, start: "top 50%", end: "bottom 50%", onToggle: (s) => s.isActive && setMini(i) }));
-  ST.create({ trigger: inter, start: "top 50%", end: "bottom 50%", onToggle: (s) => s.isActive && mini.classList.add("is-dark") });
-  ST.create({ trigger: cases[0], start: "top 65%", endTrigger: cases[N - 1], end: "bottom 45%", onToggle: (s) => mini.classList.toggle("is-on", s.isActive) });
-
-  /* jumps: any [data-uc-go] (drum, legend, mini index) lands on that spread's first line */
-  const topOf = (el) => { const sp = el.parentElement?.classList.contains("pin-spacer") ? el.parentElement : el; return sp.getBoundingClientRect().top + scrollY; };
-  const jump = (i, now) => {
-    const y = Math.round(topOf(cases[i]));
-    if (TF.lenis) TF.lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: Math.min(2.4, 1 + Math.abs(y - scrollY) / 9000), force: true });
-    else window.scrollTo({ top: y, behavior: now || reduce ? "auto" : "smooth" });
+  const setScroll = (y) => { if (TF.lenis) { TF.lenis.resize?.(); TF.lenis.scrollTo(y, { immediate: true, force: true }); if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y); } else window.scrollTo(0, y); ST.update(); };
+  const go = (ci, now, from) => {
+    const s = segs.find((x) => x.ci === ci);
+    if (!s) return;
+    const g = s.start + IN * .3, y = Math.round(pinST.start + g * VH());
+    const land = () => { setScroll(y); target = cur = g; render(); history.replaceState(null, "", "#" + s.id); };
+    if (now) return land();
+    const o = from || { x: innerWidth / 2, y: innerHeight / 2, r: 10 }, col = bgOf(s), pr = { t: 0 };
+    flashing = true;
+    gsap.timeline()
+      .to(pr, { t: 1, duration: .55, ease: "power2.in", onUpdate: () => apDraw(pr.t, o, col) })
+      .add(land)
+      .to(ap, { opacity: 0, duration: .45, ease: "power2.out", onComplete: () => { flashing = false; apHide(); render(); } });
   };
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-uc-go]"); if (!a) return;
+    const a = e.target.closest("[data-uc-go]");
+    if (!a) return;
     e.preventDefault(); e.stopPropagation();
-    jump(+a.dataset.ucGo);
-    history.replaceState(null, "", "#" + cases[+a.dataset.ucGo].id);
+    const r = a.getBoundingClientRect(), bx = box.getBoundingClientRect();
+    go(+a.dataset.ucGo, false, { x: r.left + r.width / 2 - bx.left, y: r.top + r.height / 2 - bx.top, r: 8 });
   }, true);
-  const hashI = cases.findIndex((c) => "#" + c.id === decodeURIComponent(location.hash));
-  if (hashI >= 0) { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; TF.ready.then(() => setTimeout(() => jump(hashI, true), 60)); }
+  // keyboard: focus landing in a case that is not on screen brings that case on
+  reel.addEventListener("focusin", (e) => {
+    const c = e.target.closest(".uc-case");
+    if (!c || c.classList.contains("is-on")) return;
+    go(caseEls.indexOf(c), true);
+  });
+  const hashI = caseEls.findIndex((c) => "#" + c.id === decodeURIComponent(location.hash));
+  if (hashI >= 0) { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; TF.ready.then(() => setTimeout(() => go(hashI, true), 80)); }
 
-  /* sizes: titles and the drum fit before every refresh; the callouts follow after it */
-  ST.addEventListener("refreshInit", () => { fitTitles(); fitDrum(); });
-  ST.addEventListener("refresh", layoutAll);
-  layoutAll();
-  document.fonts?.ready.then(() => { fitTitles(); fitDrum(); layoutAll(); ST.refresh(); });
+  /* details: a sheet over the stage; Escape or a click outside closes it */
+  $$(".uc-dt", reel).forEach((d) => {
+    d.addEventListener("toggle", () => { d.closest(".uc-case").classList.toggle("dt-open", d.open); });
+    $(".uc-dt-x", d)?.addEventListener("click", () => { d.open = false; $("summary", d).focus(); });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".uc-dt[open]", reel).forEach((d) => (d.open = false)); });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".uc-dt")) $$(".uc-dt[open]", reel).forEach((d) => (d.open = false)); });
+
+  /* =====================================================================
+     place-keeping: save where the viewer is (resize / F11 / refreshInit), restore after the refresh
+     ===================================================================== */
+  let saved = null;
+  const save = () => {
+    if (saved) return;
+    const y = TF.lenis ? TF.lenis.scroll : scrollY, s0 = pinST.start, e0 = pinST.end;
+    if (y < s0 - 2) saved = null;
+    else if (y <= e0) saved = { k: "in", g: clamp((y - s0) / vhRef, 0, total) };
+    else saved = { k: "post", d: (y - e0) / vhRef };
+  };
+  addEventListener("resize", save);
+  ST.addEventListener("refreshInit", () => {
+    save(); fitTitles(); apSize();
+    segs.forEach((s) => { s.el.querySelectorAll(".uc-hd, .uc-street li, .uc-stage").forEach((x) => (x.style.transform = "")); });
+  });
+  ST.addEventListener("refresh", () => {
+    vhRef = VH();
+    segs.forEach((s) => {
+      s.measure?.(); s._apO = null;
+      if (s.scene) { if (s.mob !== isMob()) { const keep = s.sp; destroy(s); build(s); setScene(s, keep < 0 ? 0 : keep); } else fitStage(s); }
+    });
+    apFor = null;
+    if (saved) {
+      const sv = saved; saved = null;
+      const y = sv.k === "in" ? pinST.start + sv.g * VH() : pinST.end + sv.d * VH();
+      if (sv.k === "in") target = cur = sv.g;
+      setScroll(Math.round(y));
+    }
+    render(true);
+  });
+
+  /* =====================================================================
+     boot
+     ===================================================================== */
+  fitTitles(); apSize();
+  booted = true;
+  render(true);
+  // any case without a registered scene by load time falls back to the placeholder
+  // after load, every scene is built in idle time (one per idle slot), so no build ever lands mid-scroll
+  addEventListener("load", () => {
+    segs.forEach((s) => { if (s.kind === "case" && s.want && !s.scene) build(s); });
+    render(true);
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120));
+    const next = () => { const s = segs.find((x) => x.kind === "case" && !x.scene); if (!s) return; s.want = true; build(s); if (s.scene) setScene(s, 0); idle(next); };
+    idle(next);
+  });
+  document.fonts?.ready.then(() => { fitTitles(); ST.refresh(); });
+  window.UC = { register: reg, go: (i) => go(i), get state() { const s = segs[act]; return { seg: act, id: s?.id, kind: s?.kind, u: cur - (s?.start || 0), g: cur, total, sp: s?.sp }; }, segs, pin: pinST, IN, HOLD, AP };
 })();

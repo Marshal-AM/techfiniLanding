@@ -1,0 +1,25 @@
+/* TechFini · Use Cases · scene 02 · launch-a-upi-app. Everything scoped under the case id. */
+#launch-a-upi-app .u1-at { fill: var(--uc-ink); font: 600 30px var(--f-sans); }
+#launch-a-upi-app .u1-gs { fill: none; stroke: var(--uc-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#launch-a-upi-app .uk-p1 .u1-gs, #launch-a-upi-app .u1-chip { fill: var(--uk-gold-d); }
+#launch-a-upi-app .u1-slt { fill: var(--uk-ln); }
+#launch-a-upi-app .u1-rip { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 2.2); }
+#launch-a-upi-app .u1-hdl { fill: var(--uk-gold-d); }
+#launch-a-upi-app .u1-lt { fill: var(--uc-ink); font: 600 15px var(--f-mono); letter-spacing: .08em; }
+#launch-a-upi-app .u1-tb { fill: var(--uc-ink); font: 600 13px var(--f-mono); letter-spacing: .12em; }
+#launch-a-upi-app .u1-tbo { fill: none; stroke: var(--uk-ln2); stroke-width: calc(var(--uk-u) * 1.1); }
+#launch-a-upi-app .u1-vf { fill: none; stroke: var(--uk-ln); stroke-width: calc(var(--uk-u) * 2.6); }
+#launch-a-upi-app .u1-payt { fill: var(--uc-ink); font: 600 17px var(--f-mono); letter-spacing: .24em; }
+#launch-a-upi-app .u1-instr { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 1.6); }
+#launch-a-upi-app .u1-beam { fill: var(--uk-gold); fill-opacity: .28; }
+#launch-a-upi-app .u1-sl { fill: none; stroke-width: 26; stroke-linecap: butt; }
+#launch-a-upi-app .u1-s0 { stroke: var(--uk-gold); }
+#launch-a-upi-app .u1-s1 { stroke: var(--uk-gold-d); }
+#launch-a-upi-app .u1-s2 { stroke: var(--uk-ln); }
+#launch-a-upi-app .u1-s3 { stroke: var(--uk-p2); }
+#launch-a-upi-app .u1-s0f { fill: var(--uk-gold); }
+#launch-a-upi-app .u1-s1f { fill: var(--uk-gold-d); }
+#launch-a-upi-app .u1-s2f { fill: var(--uk-ln); }
+#launch-a-upi-app .u1-gdl { fill: var(--uk-gold-d); }
+#launch-a-upi-app .u1-sm { fill: var(--uk-m); font: 500 13px var(--f-mono); letter-spacing: .1em; }
+#launch-a-upi-app .u1-sm.u1-hdl, #launch-a-upi-app .u1-sm.u1-gdl { fill: var(--uk-gold-d); }

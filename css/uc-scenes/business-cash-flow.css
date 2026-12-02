@@ -1,0 +1,15 @@
+/* TechFini · Use Cases · scene 07 · business-cash-flow. Everything scoped under the case id. */
+#business-cash-flow .u6-pn { fill: var(--uk-gold-d); font: 600 18px var(--f-mono); }
+#business-cash-flow .u6-db { fill: var(--uk-ln); }
+#business-cash-flow .u6-bv { fill: var(--uk-ln); font: 500 calc(var(--uk-u) * 12.5px) var(--f-mono); letter-spacing: .02em; }
+#business-cash-flow .u6-cr { fill: var(--uk-gold-d); }
+#business-cash-flow .u6-ring { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 2.4); }
+#business-cash-flow .u6-off { fill: none; stroke: var(--uk-ln2); stroke-width: var(--uk-sw2); }
+#business-cash-flow .u6-gw { fill: var(--uk-p2); stroke: var(--uk-ln); stroke-width: var(--uk-sw); }
+#business-cash-flow .u6-gp { fill: var(--uk-ln); }
+#business-cash-flow .u6-gr { fill: var(--uk-ln); }
+#business-cash-flow .u6-gs { fill: none; stroke: var(--uk-ln); stroke-width: var(--uk-sw); }
+#business-cash-flow .u6-mg { fill: var(--uk-ln); opacity: .16; }
+#business-cash-flow.is-live .u6-blink { animation: u6-blink 1.4s steps(2) infinite; }
+@keyframes u6-blink { 50% { opacity: .2; } }
+#business-cash-flow .uc-scene.is-m .u6-bv { font-size: calc(var(--uk-u) * 9.5px); letter-spacing: 0; }

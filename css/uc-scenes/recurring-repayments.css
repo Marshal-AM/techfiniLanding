@@ -1,0 +1,12 @@
+/* TechFini · Use Cases · scene 09 · recurring-repayments. Everything scoped under the case id. */
+#recurring-repayments .u8-tile { fill: var(--uk-p1); stroke: var(--uk-ln2); stroke-width: var(--uk-sw2); }
+#recurring-repayments .u8-tile.is-on { fill: var(--uk-gold); stroke: var(--uk-gold-d); }
+#recurring-repayments .u8-dn { fill: var(--uk-m); font: 500 calc(var(--uk-u) * 11px) var(--f-mono); }
+#recurring-repayments .u8-dn10 { fill: var(--uk-gold-d); }
+#recurring-repayments .u8-retry { fill: none; stroke: var(--uk-ln); stroke-width: var(--uk-sw2); stroke-dasharray: 1 1; }
+#recurring-repayments .u8-retryh { fill: none; stroke: var(--uk-ln); stroke-width: var(--uk-sw2); }
+#recurring-repayments .u8-thrg { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 1.6); }
+#recurring-repayments .u8-apt { fill: var(--uc-ink); font: 600 calc(var(--uk-u) * 11px) var(--f-mono); letter-spacing: .18em; }
+#recurring-repayments .u8-rip { fill: none; stroke: var(--uk-gold); stroke-width: calc(var(--uk-u) * 1.6); }
+#recurring-repayments .u8-bad { fill: var(--uk-rose); }
+#recurring-repayments .uk-t { font-variant-numeric: tabular-nums; }
