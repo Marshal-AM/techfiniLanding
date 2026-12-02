@@ -1,5 +1,5 @@
 /* TechFini · Use Cases · "The Reel"
-   One pinned theatre (body.uc-live) that plays the hero street, ten cases and the NBFC break, each scrubbed by scroll.
+   One pinned theatre (body.uc-live) that plays the hero (css/uc-hero.css), ten cases and the NBFC break, each scrubbed by scroll.
    Without the engine (reduced motion, no JS) the same markup reads as a plain page (body.uc-rm / default).
    Scene drawing language: "Line & Plane" (.uk-* classes, see .work/UC-SPEC.md). */
 
@@ -134,62 +134,12 @@
 .pg-use-cases .uc-seg { position: relative; background: var(--uk-bg); color: var(--fg); }
 .pg-use-cases .uc-chip { display: inline-grid; place-items: center; vertical-align: .06em; width: 1.18em; height: .74em; margin: 0 .06em; border-radius: 999px; background: var(--gold-grad); box-shadow: 0 .14em .4em -.18em rgba(168, 120, 28, .7), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .pg-use-cases .uc-chip .si { width: .42em; height: .42em; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pg-use-cases .uc-x { position: absolute; width: 14px; height: 14px; pointer-events: none; }
-.pg-use-cases .uc-x::before, .pg-use-cases .uc-x::after { content: ""; position: absolute; background: var(--fg-3); }
-.pg-use-cases .uc-x::before { left: 6.5px; top: 0; width: 1px; height: 14px; }
-.pg-use-cases .uc-x::after { top: 6.5px; left: 0; height: 1px; width: 14px; }
-.pg-use-cases .uc-x.tl { left: calc(var(--gut) - 7px); top: calc(var(--uc-hdr) + 6px); }
-.pg-use-cases .uc-x.tr { right: calc(var(--gut) - 7px); top: calc(var(--uc-hdr) + 6px); }
 
-/* =====================================================================
-   HERO · the street
-   ===================================================================== */
-.pg-use-cases .uc-hero { min-height: 100vh; overflow: hidden; }
-.pg-use-cases .uc-hero-top { position: absolute; left: var(--gut); right: var(--gut); top: calc(var(--uc-hdr) + 4.5vh); display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; }
-.pg-use-cases .uc-hero-k { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); margin-bottom: 2.2vh; }
-.pg-use-cases .uc-hero-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(213, 179, 84, .2); }
-.pg-use-cases .uc-h1 { display: flex; align-items: center; font: 500 clamp(64px, min(11vw, 19vh), 200px)/.84 var(--f-sans); letter-spacing: -.055em; text-transform: uppercase; color: var(--navy); }
-.pg-use-cases .uc-h1-l { display: inline-block; overflow: hidden; padding: .04em 0 .02em; }
-.pg-use-cases .uc-h1-w { display: inline-block; }
-.pg-use-cases .uc-chip-hero { position: relative; width: 1.32em; height: .8em; margin: 0 .12em; background: var(--uc-ink); box-shadow: 0 .16em .5em -.2em rgba(7, 8, 13, .55), inset 0 0 0 1px rgba(213, 179, 84, .5); overflow: hidden; letter-spacing: 0; }
-.pg-use-cases .uc-chip-hero b { position: absolute; left: .16em; top: .1em; z-index: 1; font: 500 .085em/1 var(--f-mono); color: var(--gold); letter-spacing: .1em; }
-.pg-use-cases .uc-chip-v { position: absolute; left: 24%; right: 6%; top: 4%; bottom: -16%; opacity: 0; transform: translateY(18%); transition: opacity .5s var(--e-out), transform .7s var(--e-out); }
-.pg-use-cases .uc-chip-v.on { opacity: 1; transform: none; }
-.pg-use-cases .uc-chip-v svg { width: 100%; height: 100%; }
-.pg-use-cases .uc-hero-b { max-width: 340px; padding-bottom: .6vh; }
-.pg-use-cases .uc-hero-st { font: 500 clamp(21px, 1.75vw, 30px)/1.1 var(--f-sans); letter-spacing: -.025em; color: var(--navy); }
-.pg-use-cases .uc-hero-st em { font-size: 1.1em; letter-spacing: -.01em; }
-.pg-use-cases .uc-hero-lede { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--fg-2); }
-.pg-use-cases .uc-street { position: absolute; left: var(--gut); right: var(--gut); bottom: 13vh; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4vw; }
-.pg-use-cases .uc-street-g { position: relative; }
-.pg-use-cases .uc-street-g > p { position: absolute; left: 0; right: 0; top: calc(100% + 16px); display: flex; gap: 12px; align-items: baseline; padding-top: 10px; border-top: 1px dashed rgba(11, 15, 26, .16); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
-.pg-use-cases .uc-street-g > p b { color: var(--uc-acc); font-weight: 500; }
-.pg-use-cases .uc-street ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1vw; align-items: end; }
-.pg-use-cases .uc-street li a { display: flex; flex-direction: column; gap: 6px; color: var(--navy); }
-.pg-use-cases .uc-street li a > b { font-size: 11px; font-weight: 500; color: var(--uc-acc); letter-spacing: .1em; }
+/* HERO: see css/uc-hero.css (the dark horizon). The vignette classes below are shared with the NBFC break. */
 .pg-use-cases .uc-st-t { min-height: 2.4em; font: 500 clamp(12px, .95vw, 15px)/1.2 var(--f-sans); letter-spacing: -.01em; transition: color .35s; }
 .pg-use-cases .uc-v { position: relative; display: block; aspect-ratio: 160 / 128; clip-path: inset(-60% -60% 0 -60%); margin-top: 4px; }
 .pg-use-cases .uc-v-in { display: block; }
 .pg-use-cases .uc-v-in svg { width: 100%; height: auto; aspect-ratio: 160 / 150; }
-.pg-use-cases .uc-street li .uc-v-in { transition: translate .5s var(--e-out); }
-.pg-use-cases .uc-street li a:hover .uc-v-in, .pg-use-cases .uc-street li a:focus-visible .uc-v-in { translate: 0 -6px; }
-.pg-use-cases .uc-street li.is-hot .uc-st-t, .pg-use-cases .uc-street li a:hover .uc-st-t { color: var(--gold-d); }
-.pg-use-cases .uc-street li a > b::after { content: ""; display: block; width: 100%; height: 1px; margin-top: 6px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--e-out); }
-.pg-use-cases .uc-street li.is-hot a > b::after { transform: scaleX(1); }
-.pg-use-cases .uc-street-hz { position: absolute; left: calc(-1 * var(--gut)); right: calc(-1 * var(--gut)); bottom: 0; height: 1.5px; background: var(--navy); transform-origin: 0 50%; }
-.pg-use-cases .uc-street::after { content: ""; position: absolute; left: calc(-1 * var(--gut)); right: calc(-1 * var(--gut)); top: 100%; height: 13vh; background: var(--uk-plane); z-index: -1; }
-.pg-use-cases .uc-street { z-index: 0; }
-.pg-use-cases .uc-sky { position: absolute; left: 0; width: 100%; overflow: visible; pointer-events: none; }
-.pg-use-cases .uc-sky-p { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; }
-.pg-use-cases .uc-sky-n { fill: var(--uk-bg); stroke: var(--gold-d); stroke-width: 1.4; }
-.pg-use-cases .uc-sky-c circle { fill: url(#tf-gold); stroke: var(--gold-d); stroke-width: 1; }
-.pg-use-cases .uc-sky-c text { fill: var(--ink); font: 600 9px var(--f-sans); }
-.pg-use-cases .uc-hero-hint { position: absolute; left: var(--gut); bottom: 4.6vh; display: flex; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
-.pg-use-cases .uc-hero-hint span { width: 36px; height: 1px; background: var(--fg-3); position: relative; overflow: hidden; }
-.pg-use-cases .uc-hero-hint span::after { content: ""; position: absolute; inset: 0; background: var(--gold-d); animation: uc-hint 2.2s var(--e-io) infinite; animation-play-state: paused; }
-.pg-use-cases .uc-hero.is-live .uc-hero-hint span::after { animation-play-state: running; }
-@keyframes uc-hint { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
-.pg-use-cases .uc-street li.is-solo .uc-st-t, .pg-use-cases .uc-street li.is-solo b { opacity: 0; transition: opacity .3s; }
 
 /* =====================================================================
    A CASE · default (plain page) layout
@@ -287,8 +237,6 @@ body.uc-live.pg-use-cases .uc-dt[open] .uc-dt-in { animation: uc-sheet .55s var(
 body.uc-live.pg-use-cases .uc-dt-x { display: inline-flex; margin-top: 18px; padding: 9px 14px; border-radius: 999px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg-2); }
 body.uc-live.pg-use-cases .uc-dt-x:hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg-3); }
 
-/* the hero, live */
-body.uc-live.pg-use-cases .uc-hero { min-height: 0; }
 
 /* the break, live */
 body.uc-live.pg-use-cases .uc-break .uc-br-k { position: absolute; left: var(--gut); top: calc(var(--uc-hdr) + 3.6vh); }
@@ -334,22 +282,7 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
    ===================================================================== */
 @media (max-width: 899px) {
   .pg-use-cases { --uc-hdr: 72px; --uc-col: calc(100vw - 2 * var(--gut)); }
-  .pg-use-cases .uc-hero-top { flex-direction: column; align-items: flex-start; gap: 14px; top: calc(var(--uc-hdr) + 3vh); }
-  .pg-use-cases .uc-h1 { font-size: clamp(42px, 13.6vw, 92px); }
-  .pg-use-cases .uc-hero-st { font-size: 20px; }
-  .pg-use-cases .uc-hero-lede { font-size: 14px; margin-top: 6px; }
-  .pg-use-cases .uc-street { grid-template-columns: 1fr; gap: 5vh; bottom: 10vh; }
-  .pg-use-cases .uc-street-g > p { position: static; margin-bottom: 8px; padding: 0 0 6px; border: 0; }
-  .pg-use-cases .uc-sky { display: none; }
-  .pg-use-cases .uc-street ol { gap: 8px; }
   .pg-use-cases .uc-st-t { display: none; }
-  .pg-use-cases .uc-street li a { gap: 2px; }
-  .pg-use-cases .uc-street-g { position: relative; }
-  .pg-use-cases .uc-street-g::after { content: ""; position: absolute; left: calc(-1 * var(--gut)); right: calc(-1 * var(--gut)); bottom: 0; height: 1.5px; background: var(--navy); }
-  .pg-use-cases .uc-street-hz { display: none; }
-  .pg-use-cases .uc-street::after { height: 9vh; }
-  .pg-use-cases .uc-hero-hint { bottom: 3vh; }
-  .pg-use-cases .uc-x { display: none; }
   .pg-use-cases .uc-br-row ol { gap: 8px; }
   .pg-use-cases .uc-br-row .uc-st-t { display: none; }
   .pg-use-cases .uc-br-t { flex-direction: column; gap: 0; font-size: clamp(64px, 25vw, 140px); }
@@ -383,11 +316,6 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
 /* =====================================================================
    plain page (reduced motion / no engine): everything readable in order
    ===================================================================== */
-body:not(.uc-live).pg-use-cases .uc-hero { display: flex; flex-direction: column; padding: calc(var(--uc-hdr) + 4vh) var(--gut) 6vh; }
-body:not(.uc-live).pg-use-cases .uc-hero-top, body:not(.uc-live).pg-use-cases .uc-street, body:not(.uc-live).pg-use-cases .uc-hero-hint { position: relative; left: auto; right: auto; top: auto; bottom: auto; }
-body:not(.uc-live).pg-use-cases .uc-street { margin-top: 8vh; }
-body:not(.uc-live).pg-use-cases .uc-hero-hint { margin-top: 13vh; }
-body:not(.uc-live).pg-use-cases .uc-hero-hint span { display: none; }
 @media (min-width: 900px) {
   body:not(.uc-live).pg-use-cases .uc-case { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "hd stage" "cap stage" "act stage"; column-gap: 4vw; align-content: start; }
   body:not(.uc-live).pg-use-cases .uc-case > link, body:not(.uc-live).pg-use-cases .uc-case > script { display: none; }
@@ -401,10 +329,19 @@ body:not(.uc-live).pg-use-cases .uc-act-b { flex-wrap: wrap; align-items: flex-s
 body:not(.uc-live).pg-use-cases .uc-dt { flex: 1 1 100%; order: 2; }
 body:not(.uc-live).pg-use-cases .uc-dt summary { pointer-events: none; height: 34px; padding: 0 14px; font-size: 13px; }
 body:not(.uc-live).pg-use-cases .uc-dt summary i { display: none; }
-body:not(.uc-live).pg-use-cases .uc-hero-hint { margin-top: 15vh; }
 body:not(.uc-live).pg-use-cases .uc-caps { list-style: decimal inside; }
 body:not(.uc-live).pg-use-cases .uc-caps li::marker { font: 500 .6em var(--f-mono); color: var(--uc-acc); }
 body:not(.uc-live).pg-use-cases .uc-cap-n { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .pg-use-cases .uk-v * { animation: none !important; }
+}
+/* captions that wrap break evenly, never leaving one word alone on the last line */
+.pg-use-cases .uc-caps li { text-wrap: balance; }
+/* desktop: the left column is seated on the scene's horizon (set live by the engine): the caption stands above the
+   line and the products and buttons hang below it; when the horizon sits low, the line runs between the products
+   and the buttons instead. The line always passes through a gap, never through text. */
+@media (min-width: 900px) {
+  body.uc-live.pg-use-cases .uc-case .uc-cap { bottom: auto; top: var(--uc-capb, 50vh); transform: translate3d(0, -100%, 0); }
+  body.uc-live.pg-use-cases .uc-case .uc-act { bottom: auto; top: var(--uc-actt, 66vh); }
+  body.uc-live.pg-use-cases .uc-case.is-split .uc-act-b { margin-top: 44px; }
 }

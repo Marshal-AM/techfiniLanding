@@ -49,9 +49,9 @@
       <g class="u3-end" id="u3-e0">${K.tick({ x: 600, y: LY, r: 22 })}</g>
       <g class="u3-end" id="u3-e1"><circle class="u3-pz" cx="800" cy="${LY}" r="22"/><rect class="uk-gf" x="791" y="${LY - 9}" width="6" height="18" rx="1.5"/><rect class="uk-gf" x="803" y="${LY - 9}" width="6" height="18" rx="1.5"/></g>
       <g class="u3-end" id="u3-e2">${K.tick({ x: 1000, y: LY, r: 22, rose: true })}</g>
-      ${LANES.map(([x, t], k) => K.label({ x, y: LY + 46, t, cls: "u3-ll", id: "u3-ll" + k })).join("")}
+      ${LANES.map(([x, t], k) => K.label({ x, y: LY + (m ? 64 : 46), t, cls: "u3-ll", id: "u3-ll" + k })).join("")}
       <g id="u3-tok" opacity="0"><circle class="uk-gd" r="16"/><path class="uk-in" d="M-8 -2H8V7H-8Z M-10 -2L-7 -8H7L10 -2Z"/></g>
-      <g id="u3-mr">${K.tag({ x: 800, y: LY + 84, t: "Manual review", tone: "gold", fs })}</g>
+      <g id="u3-mr">${K.tag({ x: 800, y: LY + (m ? 108 : 84), t: "Manual review", tone: "gold", fs })}</g>
     </g>
 
     <g id="u3-shopm">${K.shop({ x: SHX, y: Y, w: SHW, h: SHH, id: "u3-shop", sign: "STORES" })}</g>
@@ -68,21 +68,24 @@
       <text id="u3-score" class="uk-t u3-sc" x="${GC[0] - 34}" y="${GC[1] + 104}" text-anchor="middle" style="font-size:104px">35</text>
       <g id="u3-grade"><rect class="uk-gd" x="${GC[0] + 50}" y="${GC[1] + 22}" width="86" height="86" rx="16"/><text class="u3-gr" x="${GC[0] + 93}" y="${GC[1] + 88}" text-anchor="middle">B</text></g>
       ${K.label({ x: GC[0], y: GC[1] + 136, t: "Medium risk", id: "u3-med" })}
-      ${K.label({ x: GC[0] - FR + 16, y: GC[1] + 26, t: "0", id: "u3-l0" })}
-      ${K.label({ x: GC[0] + FR - 16, y: GC[1] + 26, t: "100", id: "u3-l100" })}
+      ${K.label({ x: GC[0] - FR + 16, y: GC[1] + (m ? 42 : 26), t: "0", id: "u3-l0" })}
+      ${K.label({ x: GC[0] + FR - (m ? 2 : 16), y: GC[1] + (m ? 42 : 26), t: "100", id: "u3-l100" })}
     </g></g>
     <g id="u3-needle"><path class="u3-ndl" d="M${GC[0]} ${GC[1]}H${GC[0] - 196}"/><circle class="uk-in" cx="${GC[0]}" cy="${GC[1]}" r="16"/><circle class="uk-gf" cx="${GC[0]}" cy="${GC[1]}" r="6"/></g>
 
     <g clip-path="url(#u3-above)"><g id="u3-cells">
       ${cells.map((e, i) => `<rect class="u3-c ${MISS.has(i) ? "u3-miss" : ""}" x="${f1(e.x - CW / 2)}" y="${f1(e.y - CHT / 2)}" width="${CW}" height="${CHT}" rx="4"/>`).join("")}
     </g></g>
-    <g id="u3-cnt"><text class="uk-t" x="${GC[0]}" y="214" text-anchor="middle" style="font-size:62px"><tspan id="u3-n31">31</tspan><tspan class="u3-of"> / 33</tspan></text>${K.label({ x: GC[0], y: 242, t: "checks finished" })}</g>
-    ${K.label({ x: CX0 + 3 * CDX, y: 726, t: "7 risk areas", id: "u3-l7" })}
+    <!-- phones: the count sits higher so its label fits between it and the dial; 0 and 100 sit lower, under the face's base, and the stats beside the plinth drop to make room -->
+    <g id="u3-cnt"><text class="uk-t" x="${GC[0]}" y="${m ? 194 : 214}" text-anchor="middle" style="font-size:62px"><tspan id="u3-n31">31</tspan><tspan class="u3-of"> / 33</tspan></text>${K.label({ x: GC[0], y: m ? 248 : 242, t: "checks finished" })}</g>
+    ${K.label({ x: CX0 + 3 * CDX, y: m ? 760 : 726, t: "7 risk areas", id: "u3-l7" })}
     <path id="u3-brace" class="uk-ln2" d="M${CX0 - CW / 2} 704V712H${CX0 + 6 * CDX + CW / 2}V704"/>
 
+    <!-- the payments of the last beat fall behind the reasons, never over their text -->
+    ${[0, 1, 2].map((k) => `<g class="u3-pay" id="u3-pay${k}" opacity="0">${K.coin({ r: 14 })}</g>`).join("")}
     <g id="u3-why">
       ${K.label({ x: SHC, y: 276, t: "Why this score", id: "u3-wl", cls: "u3-rl" })}
-      <path id="u3-lead" class="u3-lead" d="M${f1(TIP[0])} ${f1(TIP[1])}C${f1(TIP[0] - 120)} ${f1(TIP[1] - 160)}, ${SHC + 220} 250, ${SHC + 150} 316" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+      <path id="u3-lead" class="u3-lead" d="M${f1(TIP[0])} ${f1(TIP[1])}C${f1(TIP[0] - 120)} ${f1(TIP[1] - 160)}, ${SHC + 220} 250, ${SHC + (m ? 186 : 150)} 316" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
       <g id="u3-r1">${K.tag({ x: SHC, y: 318, t: m ? "GST not verified" : "GST could not be verified", tone: "rose", fs })}</g>
       <g id="u3-r2">${K.tag({ x: SHC, y: 376, t: m ? "High-risk MCC" : "High-risk category (MCC)", tone: "rose", fs })}</g>
       <path id="u3-lead2" class="u3-lead" d="M${SHC} 394V${Y - SHH + 4}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
@@ -93,12 +96,11 @@
       ${K.label({ x: (cells[10].ax + cells[24].ax) / 2, y: 248 - 0, t: "Not a pass", id: "u3-nap", cls: "u3-rl" })}
     </g>
     <g id="u3-stats">
-      <g class="u3-st"><text class="uk-t" x="1004" y="616" style="font-size:46px">0</text>${K.label({ x: 1040, y: 612, t: "Hard stops", anchor: "start" })}</g>
-      <g class="u3-st"><text class="uk-t" x="1004" y="672" style="font-size:46px">1</text>${K.label({ x: 1040, y: 668, t: "For review", anchor: "start" })}</g>
+      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 630 : 616}" style="font-size:46px">0</text>${K.label({ x: 1040, y: m ? 626 : 612, t: "Hard stops", anchor: "start" })}</g>
+      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 684 : 672}" style="font-size:46px">1</text>${K.label({ x: 1040, y: m ? 680 : 668, t: "For review", anchor: "start" })}</g>
     </g>
 
     <g id="u3-clock"><path class="uk-ln" d="M${SHX + SHW + 50} ${Y}V${Y - 84}"/><circle class="uk-p1" cx="${SHX + SHW + 50}" cy="${Y - 114}" r="30"/><g id="u3-hand"><path class="u3-hd" d="M${SHX + SHW + 50} ${Y - 114}V${Y - 136}"/></g><circle class="uk-gf" cx="${SHX + SHW + 50}" cy="${Y - 114}" r="4"/>${K.label({ x: SHX + SHW + 50, y: Y + 36, t: "Re-KYC by risk", cls: "uk-hm" })}</g>
-    ${[0, 1, 2].map((k) => `<g class="u3-pay" id="u3-pay${k}" opacity="0">${K.coin({ r: 14 })}</g>`).join("")}
   </g>`;
 
   /* ------------------------------------------------------------ the timeline: one unit per beat */
@@ -108,7 +110,7 @@
   const world = q("#u3-world");
   const cam = (cx, cy, s) => ({ x: 600 - cx * s, y: (m ? 480 : 460) - cy * s, scale: s });
   const C0 = m ? cam(570, 520, 1.25) : cam(620, 520, 1.06), C1 = m ? cam(800, 440, 1.6) : cam(760, 450, 1.08), C2 = m ? cam(560, 440, 1.12) : cam(560, 440, 1.02),
-    C3 = m ? cam(830, 440, 1.5) : cam(780, 450, 1.08), C4 = m ? cam(800, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(610, 430, .98) : cam(600, 470, .92);
+    C3 = m ? cam(850, 440, 1.2) : cam(640, 450, 1.04), C4 = m ? cam(840, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(610, 430, .98) : cam(600, 470, .92);
   gsap.set(world, { ...C0, svgOrigin: "0 0" });
   const cellEls = qa(".u3-c");
 
@@ -173,8 +175,8 @@
   F(qa(".u3-lane"), { opacity: 0 }, { opacity: 1, duration: .08, stagger: .03 }, 4.08);
   F(qa(".u3-end"), { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: .1, stagger: .04, ease: "back.out(2.4)" }, 4.12);
   F(qa(".u3-ll"), { opacity: 0 }, { opacity: 1, duration: .06, stagger: .03 }, 4.18);
-  if (m) { // the phone frame is narrow: the reasons step aside while the lanes play, and come back for the last frame
-    F(q("#u3-why"), { opacity: 1 }, { opacity: 0, duration: .06 }, 4.0);
+  if (m) { // the phone frame is narrow: the reasons step aside from the missing-data beat on, and come back for the last frame
+    F(q("#u3-why"), { opacity: 1 }, { opacity: 0, duration: .06 }, 3.0);
     F(q("#u3-why"), { opacity: 0 }, { opacity: 1, duration: .08 }, 5.1);
   }
   const tok = q("#u3-tok"), lane = q("#u3-lanegl"), tLane = K.track(lane, 120);
@@ -198,7 +200,7 @@
   qa(".u3-pay").forEach((c, k) => {
     const x = SHX + 60 + k * 66, at = 5.22 + k * .12;
     F(c, { opacity: 0, scale: 1, transformOrigin: "50% 50%" }, { opacity: 1, duration: .02 }, at);
-    F(c, { x, y: MON - 60 }, { x, y: Y - SHH + 30, duration: .18, ease: "power2.in" }, at);
+    F(c, { x, y: MON + 14 }, { x, y: Y - SHH + 30, duration: .18, ease: "power2.in" }, at); // from the line down, never through "8 live rules"
     F(c, { opacity: 1, scale: 1 }, { opacity: 0, scale: .3, duration: .04 }, at + .18);
   });
   F(q("#u3-clock"), { scaleY: 0, opacity: 0, svgOrigin: `${SHX + SHW + 50} ${Y}` }, { scaleY: 1, opacity: 1, duration: .12, ease: "back.out(2)" }, 5.24);

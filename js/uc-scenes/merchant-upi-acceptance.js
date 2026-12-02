@@ -81,7 +81,7 @@
     <g clip-path="url(#u0-above)"><g id="u0-keepm">${K.person({ x: 582, y: Y, tone: "sand", arm: "down", hair: "short", id: "u0-keeper" })}</g></g>
     <g id="u0-ctr">${K.counter({ x: 462, y: Y, w: 196 })}</g>
     ${K.soundbox({ x: 497, y: 584, id: "u0-sb" })}
-    <text id="u0-sbt" class="u0-sbt" x="497" y="552" text-anchor="middle" opacity="0">₹240</text>
+    <text id="u0-sbt" class="u0-sbt uk-hm" x="497" y="552" text-anchor="middle" opacity="0">₹240</text>
     <g id="u0-qrm">${K.qr({ x: 640, y: 584, id: "u0-qr" })}</g>
     <path id="u0-beam" class="u0-beam" d="M816 548L667 514L667 578Z" opacity="0"/>
     <g id="u0-docm"><g id="u0-doc" opacity="0"><g transform="translate(-21 -27)">${K.doc({ x: 0, y: 0, w: 42, h: 54, lines: 3 })}</g><text class="u0-kyc" x="0" y="-8" text-anchor="middle">KYC</text></g></g>
@@ -99,7 +99,7 @@
     <g id="u0-sbtick" opacity="0">${K.tick({ x: 497, y: 494, r: 15 })}</g>
     <g id="u0-recv">${K.tag({ x: 580, y: 352, t: m ? "₹240 settled" : "Settled · ₹240", tone: "gold", fs: ctx.px(m ? 9.5 : 11.5) })}</g>
     <g id="u0-x" opacity="0">${K.tick({ x: 1090, y: 488, r: 17, rose: true })}</g>
-    <g id="u0-why">${K.tag({ x: m ? 930 : 950, y: 414, t: m ? "U30 · Debit failed" : "U30 · Debit failed at remitter bank", tone: "rose", fs: ctx.px(m ? 9.5 : 11.5) })}</g>
+    <g id="u0-why">${K.tag({ x: m ? 962 : 950, y: 414, t: m ? "U30 · Debit failed" : "U30 · Debit failed at remitter bank", tone: "rose", fs: ctx.px(m ? 9.5 : 11.5) })}</g>
     <g id="u0-zoomln" opacity="0"><path class="uk-dash" d="M834 532L${ix} ${iy + 30}M834 566L${ix} ${iy + ih - 24}"/></g>
     <g id="u0-inset">${K.phone({ x: ix, y: iy, w: iw, h: ih, id: "u0-ip", scr: insetScr })}</g>
   </g>
@@ -155,7 +155,8 @@
   fromTo(q("#u0-doc"), { opacity: 0 }, { opacity: 1, duration: .05 }, 1.16);
   K.ride(tl, q("#u0-docm"), tThr, 0, 1, 1.16, .56, "power1.inOut");
   qa(".u0-step-on").forEach((s, k) => fromTo(s, { opacity: 0 }, { opacity: 1, duration: .04 }, 1.16 + STEPT[k] * .56));
-  fromTo(q("#u0-doc"), { scale: 1, transformOrigin: "50% 50%" }, { scale: 0, duration: .08, ease: "power2.in" }, 1.7);
+  // the page is taken in as it reaches the shop, so it never rests over the STORES sign
+  fromTo(q("#u0-doc"), { scale: 1, transformOrigin: "50% 50%" }, { scale: 0, duration: .08, ease: "power2.in" }, 1.64);
   fromTo(q("#u0-shop-sign text"), { opacity: .25 }, { opacity: 1, duration: .08 }, 1.74);
   fromTo(q("#u0-qrm"), { scaleY: 0, opacity: 0, svgOrigin: "640 584" }, { scaleY: 1, opacity: 1, duration: .16, ease: "back.out(2.2)" }, 1.76);
   fromTo([q("#u0-l-kyc"), q("#u0-thr")], { opacity: 1 }, { opacity: .35, duration: .1 }, 1.84);

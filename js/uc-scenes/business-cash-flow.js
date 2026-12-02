@@ -34,6 +34,9 @@
   // the four rows walked balance by balance
   const BAL = [[82140, "02-09", "Salary", "Zentra", "+75,000.00"], [67140, "05-09", "Loan EMI", "LN55120", ""], [66760, "09-09", "Swiggy", "Food", ""], [78760, "12-09", "Cash dep.", "Tiruppur", "+12,000.00"]];
   const BX = (k) => 450 + k * 222, BY = (v) => Y - 90 - ((v - 60000) / 25000) * 300;
+  // a balance reads left of its node; where the step arrives level with the node (67,140 → 66,760) the gold line
+  // would run through it, so that one sits just above the incoming line instead
+  const bvY = (k) => (k && Math.abs(BY(BAL[k][0]) - BY(BAL[k - 1][0])) < 30 ? Math.min(BY(BAL[k][0]), BY(BAL[k - 1][0])) - 16 : BY(BAL[k][0]) + 5);
 
   const MG = (k) => [396 + k * 130, 250];                    // the six metric grids
   const dot = (x, y, r = 3.2) => `M${r1(x - r)} ${r1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
@@ -48,12 +51,14 @@
     <rect class="uk-p1" x="${SX + 98}" y="${Y - 130}" width="80" height="60" rx="3"/>
     ${[0, 1, 2, 3].map((k) => `<rect class="${k % 2 ? "uk-gf" : "uk-p3f"}" x="${SX + 106 + k * 17}" y="${Y - 116}" width="12" height="16" rx="2"/>`).join("")}
     <rect class="uk-in" x="${SX + 92}" y="${Y - 70}" width="92" height="10" rx="2"/>`;
-  const page = (x, k) => `<g class="u6-pg"><g class="u6-pgi">${K.doc({ x, y: Y - PH, w: PW, h: PH, lines: 6 })}<text class="u6-pn" x="${x + PW / 2}" y="${Y - 14}" text-anchor="middle">${k + 1}</text></g></g>`;
+  // four text lines per page, so the last never runs through the page number; the file name sits clear of the reading head
+  const page = (x, k) => `<g class="u6-pg"><g class="u6-pgi">${K.doc({ x, y: Y - PH, w: PW, h: PH, lines: 4 })}<text class="u6-pn" x="${x + PW / 2}" y="${Y - 9}" text-anchor="middle">${k + 1}</text></g></g>`;
   const glyph = [
     `<path class="u6-gw" d="M-6 -16H6V-6H16V6H6V16H-6V6H-16V-6H-6Z"/>`,
     `<text class="uk-rs u6-gr" y="10" text-anchor="middle" style="font-size:28px">₹</text><path class="u6-gs" d="M-18 6A18 18 0 1 0 -12 -14"/><path class="u6-gs" d="M-18 -10L-12 -14L-8 -8"/>`,
     `<rect class="u6-gw" x="-15" y="-15" width="30" height="30" rx="6"/><circle class="u6-gp" cx="-7" cy="-7" r="3"/><circle class="u6-gp" cx="0" cy="0" r="3"/><circle class="u6-gp" cx="7" cy="7" r="3"/>`,
   ];
+  // pattern names sit above their discs: the loan EMI's gold link arrives from below and must not cross a name
   const PAT = [["Medical", 520], ["Loans", 760], ["Gambling", 1000]];
 
   svg.innerHTML = `
@@ -67,9 +72,9 @@
     <g id="u6-trm">${K.person({ x: TX, y: Y, s: 1.05, face: 1, tone: "sand", arm: "down", hair: "short" })}</g>
     <g id="u6-l-tr">${K.label({ x: SX + SW / 2, y: 726, t: "Trader" })}</g>
     <g clip-path="url(#u6-above)"><g id="u6-pages">${PG.map((x, k) => page(x, k)).join("")}</g></g>
-    <g id="u6-l-6m">${K.label({ x: PG[0], y: Y - PH - 36, t: "Mohan_K_statement_6m.pdf", anchor: "start" })}</g>
+    <g id="u6-l-6m">${K.label({ x: PG[0], y: Y - PH - 66, t: "Mohan_K_statement_6m.pdf", anchor: "start" })}</g>
     <g id="u6-via" class="uk-hm">${K.label({ x: PG[0] + 3 * 118 + PW / 2, y: 726, t: "By PDF or Account Aggregator" })}</g>
-    <g id="u6-fly">${K.doc({ x: -PW / 2, y: -PH / 2, w: PW, h: PH, lines: 6 })}</g>
+    <g id="u6-fly">${K.doc({ x: -PW / 2, y: -PH / 2, w: PW, h: PH, lines: 4 })}</g>
 
     <!-- 1 · the reading head -->
     <g id="u6-head"><rect class="uk-in" x="-10" y="${Y - PH - 30}" width="20" height="${PH + 40}" rx="6"/><rect class="uk-gf" x="-3" y="${Y - PH - 20}" width="6" height="${PH + 20}" rx="3"/><circle class="uk-gf" cx="0" cy="${Y - PH - 44}" r="7"/></g>
@@ -92,7 +97,7 @@
     <g id="u6-bal">
       <path id="u6-step" class="uk-gl" d="M${BX(0)} ${r1(BY(BAL[0][0]))}${BAL.slice(1).map(([v], k) => `H${BX(k + 1)}V${r1(BY(v))}`).join("")}" pathLength="1"/>
       ${BAL.map(([v, d, t, t2, a], k) => `<g class="u6-bp"><circle class="uk-node-r" cx="${BX(k)}" cy="${r1(BY(v))}" r="11"/>
-        <text class="u6-bv" x="${m ? BX(k) : BX(k) - 20}" y="${r1(m ? BY(v) - 26 : BY(v) + 5)}" text-anchor="${m ? "middle" : "end"}">${K.inr(v)}.00</text>
+        <text class="u6-bv" x="${BX(k) - 20}" y="${r1(bvY(k))}" text-anchor="end">${K.inr(v)}.00</text>
         <path class="uk-ln2" d="M${BX(k)} ${r1(BY(v) + 12)}V${Y}"/>
         <g class="u6-bt">${K.tick({ x: BX(k) + 26, y: r1(BY(v) - 6), r: 11 })}</g>
         <g class="u6-row">${K.label({ x: BX(k), y: Y + 34, t: d, cls: "uk-hm" })}${K.label({ x: BX(k), y: Y + (m ? 40 : 56), t })}${K.label({ x: BX(k), y: Y + (m ? 64 : 76), t: t2, cls: "uk-hm" })}${a ? K.label({ x: BX(k), y: Y + (m ? 88 : 96), t: a, cls: "u6-cr" }) : ""}</g></g>`).join("")}
@@ -104,7 +109,7 @@
     <!-- 4 · life patterns -->
     <g id="u6-pat">
       <g id="u6-agent">${K.label({ x: PG[0], y: m ? 96 : 110, t: "Agent · live · life patterns", anchor: "start" })}<circle class="u6-blink uk-gf" cx="${PG[0] - 14}" cy="${(m ? 96 : 110) - 4}" r="5"/></g>
-      ${PAT.map(([t, x], k) => `<g class="u6-pt" transform="translate(${x} 196)"><g class="u6-pti"><circle class="uk-sh" cx="6" cy="6" r="40"/><circle class="uk-p1 u6-pc" r="40"/><circle class="uk-gd u6-pon" r="40" opacity="0"/>${glyph[k]}${K.label({ x: 0, y: 70, t })}</g></g>`).join("")}
+      ${PAT.map(([t, x], k) => `<g class="u6-pt" transform="translate(${x} 196)"><g class="u6-pti"><circle class="uk-sh" cx="6" cy="6" r="40"/><circle class="uk-p1 u6-pc" r="40"/><circle class="uk-gd u6-pon" r="40" opacity="0"/>${glyph[k]}${K.label({ x: 0, y: -54, t })}</g></g>`).join("")}
       <rect id="u6-scan" class="uk-gf" x="-3" y="132" width="6" height="128" rx="3"/>
       <path id="u6-link" class="uk-gl" d="M${BX(1)} ${r1(BY(BAL[1][0]) - 14)}C ${BX(1)} 360, 760 340, 760 242" pathLength="1"/>
     </g>
@@ -201,7 +206,10 @@
 
   // 3 · balances checked row by row: the bars fall back, the four real rows walk their balances
   F(world, CAM1, { ...CAM1, x: CAM1.x - 20, duration: .2 }, 3.0);
-  F(bars, { opacity: 1 }, { opacity: .14, duration: .1 }, 3.0);
+  // credits stay as a faint backdrop; the debits go, so the four rows' labels below the horizon read clean
+  const crB = bars.filter((b) => ROWS[+b.dataset.i].cr), dbB = bars.filter((b) => !ROWS[+b.dataset.i].cr);
+  F(crB, { opacity: 1 }, { opacity: m ? 0 : .14, duration: .1 }, 3.0); // on phones the balances' labels are big enough to meet them
+  F(dbB, { opacity: 1 }, { opacity: 0, duration: .08 }, 3.0);
   F([q("#u6-cd"), ...qa(".u6-gli")], { opacity: 1 }, { opacity: 0, duration: .06 }, 3.0);
   F(q("#u6-steps"), { opacity: 0 }, { opacity: 1, duration: .08 }, 3.06);
   const bps = qa(".u6-bp"), ST0 = 3.14, SD = .44;
@@ -233,7 +241,7 @@
 
   // 5 · about 100 metrics a month; income, existing EMIs and cash flow in one view
   F([q("#u6-bal"), q("#u6-pat")], { opacity: 1 }, { opacity: 0, duration: .08 }, 5.0);
-  F(bars, { opacity: .14 }, { opacity: 0, duration: .06 }, 5.0);
+  if (!m) F(crB, { opacity: .14 }, { opacity: 0, duration: .06 }, 5.0);
   F(q("#u6-met"), { opacity: 0 }, { opacity: 1, duration: .06 }, 5.04);
   F(qa(".u6-mg"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .08, stagger: .03, ease: "back.out(1.6)" }, 5.06);
   F(qa(".u6-mgc"), { opacity: 0 }, { opacity: 1, duration: .02, stagger: .009, ease: "none" }, 5.2);
@@ -246,9 +254,10 @@
   F(q("#u6-month"), { y: 240 }, { y: 0, duration: .2, ease: "power3.out" }, 6.06);
   F(q("#u6-daysm"), { y: 200 }, { y: 0, duration: .2, ease: "power3.out" }, 6.12);
   F([q("#u6-l-m"), q("#u6-l-d")], { opacity: 0 }, { opacity: 1, duration: .06, stagger: .05 }, 6.2);
-  F(q("#u6-mc"), { x: 575, y: -140, opacity: 0 }, { x: 575, y: -140, opacity: 0, duration: .001 }, 0);
-  F(q("#u6-mc"), { opacity: 0 }, { opacity: 1, duration: .02 }, 6.24);
-  F(q("#u6-mc"), { y: -140 }, { y: Y - 96, duration: .2, ease: "bounce.out" }, 6.24);
+  // the coin drops from inside the stage, not from above it (it would pass under the header and the page's text)
+  F(q("#u6-mc"), { x: 575, y: Y - 356, opacity: 0 }, { x: 575, y: Y - 356, opacity: 0, duration: .001 }, 0);
+  F(q("#u6-mc"), { opacity: 0 }, { opacity: 1, duration: .03 }, 6.24);
+  F(q("#u6-mc"), { y: Y - 356 }, { y: Y - 96, duration: .2, ease: "bounce.out" }, 6.24);
   F(qa(".u6-dci"), { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: .08, stagger: .009, ease: "power2.in" }, 6.3);
   F(q("#u6-can"), { opacity: 0, scale: .4, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2.2)" }, 6.5);
   tl.to({}, { duration: .14 }, 6.86);

@@ -46,6 +46,15 @@
     return { g, t, x, y, lx, ly, an: c > .3 ? "start" : c < -.3 ? "end" : "middle" };
   });
 
+  // a spoke starts where its ray leaves the phone's body, so it never crosses the home screen's text
+  const spokeFrom = (t) => {
+    const dx = t.x - FC[0], dy = t.y - FC[1], m8 = 8;
+    const tx = dx > 0 ? (PX + PW + m8 - FC[0]) / dx : dx < 0 ? (PX - m8 - FC[0]) / dx : Infinity;
+    const ty = dy < 0 ? (PY - m8 - FC[1]) / dy : Infinity;
+    const f = Math.min(tx, ty, 1);
+    return [FC[0] + dx * f, FC[1] + dy * f];
+  };
+
   /* ------------------------------------------------------------ the route the money takes */
   const ROUTE = `M${BKX} 650V${RAIL}H${PBX}V650`;
   const INSTR = `M${SCX} ${SY + SH - 40}C${SCX - 60} 600, ${BKX + 160} 430, ${BKX + 6} ${MED[1] + 24}`;
@@ -75,14 +84,15 @@
     <g clip-path="url(#u1-above)">
       <g id="u1-bankm">${K.bank({ x: BKX, y: Y, w: BKW, id: "u1-bank", gold: true })}</g>
       <g id="u1-pbm">${K.bank({ x: PBX, y: Y, w: 190, id: "u1-pb" })}</g>
+      <!-- on phones a slab is narrower than its name, so the name stands left of the phone (the camera holds it near the right edge) instead of being cut by the slab -->
       <g id="u1-slabs">
-        ${[["Ops console", 320, "uk-p3"], ["Onboarding", 440, "uk-p2"], ["Payments", 560, "uk-p1"]].map(([t, y, c], k) => `<g id="u1-slab${k}" class="u1-slab"><rect class="${c}" x="${PX + 22}" y="${y}" width="${PW - 44}" height="104" rx="10"/><path class="uk-ln2" d="M${PX + 40} ${y + 70}H${PX + PW - 40}M${PX + 40} ${y + 84}H${PX + PW - 90}"/>${K.label({ x: SCX, y: y + 44, t, cls: "u1-slt" })}</g>`).join("")}
+        ${[["Ops console", 320, "uk-p3"], ["Onboarding", 440, "uk-p2"], ["Payments", 560, "uk-p1"]].map(([t, y, c], k) => `<g id="u1-slab${k}" class="u1-slab"><rect class="${c}" x="${PX + 22}" y="${y}" width="${PW - 44}" height="104" rx="10"/><path class="uk-ln2" d="M${PX + 40} ${y + 70}H${PX + PW - 40}M${PX + 40} ${y + 84}H${PX + PW - 90}"/>${K.label({ x: m ? PX - 18 : SCX, y: y + 44, t, anchor: m ? "end" : "middle", cls: "u1-slt" })}</g>`).join("")}
       </g>
       <g id="u1-qrm">${K.qr({ x: 880, y: Y, s: 1.35, id: "u1-qr" })}</g>
     </g>
-    ${K.label({ x: BKX, y: 726, t: "Your bank", id: "u1-l-yb" })}
-    ${K.label({ x: PBX, y: 726, t: "Payee bank", id: "u1-l-pb" })}
-    <g id="u1-hubm"><g id="u1-hubp">${K.hub({ x: HUBX, y: RAIL, r: 30 })}</g>${K.label({ x: HUBX, y: RAIL + 62, t: "UPI" })}</g>
+    ${K.label({ x: BKX, y: RAIL + 34, t: "Your bank", id: "u1-l-yb" })}
+    ${K.label({ x: PBX, y: RAIL + 34, t: "Payee bank", id: "u1-l-pb" })}
+    <g id="u1-hubm"><g id="u1-hubp">${K.hub({ x: HUBX, y: RAIL, r: 30 })}</g></g><g id="u1-l-upi">${K.label({ x: HUBX, y: RAIL + 62, t: "UPI" })}</g>
     <g id="u1-pbtk" opacity="0">${K.tick({ x: PBX, y: 470, r: 18 })}</g>
     <g id="u1-payee">${K.person({ x: PBX + 150, y: Y, face: -1, tone: "cream", arm: "phone", hair: "bun", id: "u1-pe" })}</g>
 
@@ -133,7 +143,7 @@
     <path id="u1-beam" class="u1-beam" d="M${880 - 30} ${Y - 92}L${SX + SW} ${SCY - 70}L${SX + SW} ${SCY + 70}L${880 - 30} ${Y - 30}Z" opacity="0"/>
 
     <g id="u1-fan">
-      ${tiles.map((t, k) => `<path class="uk-dash u1-spoke" d="M${FC[0]} ${FC[1]}L${t.x.toFixed(1)} ${t.y.toFixed(1)}" opacity="0"/>`).join("")}
+      ${tiles.map((t, k) => { const [ex, ey] = spokeFrom(t); return `<path class="uk-dash u1-spoke" d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${t.x.toFixed(1)} ${t.y.toFixed(1)}" opacity="0"/>`; }).join("")}
       ${tiles.map((t, k) => `<g class="u1-tm" data-k="${k}"><g transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})"><g class="u1-tile"><rect class="uk-sh" x="-28" y="-28" width="66" height="66" rx="17"/><rect class="${k % 2 ? "uk-p1" : "uk-gd"}" x="-33" y="-33" width="66" height="66" rx="17"/><g transform="scale(1.15)">${GL[t.g]}</g></g></g>${K.label({ x: t.lx, y: t.ly, anchor: t.an, t: t.t, cls: "u1-tl uk-hm" })}</g>`).join("")}
     </g>
 
@@ -247,7 +257,7 @@
   F(q("#u1-l-yb"), { opacity: 0 }, { opacity: 1, duration: .08 }, 4.18);
   F(q("#u1-qrm"), { opacity: 1 }, { opacity: 0, duration: .08 }, 4.02);
   F(q("#u1-pbm"), { y: 240 }, { y: 0, duration: .22, ease: "power3.out" }, 4.3);
-  F(q("#u1-l-pb"), { opacity: 0 }, { opacity: 1, duration: .08 }, 4.46);
+  F(q("#u1-l-pb"), { opacity: 0 }, { opacity: 1, duration: .06 }, 4.66); // once the dolly has brought it into frame (mid-pan it is cut by the edge)
   F(q("#u1-payee"), { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .14 }, 4.4);
   F(q("#u1-hubm"), { scale: 0, opacity: 0, svgOrigin: `${HUBX} ${RAIL}` }, { scale: 1, opacity: 1, duration: .12, ease: "back.out(2)" }, 4.42);
   F(q("#u1-rail"), { opacity: 0 }, { opacity: 1, duration: .1 }, 4.2);
@@ -259,6 +269,7 @@
   F(coin, { opacity: 0 }, { opacity: 1, duration: .02 }, T0 - .01);
   F(world, C4a, { ...C4b, duration: TD, ease: "power1.inOut" }, T0);
   F(q("#u1-hubp"), { scale: 1, svgOrigin: `${HUBX} ${RAIL}` }, { keyframes: { scale: [1, 1.25, 1] }, duration: .06, ease: "none" }, T0 + TD * thub);
+  F(q("#u1-l-upi"), { opacity: 0 }, { opacity: 1, duration: .05 }, T0 + TD * thub); // named as the coin passes, once the dolly has it in frame
   F(coin, { opacity: 1 }, { opacity: 0, duration: .03 }, T0 + TD);
   F(q("#u1-pbtk"), { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .08, ease: "back.out(2.6)" }, T0 + TD + .01);
   F(q("#u1-pe .uk-fig-scr"), { fill: "#d5b354" }, { fill: "#a8781c", duration: .03 }, T0 + TD + .02);
@@ -266,7 +277,7 @@
 
   // 5 · every spend, sorted: back on the screen; sent, slices, half of last month; +₹800 from Jai Kumar
   F(world, C4b, { ...C5, duration: .32, ease: "power2.inOut" }, 5.0);
-  F([q("#u1-instr"), trace, q("#u1-rail"), q("#u1-hubm"), q("#u1-pbtk"), q("#u1-pbm"), q("#u1-l-pb"), q("#u1-payee")], { opacity: 1 }, { opacity: 0, duration: .08 }, 5.02);
+  F([q("#u1-instr"), trace, q("#u1-rail"), q("#u1-hubm"), q("#u1-l-upi"), q("#u1-pbtk"), q("#u1-pbm"), q("#u1-l-pb"), q("#u1-payee")], { opacity: 1 }, { opacity: 0, duration: .08 }, 5.02);
   F(paym, { opacity: 1 }, { opacity: 0, duration: .05 }, 5.04);
   const spend = q("#u1-spend");
   F(spend, { opacity: 0 }, { opacity: 1, duration: .04 }, 5.1);

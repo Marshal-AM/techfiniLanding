@@ -121,7 +121,7 @@
       <g id="u7-sm"><g id="u7-s">
         <g class="u7-sb">${page(SX + 24, ST - 24, SW, SH, 0)}</g><g class="u7-sb">${page(SX + 12, ST - 12, SW, SH, 0)}</g>
         <g id="u7-sf">${page(SX, ST, SW, SH, 9, 3)}</g>
-        <g id="u7-pdf">${K.tag({ x: SX + SW - 18, y: ST + 58, t: "PDF", tone: "gold", fs: ctx.px(m ? 9.5 : 11.5) })}</g>
+        <g id="u7-pdf">${K.tag({ x: SX + SW + 8, y: ST + 58, t: "PDF", tone: "gold", fs: ctx.px(m ? 9.5 : 11.5) })}</g>
       </g></g>
       ${K.label({ x: 600, y: ST - 46, t: "38 pages", id: "u7-38" })}
       <g id="u7-pgc"><text id="u7-pgn" class="uk-t" x="${OUT}" y="${m ? 430 : 446}" text-anchor="middle" style="font-size:${m ? 84 : 64}px">0/38</text>${K.label({ x: OUT, y: m ? 474 : 476, t: "pages read" })}</g>

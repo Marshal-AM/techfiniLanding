@@ -250,7 +250,8 @@
   F(q("#u4-sun"), { y: 0 }, { y: WR + WT + 70, duration: .26, ease: "power2.in" }, 3.0);
   F(q("#u4-day"), { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: .1 }, 3.16);
   F(q("#u4-salm"), { opacity: 0 }, { opacity: 1, duration: .02 }, 3.14);
-  F(q("#u4-salm"), { x: 780, y: -160 }, { x: 780, y: 420, duration: .2, ease: "bounce.out" }, 3.14);
+  // payday drops in from just under its "Payday · 30 Sep" label (from the sky it fell through it, and under the header)
+  F(q("#u4-salm"), { x: 780, y: 362 }, { x: 780, y: 420, duration: .16, ease: "bounce.out" }, 3.14);
   F(q("#u4-l-sal"), { opacity: 0 }, { opacity: 1, duration: .08 }, 3.3);
   F(q("#u4-jarm"), { y: 200 }, { y: 0, duration: .2, ease: "power3.out" }, 3.18);
   F(q("#u4-rdm"), { y: 160 }, { y: 0, duration: .2, ease: "power3.out" }, 3.24);

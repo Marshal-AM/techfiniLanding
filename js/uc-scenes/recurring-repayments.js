@@ -23,6 +23,9 @@
   const PH = [826, 548];     // her phone, in her hand
   const THREAD = `M${PH[0]} ${PH[1]}C${PH[0] - 12} 250 300 196 ${NB} 470`;
   const HOP = `M${NB} 470C${NB + 180} 300 ${PH[0] - 160} 330 ${PH[0]} ${PH[1]}`;
+  // on phones the notice and failure tags are wider than the room right of her phone, where the thread comes down
+  // through them; they sit under the arc instead, clear of the thread, the NBFC and her
+  const TGX = 500;
 
   /* ------------------------------------------------------------ the December strip under the horizon */
   const DX = (d) => 70 + (d - 1) * 34.7, TY = 768, TW = 26;
@@ -63,7 +66,7 @@
       <g id="u8-tiles">${tiles}</g>${dnum}
       <path id="u8-retry" class="u8-retry" d="M${DX(8)} ${TY - 4}C${DX(8) + 20} ${TY - 48} ${DX(12) - 20} ${TY - 48} ${DX(12)} ${TY - 6}" pathLength="1"/>
       <path id="u8-retryh" class="u8-retryh" d="M${DX(12) - 9} ${TY - 18}L${DX(12)} ${TY - 6}L${DX(12) + 9} ${TY - 18}"/>
-      ${K.label({ x: DX(10), y: TY - 46, t: "Retry", id: "u8-retryl" })}
+      ${K.label({ x: m ? DX(12) + 16 : DX(10), y: m ? TY - 12 : TY - 46, t: "Retry", anchor: m ? "start" : "middle", id: "u8-retryl" })}
       <g id="u8-t5ok" opacity="0">${K.tick({ x: DX(5), y: TY + TW / 2, r: 10 })}</g>
       <g id="u8-t8x" opacity="0">${K.tick({ x: DX(8), y: TY + TW / 2, r: 10, rose: true })}</g>
       <g id="u8-pin"><path class="uk-in" d="M0 ${TY - 2}L-7 ${TY - 14}H7Z"/><circle class="uk-gf" cx="0" cy="${TY - 20}" r="8"/></g>
@@ -85,10 +88,10 @@
       <g id="u8-env" opacity="0"><g class="u8-in"><rect class="uk-p1" x="-19" y="-13" width="38" height="26" rx="3"/><path class="uk-ln" d="M-19 -11L0 3L19 -11"/></g></g>
       <g id="u8-c1" opacity="0"><g class="u8-in">${K.coin({ r: 18 })}</g></g>
       <g id="u8-c2" opacity="0"><g id="u8-c2g">${K.coin({ r: 18 })}</g><g id="u8-c2r" opacity="0">${K.coin({ r: 18, rose: true })}</g></g>
-      <g id="u8-ntc">${K.tag({ x: m ? 940 : 1010, y: 470, t: "Pre-debit notice", tone: "ink", fs: tfs })}${K.label({ x: m ? 940 : 1010, y: m ? 526 : 508, t: "₹4,250 · 5 Dec" })}</g>
+      <g id="u8-ntc">${K.tag({ x: m ? TGX : 1010, y: m ? 440 : 470, t: "Pre-debit notice", tone: "ink", fs: tfs })}${K.label({ x: m ? TGX : 1010, y: m ? 498 : 508, t: "₹4,250 · 5 Dec" })}</g>
       <g id="u8-paid">${K.tag({ x: 430, y: 560, t: "Paid · ₹4,250", tone: "gold", fs: tfs })}</g>
       <g id="u8-nbok" opacity="0">${K.tick({ x: NB, y: 509, r: 16 })}</g>
-      <g id="u8-z9">${K.tag({ x: m ? 940 : 1010, y: 470, t: "Z9 · Insufficient funds", tone: "rose", fs: tfs })}${K.label({ x: m ? 940 : 1010, y: m ? 526 : 508, t: "UMN ••e33b · ₹999" })}</g>
+      <g id="u8-z9">${K.tag({ x: m ? TGX : 1010, y: m ? 440 : 470, t: "Z9 · Insufficient funds", tone: "rose", fs: tfs })}${K.label({ x: m ? TGX : 1010, y: m ? 498 : 508, t: "UMN ••e33b · ₹999" })}</g>
       <g id="u8-xp"><g id="u8-x" opacity="0">${K.tick({ x: 0, y: 0, r: 15, rose: true })}</g></g>
       <g id="u8-phone">${K.phone({ x: PX, y: PY, w: PW, h: PHh, id: "u8-ph", scr })}</g>
     </g>

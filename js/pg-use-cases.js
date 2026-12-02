@@ -1,6 +1,6 @@
 /* TechFini · Use Cases · "The Reel"
    The page is one pinned theatre. Its segments play in order, each driven entirely by scroll:
-     hero (the street of ten vignettes) → five bank cases → the NBFC chapter break → five NBFC cases.
+     hero (a dark horizon that lights up: js/uc-hero.js) → five bank cases → the NBFC chapter break → five NBFC cases.
    A case opens on a title card that docks top-left, then its scene (a paused GSAP timeline registered by
    js/uc-scenes/<id>.js) is scrubbed to the end, holds, and only then an aperture (a gold-rimmed iris in the next
    segment's colour) grows out of the scene's last focal point and cuts to the next segment. No plain scroll between
@@ -18,6 +18,9 @@
   const reel = $("[data-uc-reel]");
   if (!reel) return;
   const box = $(".uc-reel-in", reel);
+  // the pin re-parents the theatre, which would detach and re-load every stylesheet linked inside it (a full style
+  // recalc on the first scroll): lift them into <head> first, in order, so they load once and stay put
+  $$('link[rel="stylesheet"]', reel).forEach((l) => document.head.appendChild(l));
   const segEls = $$("[data-uc-seg]", reel);
   const caseEls = segEls.filter((e) => e.dataset.ucSeg === "case");
   const N = caseEls.length;
@@ -63,7 +66,7 @@
   pending.forEach(([id, f]) => reg(id, f));
 
   /* =====================================================================
-     vignettes: the hero street, the chip in the H1, the NBFC break row
+     vignettes: the NBFC break row
      ===================================================================== */
   if (K) $$("[data-uc-vig]").forEach((el) => { el.innerHTML = K.vigSVG(+el.dataset.ucVig, el.classList.contains("uc-chip-v") ? "uk-dk" : ""); });
 
@@ -151,6 +154,7 @@
      ===================================================================== */
   if (STATIC) {
     body.classList.add("uc-rm");
+    { const hs = segs.find((s) => s.kind === "hero"); if (hs && window.UCHero) { const H = window.UCHero(hs.el, { still: true }); addEventListener("resize", () => H.measure()); document.fonts?.ready.then(() => H.measure()); } }
     booted = true;
     if (!gsap || !K) return;
     fitTitles();
@@ -176,117 +180,17 @@
   const stripN = $("[data-uc-sn]", strip), stripT = $("[data-uc-st]", strip), stripAud = $("[data-uc-sa]", strip);
   const titles = caseEls.map((c) => $(".uc-t", c).getAttribute("aria-label").replace(/\.$/, ""));
 
-  /* ---------------- the hero: a street of ten vignettes; scroll folds it away into 01 ---------------- */
+  /* ---------------- the hero: a dark horizon that lights up (js/uc-hero.js); scroll resolves it into the sun point,
+     where the aperture opens case 01 ---------------- */
   const hero = segs.find((s) => s.kind === "hero");
-  if (hero) {
-    const el = hero.el, top = $(".uc-hero-top", el), items = $$(".uc-street li", el), first = items[0];
-    const v0 = $(".uc-v", first), labs = $$(".uc-street-g > p, .uc-hero-hint", el), hz = $(".uc-street-hz", el);
-    const others = items.slice(1).map((it) => ({ v: $(".uc-v-in", it), t: [$("b", it), $(".uc-st-t", it)] }));
-    const chipVs = $$(".uc-chip-hero [data-uc-vig]", el), chipN = $("[data-uc-chip-n]", el);
-    let hot = 0, held = false, cyc = null;
-    const setHot = (k) => {
-      hot = k;
-      items.forEach((it, j) => it.classList.toggle("is-hot", j === k));
-      chipVs.forEach((c, j) => c.classList.toggle("on", j === k));
-      if (chipN) chipN.textContent = pad(k + 1);
-    };
-    setHot(0);
-    const cycle = () => { cyc = gsap.delayedCall(1.9, () => { if (!held) setHot((hot + 1) % items.length); cycle(); }); };
-    items.forEach((it, k) => {
-      it.addEventListener("pointerenter", () => { if (!fine) return; held = true; setHot(k); });
-      it.addEventListener("pointerleave", () => { held = false; });
-      $("a", it).addEventListener("focus", () => setHot(k));
-    });
-    let geo = null;
-    const measure = () => {
-      const bx = box.getBoundingClientRect();
-      // layout rect of the first vignette (its transform is cleared while measuring); it flies to the centre and grows
-      const prev = first.style.transform; first.style.transform = "none";
-      const rr = v0.getBoundingClientRect(); first.style.transform = prev;
-      const k = Math.min(2.8, (Math.min(innerWidth, innerHeight) * (isMob() ? .52 : .4)) / rr.width);
-      const ox = rr.left + rr.width / 2, oy = rr.top + rr.height * .55;
-      geo = { cx: ox - bx.left, cy: oy - bx.top, w: rr.width, k, tx: innerWidth / 2 - ox, ty: innerHeight * .5 - oy, ox: rr.width / 2, oy: rr.top - first.getBoundingClientRect().top + rr.height * .55 };
-      first.style.transformOrigin = `${geo.ox.toFixed(1)}px ${geo.oy.toFixed(1)}px`;
-    };
-    let last = -1, wrote = false;
-    hero.render = (u) => {
-      if (!geo) measure();
-      const p = clamp((u - 22) / 45);
-      if (Math.abs(p - last) < 1e-4) return;
-      last = p;
-      if (p === 0) {
-        if (!wrote) return;
-        wrote = false;
-        [top, first, ...labs, ...others.flatMap((o) => [o.v, ...o.t])].forEach((x) => { x.style.transform = ""; x.style.opacity = ""; });
-        first.classList.remove("is-solo"); hz.style.opacity = "";
-        return;
-      }
-      wrote = true;
-      const e = io3(p);
-      top.style.transform = `translate3d(0,${(-e * innerHeight * .14).toFixed(1)}px,0)`;
-      top.style.opacity = (1 - clamp(p / .55)).toFixed(3);
-      labs.forEach((l) => (l.style.opacity = (1 - clamp(p / .35)).toFixed(3)));
-      // the other nine sink back into the ground, the far end first
-      others.forEach((o, j) => {
-        const q = clamp((p - (others.length - 1 - j) * .04) / .42);
-        o.v.style.transform = `translate3d(0,${(io3(q) * 104).toFixed(1)}%,0)`;
-        o.t.forEach((t) => (t.style.opacity = (1 - clamp(q * 2)).toFixed(3)));
-      });
-      // 01 steps forward to the centre
-      const kk = lerp(1, geo.k, e);
-      first.style.transform = `translate3d(${(geo.tx * e).toFixed(1)}px,${(geo.ty * e).toFixed(1)}px,0) scale(${kk.toFixed(4)})`;
-      first.classList.toggle("is-solo", p > .02);
-      hz.style.opacity = (1 - clamp((p - .3) / .5)).toFixed(3);
-    };
-    hero.exit = () => {
-      if (!geo) measure();
-      return { x: geo.cx + geo.tx, y: geo.cy + geo.ty, r: geo.w * geo.k * .36 };
-    };
-    hero.measure = () => { geo = null; last = -1; skyLay(); };
-    /* the sky route: one gold line hopping across all ten cases, coins riding it (an idle loop while the hero is live) */
-    const street = $(".uc-street", el), skyNS = "http://www.w3.org/2000/svg";
-    const sky = document.createElementNS(skyNS, "svg");
-    sky.setAttribute("class", "uc-sky"); sky.setAttribute("aria-hidden", "true");
-    street.prepend(sky);
-    let skyTrk = null, skyCoins = [], skyNodes = [];
-    const skyLay = () => {
-      const sr = street.getBoundingClientRect(), H = Math.min(250, innerHeight * .25);
-      const pts = items.map((it) => { const b = $("b", it).getBoundingClientRect(); return [b.left - sr.left + 2, b.top - sr.top - 12 + H]; });
-      const W = sr.width;
-      sky.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${(H + 40).toFixed(0)}`);
-      sky.style.height = (H + 40) + "px"; sky.style.top = -H + "px";
-      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-      for (let k = 1; k < pts.length; k++) {
-        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], gap = x1 - x0, hh = k === 5 ? H * .95 : H * (k % 2 ? .42 : .3);
-        d += `C${(x0 + gap * .1).toFixed(1)} ${(y0 - hh).toFixed(1)} ${(x1 - gap * .1).toFixed(1)} ${(y1 - hh).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-      }
-      sky.innerHTML = `<path class="uc-sky-p" d="${d}" pathLength="1"/>` + pts.map(([x, y]) => `<circle class="uc-sky-n" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`).join("") +
-        [0, 1, 2].map(() => `<g class="uc-sky-c"><circle r="7.5"/><text y="3" text-anchor="middle">₹</text></g>`).join("");
-      const p = $(".uc-sky-p", sky);
-      skyTrk = K.track(p, 400); skyCoins = $$(".uc-sky-c", sky); skyNodes = $$(".uc-sky-n", sky);
-      skyPos(skyT.t);
-    };
-    const skyT = { t: 0 };
-    const skyPos = (t) => { if (!skyTrk) return; skyCoins.forEach((c, k) => { const v = (t + k / 3) % 1, p = skyTrk(v); c.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); c.style.opacity = Math.min(1, Math.min(v, 1 - v) * 14).toFixed(2); }); };
-    const skyLoop = gsap.to(skyT, { t: 1, duration: 16, ease: "none", repeat: -1, paused: true, onUpdate: () => skyPos(skyT.t) });
-    hero.live = (on) => { if (on) { if (!cyc) cycle(); else cyc.resume(); skyLoop.play(); } else { cyc?.pause(); skyLoop.pause(); } };
-    labs.push(sky);
-    hero.len = Math.max(hero.len, 22 + 45 + AP);
-    // the entry: once the curtain lifts the words rise, the horizon draws and the vignettes grow out of it
-    const words = $$(".uc-h1-w", el), chip = $(".uc-chip-hero", el), rest = [$(".uc-hero-k", el), $(".uc-hero-st", el), $(".uc-hero-lede", el)];
-    const vs = items.map((it) => $(".uc-v-in", it)), meta = items.map((it) => [$("b", it), $(".uc-st-t", it)]).flat();
-    gsap.set(words, { yPercent: 110 }); gsap.set(chip, { scale: 0 }); gsap.set(rest, { opacity: 0, y: 22 });
-    gsap.set(hz, { scaleX: 0 }); gsap.set(vs, { yPercent: 104 }); gsap.set([...meta, ...labs], { opacity: 0 });
-    TF.ready.then(() => {
-      gsap.timeline({ defaults: { ease: "expo.out" }, onComplete: () => gsap.set([...words, ...vs], { clearProps: "transform" }) })
-        .to(words, { yPercent: 0, duration: 1.3, stagger: .1 }, 0)
-        .to(chip, { scale: 1, duration: 1, ease: "back.out(2)" }, .45)
-        .to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .25)
-        .to(hz, { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, .2)
-        .to(vs, { yPercent: 0, duration: 1.1, stagger: .07 }, .75)
-        .to([...meta, ...labs], { opacity: 1, duration: .8, stagger: .02, clearProps: "opacity" }, 1.2)
-        .fromTo($(".uc-sky-p", sky), { strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 1.25);
-    });
+  if (hero && window.UCHero) {
+    const H = window.UCHero(hero.el, { gsap, fine, ready: TF.ready });
+    const HOLD0 = 14, OUT = 72; // u (vh): the hero rests, then scrolls out until the aperture takes over at len - AP
+    hero.len = Math.max(hero.len, OUT + AP);
+    hero.render = (u) => H.render(clamp((u - HOLD0) / (hero.len - AP - HOLD0)));
+    hero.exit = () => H.exit();
+    hero.measure = () => H.measure();
+    hero.live = (on) => H.live(on);
   }
 
   /* ---------------- the NBFC chapter break: a horizon, the giant words rise out of it, five vignettes grow ---------------- */
@@ -319,7 +223,38 @@
     const el = s.el, hd = $(".uc-hd", el), fade = $$(".uc-stage, .uc-cap, .uc-act", el), stage = $(".uc-stage", el);
     let geo = null, lastP = -1;
     s.measure = () => {
-      geo = null; lastP = -1;
+      geo = null; lastP = -1; seat = null;
+    };
+    /* the left column sits on the scene's horizon: the caption stands just above the line, the products and
+       buttons hang just below it, so the line (which bleeds to the screen edge) runs between them, never through
+       them. It follows the horizon live through camera moves; clamped to stay clear of the title and the strip. */
+    const cap = $(".uc-cap", el), act = $(".uc-act", el), prods = $(".uc-prods", act), btns = $(".uc-act-b", act);
+    let seat = null, hz = null, seatSp = -2, seatK = "";
+    const GAP = 34, CAPGAP = 30, SPLIT = 22;
+    const seatText = () => {
+      if (isMob() || !s.svg) { if (seatK) { seatK = ""; el.classList.remove("is-split"); el.style.removeProperty("--uc-capb"); el.style.removeProperty("--uc-actt"); } return; }
+      if (!hz || !hz.isConnected) { hz = $(".uk-ground .uk-hz", s.svg) || $(".uk-hz", s.svg); seatSp = -2; }
+      if (!hz) return;
+      if (!seat) {
+        const H = box.clientHeight, pH = prods ? prods.offsetHeight : 0, bH = btns ? btns.offsetHeight : 42;
+        seat = { top: box.getBoundingClientRect().top, floor: H - 72, ceil: hd.offsetTop + hd.offsetHeight + 24, capH: cap.offsetHeight, pH, bH };
+        seatSp = -2;
+      }
+      if (s.sp === seatSp) return;
+      seatSp = s.sp;
+      const r = hz.getBoundingClientRect(), q = seat;
+      const y = r.top + r.height / 2 - q.top;
+      let capB, actT, split = false;
+      if (y + GAP + q.pH + 14 + q.bH <= q.floor) { actT = y + GAP; capB = y - CAPGAP; }                    // products and buttons under the line
+      else if (y + SPLIT + q.bH <= q.floor) { split = true; actT = y - SPLIT - q.pH; capB = actT - CAPGAP; } // line runs between products and buttons
+      else { split = true; actT = q.floor - q.bH - SPLIT * 2 - q.pH; capB = actT - CAPGAP; }               // horizon below the room: lift everything clear
+      capB = Math.max(capB, q.ceil + q.capH);
+      const k = `${Math.round(capB)}|${Math.round(actT)}|${split}`;
+      if (k === seatK) return;
+      seatK = k;
+      el.classList.toggle("is-split", split);
+      el.style.setProperty("--uc-capb", Math.round(capB) + "px");
+      el.style.setProperty("--uc-actt", Math.round(actT) + "px");
     };
     const measure = () => {
       const W = box.clientWidth, H = box.clientHeight, w = hd.offsetWidth, h = hd.offsetHeight;
@@ -344,6 +279,7 @@
       const sl = s.len - IN - HOLD - s.ap;
       const sp = clamp((u - IN) / sl);
       setScene(s, sp);
+      seatText();
       let k = -1;
       if (u >= IN * .8 && s.capT) { k = 0; for (let j = 0; j < s.capT.length; j++) if (sp + 1e-4 >= s.capT[j]) k = j; }
       setCap(s, k);
@@ -450,7 +386,7 @@
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; setLive(); }).observe(box);
 
   /* =====================================================================
-     jumps: the street, the strip, #hash links. A quick time-based iris in the target's colour masks the cut.
+     jumps: the hero index, the strip, #hash links. A quick time-based iris in the target's colour masks the cut.
      ===================================================================== */
   const setScroll = (y) => { if (TF.lenis) { TF.lenis.resize?.(); TF.lenis.scrollTo(y, { immediate: true, force: true }); if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y); } else window.scrollTo(0, y); ST.update(); };
   const go = (ci, now, from) => {

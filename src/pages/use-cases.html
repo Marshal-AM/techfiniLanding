@@ -1,30 +1,38 @@
-<!-- tf {"theme": "light", "outro": "dark", "desc": "Ten use cases for banks and NBFCs, each played out as a scroll-driven story with the TechFini products behind it."} -->
+<!-- tf {"theme": "dark", "outro": "dark", "desc": "Ten use cases for banks and NBFCs, each played out as a scroll-driven story with the TechFini products behind it."} -->
 <!-- Use Cases · "The Reel". One pinned theatre (js/pg-use-cases.js) plays these segments in order, each scrubbed by scroll:
-     the hero street of ten vignettes, five bank cases, the NBFC chapter break, five NBFC cases. Each case loads its own
+     the hero (a dark horizon that lights up), five bank cases, the NBFC chapter break, five NBFC cases. Each case loads its own
      scene (js/uc-scenes/<id>.js + css/uc-scenes/<id>.css) into its stage. Spec: .work/UC-SPEC.md. Plain HTML: edit it directly. -->
 <script src="js/uc-scenes/_kit.js"></script>
 
-<section class="uc-reel" data-uc-reel data-theme="light" aria-label="Use cases">
+<section class="uc-reel" data-uc-reel data-theme="dark" aria-label="Use cases">
 <div class="uc-reel-in">
 
-<section class="uc-seg uc-hero is-on" data-uc-seg="hero" data-uc-len="115" data-uc-theme="light" aria-labelledby="uc-h1">
-  <span class="uc-x tl" aria-hidden="true"></span><span class="uc-x tr" aria-hidden="true"></span>
+<section class="uc-seg uc-hero uc-bg-ink is-on" data-uc-seg="hero" data-uc-len="120" data-uc-theme="dark" aria-labelledby="uc-h1">
+  <link rel="stylesheet" href="css/uc-hero.css">
+  <script src="js/uc-hero.js"></script>
+  <div class="uc-hg" aria-hidden="true">
+    <div class="uc-hg-under"><i class="uc-hg-refl"></i></div>
+    <div class="uc-hg-sky"><i class="uc-hg-glow"></i></div>
+    <div class="uc-hg-pb"><svg class="uc-hg-svg uc-hg-b" focusable="false"></svg></div>
+    <div class="uc-hg-pa"><svg class="uc-hg-svg uc-hg-a" focusable="false"></svg><svg class="uc-hg-svg uc-hg-r" focusable="false"></svg></div>
+    <i class="uc-hg-hz"></i><i class="uc-hg-hzg"></i><i class="uc-hg-glint"></i>
+    <div class="uc-hg-pc"><i class="uc-hg-flare"></i><i class="uc-hg-core"></i></div>
+  </div>
   <div class="uc-hero-top">
-    <div class="uc-hero-a">
-      <p class="uc-hero-k mono"><i aria-hidden="true"></i>Index · 10 use cases · 2 audiences</p>
-      <h1 class="uc-h1" id="uc-h1" aria-label="Use cases"><span class="uc-h1-l"><span class="uc-h1-w">Use</span></span><span class="uc-chip uc-chip-hero" aria-hidden="true"><b data-uc-chip-n>01</b><span class="uc-chip-v on" data-uc-vig="0"></span><span class="uc-chip-v" data-uc-vig="1"></span><span class="uc-chip-v" data-uc-vig="2"></span><span class="uc-chip-v" data-uc-vig="3"></span><span class="uc-chip-v" data-uc-vig="4"></span><span class="uc-chip-v" data-uc-vig="5"></span><span class="uc-chip-v" data-uc-vig="6"></span><span class="uc-chip-v" data-uc-vig="7"></span><span class="uc-chip-v" data-uc-vig="8"></span><span class="uc-chip-v" data-uc-vig="9"></span></span><span class="uc-h1-l"><span class="uc-h1-w">cases</span></span></h1>
-    </div>
+    <p class="uc-hero-k mono"><i aria-hidden="true"></i><span>Index · 10 use cases · 2 audiences</span></p>
+    <h1 class="uc-h1" id="uc-h1" aria-label="Use cases"><span class="uc-h1-l"><span class="uc-h1-w">Use</span></span> <span class="uc-h1-l uc-h1-g"><span class="uc-h1-w"><span class="gold-text">cases</span></span></span></h1>
+  </div>
+  <div class="uc-hero-ground">
     <div class="uc-hero-b">
       <p class="uc-hero-st">Practical applications, <em class="serif gold-text">by customer need.</em></p>
       <p class="uc-hero-lede">Ten use cases for banks and NBFCs, each shown as it runs.</p>
     </div>
+    <nav class="uc-hix" aria-label="The ten use cases">
+      <div class="uc-hix-g"><p class="mono"><b>For banks</b><span>01–05</span></p><ol><li><a href="#merchant-upi-acceptance" data-uc-go="0" data-cursor="Open"><b class="mono">01</b><span class="uc-hix-t">Accept UPI at merchants</span></a></li><li><a href="#launch-a-upi-app" data-uc-go="1" data-cursor="Open"><b class="mono">02</b><span class="uc-hix-t">Launch a UPI app</span></a></li><li><a href="#merchant-onboarding" data-uc-go="2" data-cursor="Open"><b class="mono">03</b><span class="uc-hix-t">Onboard and run merchants</span></a></li><li><a href="#merchant-risk" data-uc-go="3" data-cursor="Open"><b class="mono">04</b><span class="uc-hix-t">See merchant risk</span></a></li><li><a href="#customer-finances" data-uc-go="4" data-cursor="Open"><b class="mono">05</b><span class="uc-hix-t">Engage customers</span></a></li></ol></div>
+      <div class="uc-hix-g"><p class="mono"><b>For NBFCs</b><span>06–10</span></p><ol><li><a href="#new-to-credit" data-uc-go="5" data-cursor="Open"><b class="mono">06</b><span class="uc-hix-t">Assess new-to-credit borrowers</span></a></li><li><a href="#business-cash-flow" data-uc-go="6" data-cursor="Open"><b class="mono">07</b><span class="uc-hix-t">Read business cash flow</span></a></li><li><a href="#statement-review" data-uc-go="7" data-cursor="Open"><b class="mono">08</b><span class="uc-hix-t">Review statements faster</span></a></li><li><a href="#recurring-repayments" data-uc-go="8" data-cursor="Open"><b class="mono">09</b><span class="uc-hix-t">Collect EMIs on time</span></a></li><li><a href="#collections" data-uc-go="9" data-cursor="Open"><b class="mono">10</b><span class="uc-hix-t">Follow up on collections</span></a></li></ol></div>
+    </nav>
   </div>
-  <nav class="uc-street" aria-label="The ten use cases">
-    <div class="uc-street-g"><p class="mono"><b>For banks</b><span>5 use cases</span></p><ol><li><a href="#merchant-upi-acceptance" data-uc-go="0" data-cursor="Open"><b class="mono">01</b><span class="uc-st-t">Accept UPI at merchants</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="0"></span></span></a></li><li><a href="#launch-a-upi-app" data-uc-go="1" data-cursor="Open"><b class="mono">02</b><span class="uc-st-t">Launch a UPI app</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="1"></span></span></a></li><li><a href="#merchant-onboarding" data-uc-go="2" data-cursor="Open"><b class="mono">03</b><span class="uc-st-t">Onboard and run merchants</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="2"></span></span></a></li><li><a href="#merchant-risk" data-uc-go="3" data-cursor="Open"><b class="mono">04</b><span class="uc-st-t">See merchant risk</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="3"></span></span></a></li><li><a href="#customer-finances" data-uc-go="4" data-cursor="Open"><b class="mono">05</b><span class="uc-st-t">Engage customers</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="4"></span></span></a></li></ol></div>
-    <div class="uc-street-g"><p class="mono"><b>For NBFCs</b><span>5 use cases</span></p><ol><li><a href="#new-to-credit" data-uc-go="5" data-cursor="Open"><b class="mono">06</b><span class="uc-st-t">Assess new-to-credit borrowers</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="5"></span></span></a></li><li><a href="#business-cash-flow" data-uc-go="6" data-cursor="Open"><b class="mono">07</b><span class="uc-st-t">Read business cash flow</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="6"></span></span></a></li><li><a href="#statement-review" data-uc-go="7" data-cursor="Open"><b class="mono">08</b><span class="uc-st-t">Review statements faster</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="7"></span></span></a></li><li><a href="#recurring-repayments" data-uc-go="8" data-cursor="Open"><b class="mono">09</b><span class="uc-st-t">Collect EMIs on time</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="8"></span></span></a></li><li><a href="#collections" data-uc-go="9" data-cursor="Open"><b class="mono">10</b><span class="uc-st-t">Follow up on collections</span><span class="uc-v" aria-hidden="true"><span class="uc-v-in" data-uc-vig="9"></span></span></a></li></ol></div>
-    <i class="uc-street-hz" aria-hidden="true"></i>
-  </nav>
-  <p class="uc-hero-hint mono" aria-hidden="true"><span></span>Scroll to play · or pick a case</p>
+  <p class="uc-hero-hint mono" aria-hidden="true"><span class="uc-hh"><i></i>Scroll to play · or pick a case</span></p>
 </section>
 
 <article class="uc-seg uc-case uc-bg-ivory" id="merchant-upi-acceptance" data-uc-seg="case" data-uc-len="640" data-uc-theme="light" aria-labelledby="merchant-upi-acceptance-h">

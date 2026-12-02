@@ -52,7 +52,7 @@
       ${POSTS.map((x, k) => `<g class="u2-post" id="u2-post${k}"><path class="uk-ln2" d="M${x} ${Y}V${414}"/><circle class="u2-pd" cx="${x}" cy="400" r="15"/><circle class="u2-pon uk-gd" cx="${x}" cy="400" r="15" opacity="0"/><text class="u2-pn" x="${x}" y="405" text-anchor="middle">${k + 1}</text>${K.label({ x, y: 366, t: STEPS[k], cls: "uk-hm u2-pl" })}</g>`).join("")}
     </g>
     <g clip-path="url(#u2-above)"><g id="u2-bankm">${K.bank({ x: BKX, y: Y, w: BKW, id: "u2-bank", gold: true })}</g></g>
-    ${K.label({ x: BKX, y: 726, t: "Core banking", id: "u2-l-cb" })}
+    ${K.label({ x: m ? BKX - 60 : BKX, y: 726, t: "Core banking", anchor: m ? "start" : "middle", id: "u2-l-cb" })}
     <g id="u2-ownm">${K.person({ x: 250, y: Y, face: 1, tone: "sand", arm: ["down", "counter"], hair: "short", id: "u2-own" })}</g>
 
     <g id="u2-gate">
@@ -67,7 +67,7 @@
       </g>
       <g id="u2-slab"><rect class="uk-gd" x="-114" y="${PT - 14}" width="228" height="14" rx="2"/><text class="uk-rs" x="0" y="${PT - 3}" text-anchor="middle" style="font-size:11px">₹</text></g>
       <g clip-path="url(#u2-deck)">
-        <g id="u2-shopm">${shop}<text class="u2-sign" x="0" y="${PT - 200 + 27}" text-anchor="middle">SRI MURUGAN</text></g>
+        <g id="u2-shopm">${shop}<text class="u2-sign" x="0" y="${PT - 200 + 18.5}" text-anchor="middle">SRI MURUGAN</text></g>
         <g id="u2-kpm">${K.person({ x: 38, y: PT - 14, s: .8, face: -1, tone: "sand", arm: "down", hair: "short", id: "u2-keeper" })}</g>
         <g id="u2-ctrm">${K.counter({ x: -76, y: PT - 14, w: 124 })}${K.soundbox({ x: -48, y: PT - 120 })}</g>
       </g>

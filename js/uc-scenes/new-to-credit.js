@@ -74,7 +74,7 @@
           <path class="u5-grid" d="${gridAll}"/>${gridCol.map((d) => `<path class="u5-gc uk-gf" d="${d}"/>`).join("")}
           <g class="u5-lt">${K.tick({ x: TW.x + 32, y: TW.top + 136, r: 11 })}</g></g>
         <path class="uk-ln2" d="M${TW.x + 16} ${TW.top + 276}H${TW.x + TW.w - 16}"/>
-        <g id="u5-L3">${K.label({ x: TW.x + 48, y: TW.top + 300, t: "AI specialists", anchor: "start", cls: "u5-zl" })}
+        <g id="u5-L3">${K.label({ x: TW.x + (m ? 44 : 48), y: TW.top + 300, t: "AI specialists", anchor: "start", cls: "u5-zl" })}
           <g class="u5-lt">${K.tick({ x: TW.x + 30, y: TW.top + 296, r: 10 })}</g>
           ${[TW.x + 46, TW.x + 96, TW.x + 146].map((x, k) => `<g class="u5-sp">${spec(x)}<g class="u5-spk"><path class="uk-gl" d="M${x + 14} ${Y - 78}l8 -5M${x + 15} ${Y - 70}h9M${x + 14} ${Y - 62}l8 5"/></g></g>`).join("")}</g>
       </g>
@@ -94,11 +94,13 @@
       <g id="u5-fr-q"><path class="uk-ln2" d="M${FR.x + 30} ${FR.y + FR.h - 40}H${FR.x + FR.w - 30}"/><text class="u5-nil" x="${FR.x + FR.w / 2}" y="${FR.y + 84}" text-anchor="middle">— — —</text></g>
       <g id="u5-l-fr">${K.label({ x: FR.x + FR.w / 2, y: FR.y - 18, t: "No credit history" })}</g>
       <g id="u5-fr-s"><rect class="uk-sh" x="${FR.x + 12}" y="${FR.y + 12}" width="${FR.w}" height="${FR.h}" rx="10"/><rect class="uk-p1" x="${FR.x}" y="${FR.y}" width="${FR.w}" height="${FR.h}" rx="10"/><rect class="uk-gf" x="${FR.x}" y="${FR.y}" width="10" height="${FR.h}" rx="4"/></g>
-      <g id="u5-score"><text id="u5-730" class="uk-t" x="${FR.x + 34}" y="${FR.y + 104}" style="font-size:86px">730</text>${K.label({ x: FR.x + 36, y: FR.y + 130, t: "Score · good", anchor: "start" })}</g>
-      <g id="u5-ok">${K.tick({ x: FR.x + FR.w - 6, y: FR.y + 6, r: 24 })}</g>
+      <!-- on phones "Score · good" is wider than the frame, so it reads under it; the approve tick sits on the frame's
+           right edge, clear of the "Decision · approve" tag -->
+      <g id="u5-score"><text id="u5-730" class="uk-t" x="${FR.x + 34}" y="${FR.y + 104}" style="font-size:86px">730</text>${K.label({ x: m ? FR.x + 4 : FR.x + 36, y: m ? FR.y + FR.h + 44 : FR.y + 130, t: "Score · good", anchor: "start" })}</g>
+      <g id="u5-ok">${K.tick({ x: FR.x + FR.w, y: FR.y + 44, r: 24 })}</g>
       <g id="u5-appr">${K.tag({ x: FR.x + FR.w / 2, y: FR.y - 18, t: "Decision · approve", tone: "gold", fs: tagFs })}</g>
       <g id="u5-why" class="${m ? "uk-hm" : ""}">
-        ${["Bureau score 742", "Strong business turnover"].map((t, k) => `<g class="u5-wy">${K.tick({ x: FR.x + 10, y: FR.y + FR.h + 34 + k * 30, r: 9 })}${K.label({ x: FR.x + 28, y: FR.y + FR.h + 38 + k * 30, t, anchor: "start" })}</g>`).join("")}
+        ${["Bureau score 742", "Strong business turnover"].map((t, k) => `<g class="u5-wy">${K.tick({ x: FR.x + 4, y: FR.y + FR.h + 28 + k * 26, r: 9 })}${K.label({ x: FR.x + 20, y: FR.y + FR.h + 32 + k * 26, t, anchor: "start" })}</g>`).join("")}
       </g>
     </g>
     <g id="u5-days" class="uk-hm">${Array.from({ length: 30 }, (_, k) => `<rect class="u5-day" x="${440 + k * 10}" y="752" width="7" height="22" rx="2"/>`).join("")}
@@ -259,10 +261,11 @@
   F(q("#u5-lend"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .1 }, 5.44);
   K.count(tl, q("#u5-978"), 9.78, 5.44, .26, (v) => "₹" + v.toFixed(2) + " lakh");
   F(q("#u5-emi"), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2.2)" }, 5.58);
-  const c36 = [COLX(2) + COLW / 2, Y - COLH(9.78) - 62];
-  F(q("#u5-coinm"), { x: c36[0], y: -120, opacity: 0 }, { x: c36[0], y: -120, opacity: 0, duration: .001 }, 0);
-  F(q("#u5-coinm"), { opacity: 0 }, { opacity: 1, duration: .02 }, 5.5);
-  F(q("#u5-coinm"), { y: -120 }, { y: c36[1], duration: .18, ease: "bounce.out" }, 5.5);
+  const c36 = [COLX(2) + COLW / 2, Y - COLH(9.78) - (m ? 86 : 62)]; // the coin rests clear of the "9.78L" above the column
+  // a short drop onto the column: from the sky it would cross the "₹9.78 lakh" figures (and the header)
+  F(q("#u5-coinm"), { x: c36[0], y: c36[1] - 44, opacity: 0 }, { x: c36[0], y: c36[1] - 44, opacity: 0, duration: .001 }, 0);
+  F(q("#u5-coinm"), { opacity: 0 }, { opacity: 1, duration: .03 }, 5.5);
+  F(q("#u5-coinm"), { y: c36[1] - 44 }, { y: c36[1], duration: .16, ease: "bounce.out" }, 5.5);
   tl.to({}, { duration: .12 }, 5.88);
 
   tl.progress(0);

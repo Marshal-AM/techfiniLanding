@@ -29,15 +29,17 @@
   const PHX = (k) => BXs[k] - 38, PHY = 556; // their phones (in hand, facing left)
   const LAP = [188, 530], BOOK = [99, 572];
 
-  const ticks = [0, 2, 5, 12, 30].map((d) => `<path class="uk-ln" d="M${r1(DX(d))} ${RY}V${RY + 9}"/>${d ? `<text class="u9-dn" x="${r1(DX(d))}" y="${RY + 30}" text-anchor="middle">${d}</text>` : ""}`).join("");
+  const ticks = [0, 2, 5, 12, 30].map((d) => `<path class="uk-ln" d="M${r1(DX(d))} ${RY}V${RY + 9}"/>${d ? `<text class="u9-dn" x="${r1(DX(d))}" y="${RY + (m ? 46 : 30)}" text-anchor="middle">${d}</text>` : ""}`).join("");
   const names = B.map((b, k) => K.label({ x: BXs[k], y: m ? (k % 2 ? 826 : 790) : 768, t: b[0], cls: "u9-nm" })).join("");
   const people = B.map((b, k) => `<g class="u9-pm" id="u9-p${k}">${K.person({ x: BXs[k], y: Y, s: PS_, face: -1, tone: b[4], arm: ["down", "phone"], hair: b[5], id: "u9-b" + k })}</g>`).join("");
   const dues = B.map((b, k) => `<g class="u9-due uk-hm" id="u9-d${k}">${K.tag({ x: BXs[k], y: 488, t: b[2], tone: "ink", fs: tfs })}</g>`).join("");
   const stats = B.map((b, k) => `<g class="u9-stt" id="u9-s${k}">${K.tag({ x: SX(k), y: b[6], t: b[3], tone: b[7], fs: tfs })}</g>`).join("");
   const strings = B.map((b, k) => `<path class="uk-dash u9-str" d="M${LAP[0] + 30} ${LAP[1] + 20}C${LAP[0] + 160} ${LAP[1] + 70} ${PHX(k) - 80} ${PHY + 30} ${PHX(k)} ${PHY}"/>`).join("");
 
-  const ENV = `M${LAP[0]} ${LAP[1] - 10}C300 290 ${PHX(1) - 110} 320 ${PHX(1)} ${PHY - 10}`;
-  const PROM = `M${PHX(2)} ${PHY - 40}C${PHX(2) - 120} 250 300 250 ${BOOK[0]} ${BOOK[1] - 30}`;
+  // the two flights keep clear of the queue's labels and the status tags: the reminder climbs right of the queue
+  // labels; the promise runs low, under "Reminder sent" and over the dues, then drops into the book left of the laptop
+  const ENV = `M${LAP[0] + 40} ${LAP[1] - 10}C400 300 ${PHX(1) - 110} 320 ${PHX(1)} ${PHY - 10}`;
+  const PROM = `M${PHX(2)} ${PHY - 40}C${PHX(2) - 47} 455 640 425 540 430C300 420 120 410 ${BOOK[0]} ${BOOK[1] - 30}`;
   const CALL = `M${LAP[0] + 30} ${LAP[1] - 4}C320 470 ${PHX(0) - 80} 470 ${PHX(0) - 12} ${PHY - 14}`;
   const MISS = `M${PHX(0)} ${PHY - 10}C${PHX(0) - 120} 380 330 380 ${LAP[0] + 40} ${LAP[1] - 30}`;
 
@@ -75,7 +77,7 @@
     ${K.label({ x: m ? 12 : 144, y: m ? 790 : 726, t: "Collections team", anchor: m ? "start" : "middle", id: "u9-tml" })}
     ${names}
     ${strings}
-    <g id="u9-q">${K.label({ x: m ? 30 : LAP[0] - 50, y: m ? 300 : 352, t: "Follow-up queue", anchor: "start", cls: "u9-ql" })}${K.label({ x: m ? 30 : LAP[0] - 50, y: m ? 342 : 378, t: "Scope to confirm", anchor: "start", cls: "u9-scope" })}</g>
+    <g id="u9-q">${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 300 : 352, t: "Follow-up queue", anchor: "start", cls: "u9-ql" })}${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 342 : 378, t: "Scope to confirm", anchor: "start", cls: "u9-scope" })}</g>
     ${dues}
     ${stats}
     <path id="u9-miss" class="uk-dash" d="${MISS}" opacity="0"/>
@@ -86,7 +88,8 @@
     <g id="u9-env" opacity="0"><rect class="uk-p1" x="-19" y="-13" width="38" height="26" rx="3"/><path class="uk-ln" d="M-19 -11L0 3L19 -11"/></g>
     <path id="u9-prom-p" class="uk-dash" d="${PROM}" opacity="0"/>
     <path id="u9-prom-g" class="uk-gl" d="${PROM}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-    <g id="u9-bub" opacity="0"><g id="u9-bubs"><path class="uk-sh" d="M-38 -24H46V22H-8L-20 34V22H-38Z"/><path class="uk-p1" d="M-46 -32H38V14H-16L-28 26V14H-46Z"/>${K.coin({ x: -26, y: -9, r: 11 })}<text class="u9-bt" x="12" y="-4" text-anchor="middle">20 NOV</text></g></g>
+    <!-- the promise bubble is wide enough for its date beside the coin; on phones the date (also on the tag) is left out -->
+    <g id="u9-bub" opacity="0"><g id="u9-bubs"><path class="uk-sh" d="M-38 -24H74V22H-8L-20 34V22H-38Z"/><path class="uk-p1" d="M-46 -32H66V14H-16L-28 26V14H-46Z"/>${K.coin({ x: -26, y: -9, r: 11 })}<text class="u9-bt${m ? " uk-hm" : ""}" x="23" y="-4" text-anchor="middle">20 NOV</text></g></g>
     <path id="u9-call" class="u9-call" d="${CALL}" pathLength="1"/>
     <g id="u9-waves">${[0, 1, 2].map((k) => `<path class="u9-wave" d="M${PHX(0) - 18 - k * 9} ${PHY - 36 - k * 6}a${24 + k * 12} ${24 + k * 12} 0 0 0 0 ${44 + k * 18}" opacity="0"/>`).join("")}</g>
     <path id="u9-esc" class="u9-esc" d="M${BXs[3]} 466V${B[3][6] + 22}M${BXs[3] - 9} ${B[3][6] + 32}L${BXs[3]} ${B[3][6] + 22}L${BXs[3] + 9} ${B[3][6] + 32}" pathLength="1"/>
@@ -178,10 +181,8 @@
   F(bub, { opacity: 1 }, { opacity: 0, duration: .03 }, 3.54);
   tl.to(q("#u9-bk0"), { keyframes: { y: [0, -10, 0] }, duration: .1, ease: "none" }, 3.54);
   F(q("#u9-s2"), { opacity: 0, scale: .4, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2.2)" }, 3.58);
-  F([q("#u9-prom-p"), pg], { opacity: 1 }, { opacity: .25, duration: .1 }, 3.66);
-
-  // 4 · escalate, or call today
-  F([q("#u9-prom-p"), pg], { opacity: .25 }, { opacity: 0, duration: .06 }, 4.0);
+  // the route goes as the promise lands, before the "Promise · 20 Nov" tag pops over its start
+  F([q("#u9-prom-p"), pg], { opacity: 1 }, { opacity: 0, duration: .06 }, 3.52);
   K.draw(tl, q("#u9-esc"), 4.06, .14, "power2.out");
   F(q("#u9-s3"), { opacity: 0, scale: .4, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2.2)" }, 4.18);
   K.draw(tl, q("#u9-call"), 4.26, .16, "power1.inOut");
