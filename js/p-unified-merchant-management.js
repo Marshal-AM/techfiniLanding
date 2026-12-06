@@ -239,7 +239,7 @@
     tl.eventCallback("onUpdate", sync); sync();
 
     if (desk) ST.create({ trigger: $(".umm-onb-pin", onb), start: "top top", end: "+=230%", pin: true, scrub: 1, anticipatePin: 1, animation: tl });
-    else ST.create({ trigger: risk, start: "top 78%", once: true, onEnter: () => tl.timeScale(1.7).play() });
+    else ST.create({ trigger: phone ? $(".umm-form", onb) : risk, start: phone ? "top 62%" : "top 78%", once: true, onEnter: () => tl.timeScale(1.7).play() });
   }
 
   /* =====================================================================

@@ -589,6 +589,10 @@ body.pp-acq [data-theme="dark"] .acq-orb-n button[aria-pressed="true"] b { backg
   .pp-acq .acq-face h3 { font-size: 18px; }
   .pp-acq .acq-face > p:last-of-type { font-size: 12.5px; }
   .pp-acq .acq-prism-floor { width: 300px; margin-left: -150px; }
+  /* no turning prism on a phone: the faces lie flat and slide (positions set in js) */
+  .pp-acq .acq-prism-v { perspective: none; }
+  .pp-acq .acq-prism { transform-style: flat; }
+  .pp-acq .acq-face { transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; will-change: transform; }
   .pp-acq .acq-dq { display: none; }
   .pp-acq .acq-sws { padding: 12px; }
   .pp-acq .acq-sws-h { font-size: 8.5px; }
@@ -631,7 +635,7 @@ body.pp-acq [data-theme="dark"] .acq-orb-n button[aria-pressed="true"] b { backg
   .pp-acq .acq-stations > li, .pp-acq .acq-stations > li + li { padding: 14px 0 14px 66px; border-left: 0; border-top: 1px dashed var(--acq-ln); }
   .pp-acq .acq-sock { left: 19px; top: 18px; margin-left: 0; }
   .pp-acq .acq-stations ul { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-  .pp-acq .acq-cart { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .pp-acq .acq-cart { width: 44px; height: 44px; margin: -22px 0 0 -22px; opacity: 0; } /* hidden until its run places it on the first socket */
   .pp-acq .acq-cart .acq-av { width: 40px; height: 40px; font-size: 13px; }
   .pp-acq .acq-cart-t { display: none; }
   .pp-acq .acq-live-stamp { float: none; font-size: 11px; }
@@ -1192,7 +1196,7 @@ body.pp-acq [data-theme="light"] .acq-xh-p li::before { color: var(--gold-d); }
   .pp-acq .is-static .acq-ph-box { position: relative; top: 0; height: 560px; }
 
   /* secure */
-  .pp-acq .acq-pq-in { grid-template-columns: 1fr; gap: 0; padding-top: 88px; height: 100%; align-content: start; }
+  .pp-acq .acq-pq-in { grid-template-columns: 1fr; gap: 0; padding-top: 76px; padding-bottom: 12px; height: 100%; align-content: safe center; }
   .pp-acq .acq-pq-v { height: 50vh; height: 50svh; }
   .pp-acq .acq-pq-ab { font-size: 54px; }
   .pp-acq .acq-pq-ph { left: 0; right: auto; bottom: 24px; gap: 10px; font-size: 9.5px; }

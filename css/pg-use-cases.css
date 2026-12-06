@@ -101,7 +101,7 @@
 .pg-use-cases .uk-tn { fill: var(--uk-ln); font: 600 15px var(--f-sans); letter-spacing: -.02em; }
 .pg-use-cases .uk-ghost { fill: none; stroke: var(--uk-ln2); stroke-width: var(--uk-sw2); font: 500 520px/1 var(--f-sans); letter-spacing: -.06em; opacity: .5; }
 .pg-use-cases .uk-ph-tag { opacity: .7; }
-.pg-use-cases .uc-scene.is-m { --uk-lf: 9.5px; }
+.pg-use-cases .uc-scene.is-m { --uk-lf: min(10.5px, 2.69vw); } /* phones: labels keep one size relative to the stage (10.5px at 390 wide) */
 .pg-use-cases .uc-scene.is-m .uk-hm { display: none; }
 /* vignettes: lines never scale, so the same art reads at 120px in the street and at 500px as a placeholder */
 .pg-use-cases .uk-v :is(.uk-ln, .uk-p1, .uk-p2, .uk-p3, .uk-gd, .uk-node-r) { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
@@ -290,10 +290,10 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
   body.uc-live.pg-use-cases .uc-case .uc-hd { top: calc(var(--uc-hdr) + 10px); right: var(--gut); width: auto; }
   body.uc-live.pg-use-cases .uc-meta { margin-bottom: 8px; }
   body.uc-live.pg-use-cases .uc-sub { font-size: 18px; margin-top: 8px; }
-  body.uc-live.pg-use-cases .uc-case .uc-stage { left: var(--gut); right: var(--gut); top: calc(var(--uc-hdr) + 168px); bottom: calc(100vh - 100svh + 238px); }
-  body.uc-live.pg-use-cases .uc-case .uc-cap { left: var(--gut); right: var(--gut); width: auto; bottom: calc(100vh - 100svh + 158px); }
+  body.uc-live.pg-use-cases .uc-case .uc-stage { left: var(--gut); right: var(--gut); top: var(--ucm-st, calc(var(--uc-hdr) + 168px)); bottom: var(--ucm-sb, calc(100vh - 100svh + 238px)); }
+  body.uc-live.pg-use-cases .uc-case .uc-cap { left: var(--gut); right: var(--gut); width: auto; bottom: var(--ucm-capb, calc(100vh - 100svh + 158px)); }
   body.uc-live.pg-use-cases .uc-cap-n { margin-bottom: 6px; }
-  body.uc-live.pg-use-cases .uc-caps { font-size: 23px; height: 1.2em; }
+  body.uc-live.pg-use-cases .uc-caps { font-size: 23px; height: var(--ucm-caph, 1.2em); }
   body.uc-live.pg-use-cases .uc-caps li::after { display: none; }
   body.uc-live.pg-use-cases .uc-case .uc-act { left: var(--gut); right: var(--gut); width: auto; bottom: calc(100vh - 100svh + 50px); }
   body.uc-live.pg-use-cases .uc-prods { gap: 2px 14px; }
@@ -301,13 +301,14 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
   body.uc-live.pg-use-cases .uc-prods a svg { width: 20px; height: 20px; padding: 4px; }
   body.uc-live.pg-use-cases .uc-act-b { margin-top: 8px; }
   body.uc-live.pg-use-cases .uc-dt { position: static; }
-  body.uc-live.pg-use-cases .uc-dt-in { left: 0; right: 0; width: auto; bottom: calc(100% + 10px); max-height: calc(100svh - var(--uc-hdr) - 200px); padding: 22px 20px 18px; }
-  body.uc-live.pg-use-cases .uc-strip { bottom: calc(100vh - 100svh + 12px); grid-template-columns: auto 1fr; gap: 14px; }
+  body.uc-live.pg-use-cases .uc-dt-in { left: 0; right: 0; width: auto; bottom: calc(100% + 10px); max-height: var(--ucm-dtmax, calc(100svh - var(--uc-hdr) - 200px)); padding: 22px 20px 18px; }
+  body.uc-live.pg-use-cases .uc-strip { bottom: calc(100vh - 100svh); grid-template-columns: auto 1fr; gap: 14px; }
   body.uc-live.pg-use-cases .uc-strip-now span, body.uc-live.pg-use-cases .uc-strip-aud { display: none; }
+  body.uc-live.pg-use-cases .uc-strip-now { padding-bottom: 10px; }
   body.uc-live.pg-use-cases .uc-strip ol { gap: 3px; }
   body.uc-live.pg-use-cases .uc-strip li.uc-strip-nb { margin-left: 8px; }
   body.uc-live.pg-use-cases .uc-strip a span { display: none; }
-  body.uc-live.pg-use-cases .uc-strip a { padding: 8px 0 4px; }
+  body.uc-live.pg-use-cases .uc-strip a { padding: 22px 0 14px; }
   body.uc-live.pg-use-cases .uc-break .uc-br-top { height: 34vh; top: calc(var(--uc-hdr) + 8vh); }
   body.uc-live.pg-use-cases .uc-break .uc-br-n { top: calc(var(--uc-hdr) + 42vh + 3vh); flex-direction: column; gap: 8px; }
   body.uc-live.pg-use-cases .uc-break .uc-br-row { bottom: 12vh; }
@@ -325,6 +326,9 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
   body:not(.uc-live).pg-use-cases .uc-act { grid-area: act; }
 }
 body:not(.uc-live).pg-use-cases .uc-stage { overflow: hidden; border-radius: 18px; }
+/* phones, plain page: the stage takes the live stage's portrait shape and, as live, runs out to the screen's edges,
+   so the phone compositions read at the same size and nothing near the frame's sides is cut */
+@media (max-width: 599px) { body:not(.uc-live).pg-use-cases .uc-stage { aspect-ratio: 7 / 8; overflow: visible; border-radius: 0; clip-path: inset(0 calc(-1 * var(--gut))); } }
 body:not(.uc-live).pg-use-cases .uc-act-b { flex-wrap: wrap; align-items: flex-start; }
 body:not(.uc-live).pg-use-cases .uc-dt { flex: 1 1 100%; order: 2; }
 body:not(.uc-live).pg-use-cases .uc-dt summary { pointer-events: none; height: 34px; padding: 0 14px; font-size: 13px; }

@@ -258,6 +258,13 @@
     f.addEventListener("input", () => { if (w.classList.contains("is-bad")) check(f); else sync(f); progress(); });
     f.addEventListener("change", () => { if (f.tagName === "SELECT") check(f); progress(); });
   });
+  // phones: the keyboard's Next/Enter moves on to the next field rather than submitting a half-filled form
+  form.addEventListener("keydown", (e) => {
+    if (!isPhone() || e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT") return;
+    const list = visible().map(ctrl).filter((c) => !c.disabled), i = list.indexOf(e.target);
+    if (i < 0 || i === list.length - 1) return;
+    e.preventDefault(); list[i + 1].focus();
+  });
 
   /* ---- topic: route, pill, labels, fields; FLIP morph between layouts ---- */
   const route = (t) => {

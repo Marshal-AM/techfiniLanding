@@ -183,7 +183,7 @@
     <g id="u7-tam">${tam}${tamL}</g>
   </g>
   <g id="u7-hud" opacity="0">
-    <circle class="u7-blink uk-gf" cx="${m ? 700 : 905}" cy="${m ? 30 : 36}" r="${m ? 9 : 5}"/>
+    <circle class="u7-blink uk-gf" cx="${m ? 962 : 905}" cy="${m ? 96 : 36}" r="${m ? 9 : 5}"/>
     ${K.label({ x: 1190, y: m ? 41 : 40, t: "Ippo One agent · live", anchor: "end" })}
     <text id="u7-clk" class="uk-t u7-clk" x="1190" y="${m ? 120 : 92}" text-anchor="end" style="font-size:${m ? 72 : 42}px">00:00</text>
   </g>`;
@@ -241,7 +241,8 @@
   const ZS = 3.4, PC = [OUT, Y - SHH / 2], LC = [LD.x + LD.w / 2, LD.y + LD.h / 2];
   const CAMZ = { x: LC[0] - PC[0] * ZS, y: LC[1] - PC[1] * ZS, scale: ZS };
   F(world, CAM1, { ...CAMZ, duration: .3, ease: "power2.in" }, 2.0);
-  F(world, { opacity: 1 }, { opacity: 0, duration: .08 }, 2.22);
+  // phones: the dive's world is gone before it grows up into the title above the stage
+  F(world, { opacity: 1 }, { opacity: 0, duration: m ? .06 : .08 }, m ? 2.12 : 2.22);
   F(led, { opacity: 0 }, { opacity: 1, duration: .1 }, 2.18);
   F(led, { scale: .42, svgOrigin: `${LC[0]} ${LC[1]}` }, { scale: 1, duration: .22, ease: "power2.out" }, 2.12);
   F(q("#u7-cnt"), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: .1 }, 2.3);

@@ -407,7 +407,9 @@
       ["02-08", "", "2,400.00", "UPI sales"], ["29-08", "", "30,000.00", "Cash deposit"], ["18-09", "", "1,150.00", "UPI sales"],
     ];
     const SRC = [0, 2, 4, 7, 9, 11, 13, 15, 17, 19, 21, 23];
-    pillsBox.innerHTML = SAMPLE.map(([d, dr, cr]) => `<span class="bsa-pill"><i></i>${dr ? "−" + dr : "+" + cr}</span>`).join("");
+    // phones: compact chip amounts (450, 1.3k, 38.4k) so a lane of five chips fits its track; desktop keeps the printed figure
+    const chip = (s) => { if (!small.matches) return s; const v = +s.replace(/,/g, ""); return v < 1000 ? String(Math.round(v)) : Math.round(v / 100) / 10 + "k"; };
+    pillsBox.innerHTML = SAMPLE.map(([d, dr, cr]) => `<span class="bsa-pill"><i></i>${dr ? "−" + chip(dr) : "+" + chip(cr)}</span>`).join("");
     const pills = $$(".bsa-pill", pillsBox);
     const laneTo = lanes.map((li) => +$("b", li).dataset.to), laneB = lanes.map((li) => $("b", li)), laneBar = lanes.map((li) => $(".bsa-ln-t i", li));
 

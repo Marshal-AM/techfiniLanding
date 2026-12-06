@@ -501,8 +501,10 @@
     // speed response without skew: the cards ease back a touch while the reel moves fast
     const sc = gsap.quickTo(rcs, "scale", { duration: .6, ease: "power3" });
     let calm = 0;
+    // phones: the reel rests on a whole card (each card is centred at k / (n - 1) of the scroll)
+    const snap = isMob() ? { snap: { snapTo: 1 / (rcs.length - 1), duration: { min: .25, max: .6 }, delay: .08, ease: "power2.inOut" } } : {};
     ST.create({
-      trigger: reelPin, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+      trigger: reelPin, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true, ...snap,
       animation: gsap.to(track, { x: () => -dist(), ease: "none" }),
       onUpdate: (s) => {
         rn.textContent = String(1 + Math.round(s.progress * (rcs.length - 1))).padStart(2, "0");

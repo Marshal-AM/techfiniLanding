@@ -22,10 +22,12 @@
   };
 
   /* ---------------------------------------------------------------- the ground */
-  // one ink horizon that bleeds past the stage on both sides, a flat ground plane under it
+  // one ink horizon that bleeds past the stage on both sides, a flat ground plane under it. On phones (the engine sets
+  // UCK._m while it builds a mobile scene) the plane runs on to the bottom of the screen, under the caption and the
+  // buttons, so its far edge never cuts across them.
   const ground = ({ y = 690, x0 = -2400, x1 = 3600, plane = true, id = "", cls = "" } = {}) =>
     G({ id, class: `uk-ground ${cls}` },
-      (plane ? `<rect class="uk-plane" x="${x0}" y="${y}" width="${x1 - x0}" height="900"/>` : "") +
+      (plane ? `<rect class="uk-plane" x="${x0}" y="${y}" width="${x1 - x0}" height="${window.UCK && window.UCK._m ? 9000 : 900}"/>` : "") +
       `<path class="uk-ln uk-hz" d="M${x0} ${y}H${x1}" pathLength="1"/>`);
 
   /* ---------------------------------------------------------------- people */
@@ -177,9 +179,10 @@
       `<text y="${r1(fs * .36)}" text-anchor="middle" style="font-size:${fs}px">${esc(t)}</text>`);
   };
 
-  // a mono label
+  // a mono label. Phones (UCK._m, set by the engine while it builds a mobile scene): labels are larger relative to the
+  // stage, so the rows that hang under the horizon (y 708..900) drop a little to keep clear of the line.
   const label = ({ x = 0, y = 0, t = "", anchor = "middle", id = "", cls = "" } = {}) =>
-    `<text ${at({ id, class: `uk-m ${cls}`, x, y, "text-anchor": anchor })}>${esc(t)}</text>`;
+    `<text ${at({ id, class: `uk-m ${cls}`, x, y: window.UCK && window.UCK._m && y > 708 && y < 900 ? +y + 8 : y, "text-anchor": anchor })}>${esc(t)}</text>`;
 
   // a tick in a gold disc, centre (x, y)
   const tick = ({ x = 0, y = 0, r = 13, id = "", cls = "", rose = false } = {}) =>

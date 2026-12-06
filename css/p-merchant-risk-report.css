@@ -565,3 +565,9 @@ body.pp-mrr [data-theme="light"] { --mrr-amb: #c77d14; --mrr-red: #c8462f; --mrr
 
 /* the score dial's area buttons sit on its rim; clip so they never widen the page (seen at 1024px) */
 body.pp-mrr .mrr-score { overflow-x: clip; }
+
+/* ---------- phone polish (mobile pass): phone-only ---------- */
+@media (max-width: 640px) {
+  /* the 33 check tiles: the waiting numbers stay legible */
+  .pp-mrr .mrr-tf { font-size: 8px; }
+}

@@ -441,8 +441,16 @@ void main() {
       bg.textContent = NAMES[i];
       if (!reduce) gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .8, ease: "expo.out", overwrite: true });
     };
+    let flat = false;
     const render = () => {
-      prism.style.transform = `translateZ(${(-fw * .866).toFixed(1)}px) rotateY(${(-pos * 60).toFixed(2)}deg)`;
+      if (isM()) {
+        // phones: no turning prism, the six ways slide flat, one centred, its neighbours peeking either side
+        flat = true; prism.style.transform = "none";
+        for (let i = 0; i < 6; i++) { const d = i - pos, a = Math.min(1, Math.abs(d)); faces[i].style.transform = `translate3d(${(d * (fw + 14)).toFixed(1)}px,0,0) scale(${(1 - a * .07).toFixed(4)})`; }
+      } else {
+        if (flat) { flat = false; faces.forEach((f) => (f.style.transform = "")); }
+        prism.style.transform = `translateZ(${(-fw * .866).toFixed(1)}px) rotateY(${(-pos * 60).toFixed(2)}deg)`;
+      }
       for (let i = 0; i < 6; i++) { let d = Math.abs(pos - i); d = Math.min(d, 6 - d); shades[i].style.opacity = Math.min(.82, d * .62).toFixed(3); }
       const idx = Math.round(pos) % 6; if (idx !== cur) setMode(idx);
     };
@@ -472,7 +480,7 @@ void main() {
   function authorise() {
     const pin = $("[data-acq-auth]"); if (!pin) return;
     const box = $(".acq-auth-in", pin), ms = $("[data-acq-ms]", pin), p95 = $("[data-acq-p95]", pin), ruler = $("[data-acq-ruler]", pin), ticks = $("[data-acq-ticks]", pin);
-    const fill = $("[data-acq-rfill]", pin), tok = $("[data-acq-rtok]", pin), lab = $("[data-acq-rlab]", pin), leads = $("[data-acq-leads]", pin), stamps = $$("[data-acq-stamps] li", pin);
+    const fill = $("[data-acq-rfill]", pin), tok = $("[data-acq-rtok]", pin), tokB = $("b", tok), lab = $("[data-acq-rlab]", pin), leads = $("[data-acq-leads]", pin), stamps = $$("[data-acq-stamps] li", pin);
     const D = [12, 18, 46, 210, 34], S = [0, 12, 30, 76, 286], E = [12, 30, 76, 286, 320];
     let h = "";
     S.forEach((s, i) => (h += `<rect x="${s}" y="0" width="${D[i]}" height="28"/>`));
@@ -496,6 +504,8 @@ void main() {
       const v = p * 320;
       fill.style.transform = `scaleX(${p.toFixed(4)})`;
       tok.style.transform = `translateX(${(p * rw).toFixed(1)}px)`;
+      if (isM()) { const lw = tokB.offsetWidth; tokB.style.transform = `translateX(${(clamp(p * rw - lw / 2, 0, rw - lw) - p * rw).toFixed(1)}px)`; } // phones: the amount tag stays on the ruler at both ends
+      else if (tokB.style.transform) tokB.style.transform = "";
       const m = Math.round(v); if (m !== lastMs) { lastMs = m; ms.textContent = m; }
       let on = 0; for (let i = 0; i < 5; i++) if (v >= E[i] - .5) on = i + 1;
       if (on !== lastOn) {
@@ -708,6 +718,8 @@ void main() {
 
     // the money flows: payer app → aggregator → result
     const svg = $("[data-acq-sk-svg]", por), cv = $("[data-acq-sk-cv]", por), ctx = cv.getContext("2d");
+    // phones: the chart scrolls sideways, so its column heads ride inside the scroller, over their own columns
+    if (isM()) { const skh = $(".acq-skh", por); if (skh) $(".acq-sk-in", por).prepend(skh); }
     const L = [["@banka", 38], ["@bankb", 27], ["@bankc", 21], ["Others", 14]], M = [["Aggregator A", 44], ["Aggregator B", 31], ["Direct merchants", 25]], RR = [["Settled", 95.4], ["Deemed", 1.6], ["Failed", 3]];
     const LM = [[17, 12, 9], [12, 8, 7], [9, 7, 5], [6, 4, 4]], MR = [[42, .7, 1.3], [29.6, .5, .9], [23.8, .4, .8]];
     const VW = 644, HH = 236, X = [0, 316, 632], NW = 8, k = 2;

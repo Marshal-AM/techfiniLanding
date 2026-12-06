@@ -30,7 +30,8 @@
   const io3 = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const out3 = (t) => 1 - Math.pow(1 - t, 3);
   const isMob = () => innerWidth < 900;
-  const STATIC = reduce || !gsap || !K;
+  // a phone on its side (under 900 wide and under 480 tall) has no room for a pinned theatre: it gets the plain page
+  const STATIC = reduce || !gsap || !K || (innerWidth < 900 && innerHeight < 480);
 
   // timing of a case segment, in vh of scroll
   const IN = 60, HOLD = 22, AP = 48;
@@ -81,16 +82,97 @@
     h.style.setProperty("--fs", clamp(Math.floor((100 * h.clientWidth / w) * .98), 26, max) + "px");
   });
 
+  /* phones: the stacked layout is measured, not guessed. The stage fills the room between the docked title and the
+     caption; the caption stands on the products and buttons (which may wrap to two lines); the caption box is as tall
+     as its longest line. Desktop never reads these. */
+  const MV = ["--ucm-st", "--ucm-sb", "--ucm-capb", "--ucm-caph", "--ucm-dtmax"];
+  const seatMob = () => caseEls.forEach((c) => {
+    const st = c.style;
+    if (STATIC || !isMob()) { MV.forEach((k) => st.removeProperty(k)); return; }
+    const hd = $(".uc-hd", c), cap = $(".uc-cap", c), act = $(".uc-act", c), H = c.clientHeight || innerHeight;
+    if (!hd || !cap || !act) return;
+    st.setProperty("--ucm-caph", Math.ceil(Math.max(0, ...$$(".uc-caps > li", c).map((li) => li.offsetHeight))) + "px");
+    const capB = Math.round(H - act.offsetTop + 22);
+    st.setProperty("--ucm-capb", capB + "px");
+    const capTop = H - capB - cap.offsetHeight;
+    st.setProperty("--ucm-st", Math.round(hd.offsetTop + hd.offsetHeight + 16) + "px");
+    st.setProperty("--ucm-sb", Math.round(H - capTop + 14) + "px");
+    // the Details sheet opens over the stage, from just above the products up to just under the site header
+    st.setProperty("--ucm-dtmax", Math.max(240, Math.round(act.offsetTop - 10 - (parseFloat(getComputedStyle(c).getPropertyValue("--uc-hdr")) || 72) - 14)) + "px");
+  });
+
   /* =====================================================================
      scenes: build, fit, destroy
      ===================================================================== */
   const NS = "http://www.w3.org/2000/svg";
+  const MINH = { "merchant-onboarding": 1250, "merchant-risk": 1250 };
   const fitStage = (s) => {
     if (!s.svg) return;
+    if (s.mob && MINH[s.id]) {
+      // the phone compositions are drawn for a portrait stage. Where a scene needs more height than a squatter stage
+      // gives it (a tablet, a phone on its side) it narrows, centred, so nothing it places below the horizon runs into
+      // the caption. MINH: the stage height it needs, in viewBox units (every phone already gives these more)
+      const st = s.svg.parentNode, sw = st.clientWidth, sh = st.clientHeight, w = Math.min(sw, Math.round(sh * 1200 / MINH[s.id]));
+      const narrow = sw > 0 && sh > 0 && w < sw - 1;
+      s.svg.style.width = narrow ? w + "px" : "";
+      s.svg.style.marginLeft = narrow ? Math.round((sw - w) / 2) + "px" : "";
+    }
     const vb = s.svg.viewBox.baseVal, w = s.svg.clientWidth || 1, h = s.svg.clientHeight || 1;
     const sc = Math.min(w / vb.width, h / vb.height) || 1;
     s.svg.style.setProperty("--uk-u", (1 / sc).toFixed(3));
     s.svgW = w; s.svgH = h; s.apO = null;
+    if (s.lens) { lensFit(s); s.lens.k = ""; lensSet(s, s.scene?.tl ? s.scene.tl.time() : 0); }
+  };
+  /* phones: a lens over the whole scene. The scenes are composed 1200 wide; on a phone the beats whose action sits in a
+     narrower part of the stage are framed closer (one box per beat, in viewBox units, measured from the scene with
+     .work/tools-uc/uclens.js). The lens eases to each beat's frame as the beat starts, scrubbed with the timeline, so it
+     runs exactly backwards too. Desktop never builds it. */
+  const LENS = {
+    "merchant-upi-acceptance": [[140, 412, 1045, 975], [136, 410, 1045, 975]],
+    "merchant-onboarding": [[70, 334, 1080, 712]],
+    "customer-finances": [[177, 333, 1265, 752], [114, 156, 1170, 736], [194, 353, 1170, 736], [194, 297, 1258, 782], [194, 424, 1167, 782], [194, 149, 1110, 736]],
+    "new-to-credit": [[198, 180, 965, 852]],
+  };
+  const LMAX = 1.4, LD = .32, LP = .08; // the lens moves from just before a beat's caption (LP) for LD of a beat
+  const lensFit = (s) => {
+    const L = s.lens, svg = s.svg, vb = svg.viewBox.baseVal, w = s.svgW, h = s.svgH, k = Math.min(w / vb.width, h / vb.height) || 1;
+    const ox = (w - vb.width * k) / 2, oy = (h - vb.height * k) / 2, cw = s.el.clientWidth || innerWidth;
+    const sl = svg.getBoundingClientRect().left - s.el.getBoundingClientRect().left;
+    // the room, in viewBox units: the screen's width (less a margin), the stage's height. Phones only: on a wider
+    // stage (a tablet) the scene already reads at a good size
+    const ax0 = (-sl + 10 - ox) / k, ax1 = (cw - sl - 10 - ox) / k, ay0 = (6 - oy) / k, ay1 = (h - 6 - oy) / k, wide = w > 560;
+    L.f = L.boxes.map((b) => {
+      if (!b || wide) return [0, 0, 1];
+      const sc = Math.min(LMAX, (ax1 - ax0) / (b[2] - b[0]), (ay1 - ay0) / (b[3] - b[1]));
+      if (sc < 1.06) return [0, 0, 1];
+      return [(ax0 + ax1) / 2 - sc * (b[0] + b[2]) / 2, (ay0 + ay1) / 2 - sc * (b[1] + b[3]) / 2, sc];
+    });
+  };
+  const lensAt = (L, t) => {
+    let k = 0;
+    for (let j = 0; j < L.at.length; j++) if (t >= L.at[j] - LP) k = j;
+    const b = L.f[k] || [0, 0, 1], a = k > 0 ? L.f[k - 1] || [0, 0, 1] : b, e = io3(clamp((t - L.at[k] + LP) / LD));
+    return [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
+  };
+  const lensSet = (s, t) => {
+    const L = s.lens; if (!L || !L.f) return;
+    const f = L.now = lensAt(L, t);
+    const v = f[2] === 1 && !f[0] && !f[1] ? "" : `translate(${f[0].toFixed(2)} ${f[1].toFixed(2)}) scale(${f[2].toFixed(4)})`;
+    if (v === L.k) return;
+    L.k = v;
+    if (v) L.g.setAttribute("transform", v); else L.g.removeAttribute("transform");
+  };
+  const lensMount = (s, tl) => {
+    const boxes = LENS[s.id];
+    if (STATIC || !s.mob || !boxes || !tl || !tl.labels) return;
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "uk-lens");
+    while (s.svg.firstChild) g.appendChild(s.svg.firstChild);
+    s.svg.appendChild(g);
+    const at = []; for (let k = 0; tl.labels["cap" + k] != null; k++) at.push(tl.labels["cap" + k]);
+    s.lens = { g, boxes, at: at.length ? at : [0], k: "" };
+    lensFit(s);
+    K.sync(tl, (t) => lensSet(s, t));
   };
   const build = (s) => {
     if (s.scene || s.kind !== "case") return;
@@ -105,7 +187,7 @@
     svg.setAttribute("focusable", "false");
     $(".uc-scene", stage)?.remove();
     stage.prepend(svg);
-    s.svg = svg; s.mob = isMob();
+    s.svg = svg; s.mob = isMob(); s.lens = null;
     fitStage(s);
     const captions = $$(".uc-caps > li", s.el);
     const ctx = {
@@ -115,10 +197,12 @@
       px: (n) => n * ctx.u,
     };
     let r;
+    K._m = s.mob; // phones: the kit's ground plane runs on under the caption and the buttons (see K.ground)
     try { r = f(ctx); } catch (e) { console.error("[use-cases] scene " + s.id + " failed:", e); svg.innerHTML = ""; r = K.placeholder(ctx); }
     if (r && typeof r.progress === "function") r = { tl: r };
     r = r || {};
-    s.scene = r; s.sp = -1; s.capK = -2;
+    s.scene = r; s.sp = -1; s.capK = -2; s.lens = null;
+    lensMount(s, r.tl);
     const tl = r.tl, D = tl ? tl.duration() || 1 : 1;
     s.capT = captions.map((li, k) => {
       if (tl && tl.labels && tl.labels["cap" + k] != null) return tl.labels["cap" + k] / D;
@@ -131,7 +215,7 @@
   const destroy = (s) => {
     if (!s.scene) return;
     s.scene.tl?.kill(); s.scene.idle?.kill?.(); s.scene.destroy?.();
-    s.svg?.remove(); s.svg = null; s.scene = null;
+    s.svg?.remove(); s.svg = null; s.scene = null; s.lens = null;
   };
   const setScene = (s, p) => {
     if (!s.scene || Math.abs(p - s.sp) < 1e-5) return;
@@ -289,9 +373,10 @@
       const e = s.scene?.exit;
       if (!e || !s.svg) { const r = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: 60 }; }
       const m = s.svg.getScreenCTM(), bx = box.getBoundingClientRect();
-      const pt = s.svg.createSVGPoint(); pt.x = e.x; pt.y = e.y;
+      const L = s.lens && s.lens.now, ls = L ? L[2] : 1; // phones: the exit point seen through the lens
+      const pt = s.svg.createSVGPoint(); pt.x = L ? L[0] + ls * e.x : e.x; pt.y = L ? L[1] + ls * e.y : e.y;
       const q = pt.matrixTransform(m);
-      return { x: q.x - bx.left, y: q.y - bx.top, r: (e.r || 20) * m.a };
+      return { x: q.x - bx.left, y: q.y - bx.top, r: (e.r || 20) * m.a * ls };
     };
     s.live = (on) => { const sc = s.scene; if (!sc) return; if (sc.live) sc.live(on); else if (sc.idle) on ? sc.idle.play() : sc.idle.pause(); };
   });
@@ -439,7 +524,7 @@
   };
   addEventListener("resize", save);
   ST.addEventListener("refreshInit", () => {
-    save(); fitTitles(); apSize();
+    save(); fitTitles(); seatMob(); apSize();
     segs.forEach((s) => { s.el.querySelectorAll(".uc-hd, .uc-street li, .uc-stage").forEach((x) => (x.style.transform = "")); });
   });
   ST.addEventListener("refresh", () => {
@@ -461,7 +546,7 @@
   /* =====================================================================
      boot
      ===================================================================== */
-  fitTitles(); apSize();
+  fitTitles(); seatMob(); apSize();
   booted = true;
   render(true);
   // any case without a registered scene by load time falls back to the placeholder

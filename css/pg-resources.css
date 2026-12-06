@@ -298,3 +298,19 @@ body.pg-resources {
 
 /* entry states (scaled stamps, sliding cards) never widen the page */
 .pg-resources .rs-sec, .pg-resources .rs-sub { overflow-x: clip; }
+@media (max-width: 899px) {
+  /* "06 stories": the counter sits on the same line as its word */
+  .pg-resources .rs-year-c { align-items: center; }
+}
+@media (max-width: 640px) {
+  /* the "coming soon" stamp stays legible on a phone (no 8px type) */
+  .pg-resources .rs-stamp { width: 76px; height: 76px; font-size: 9.5px; top: 10px; right: 10px; }
+}
+@media (min-width: 641px) and (max-width: 899px) {
+  /* tablets: the index rows keep their one-line descriptions, so the masthead page is not half empty */
+  .pg-resources .rs-ix { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr) 84px 46px; padding-top: 26px; padding-bottom: 26px; }
+  .pg-resources .rs-ix-n { font-size: 44px; }
+  .pg-resources .rs-ix-t { font-size: 34px; }
+  .pg-resources .rs-ix-c { justify-self: end; }
+  .pg-resources .rs-ix-d { display: block; font-size: 14px; }
+}

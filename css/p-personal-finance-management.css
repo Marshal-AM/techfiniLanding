@@ -509,6 +509,42 @@ body.pp-pfm .pfm-aa.is-flow .pfm-aa-viz *, body.pp-pfm .pfm-aa.is-flow .pfm-aa-c
   body.pp-pfm .pfm-aa-txt { grid-template-columns: 1fr; gap: 6px; }
   body.pp-pfm .pfm-aa-txt h3 { font-size: 20px; }
   body.pp-pfm .pfm-aa-txt p { justify-self: start; font-size: 13.5px; line-height: 1.45; }
+
+  /* narrow phones: every column may shrink (nothing pushes the stage past the screen edge) */
+  body.pp-pfm .pfm-aa-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  body.pp-pfm .pfm-aa-cds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.pp-pfm .pfm-aa-cd-h > span { overflow: hidden; text-overflow: clip; }
+  body.pp-pfm .pfm-aa-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.pp-pfm .pfm-aa-list li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  /* the read-only tags: an eye on the card and a green dot on the row (the gate already says read-only, with consent) */
+  body.pp-pfm .pfm-aa-rd { width: 24px; padding: 0; justify-content: center; font-size: 0; letter-spacing: 0; gap: 0; }
+  body.pp-pfm .pfm-aa-rd svg { width: 11px; height: 11px; }
+  body.pp-pfm .pfm-aa-list small { font-size: 0; gap: 0; }
+  body.pp-pfm .pfm-aa-list small::before { width: 6px; height: 6px; }
+}
+/* phones up to ~900px tall: tighten the pinned stage so cards, gate, view and caption all sit inside one screen */
+@media (max-width: 900px) and (max-height: 900px) {
+  body.pp-pfm .pfm-aa-stage { padding-top: 76px; gap: 12px; justify-content: safe center; }
+  body.pp-pfm .pfm-aa-orbit { gap: 9px; }
+  body.pp-pfm .pfm-aa-me img { width: 30px; }
+  body.pp-pfm .pfm-aa-cds { row-gap: 12px; }
+  body.pp-pfm .pfm-aa-cd-in { padding: 10px 9px 8px; }
+  body.pp-pfm .pfm-aa-viz { margin-top: 6px; }
+  body.pp-pfm .pfm-aa-gate { --L: 86px; }
+  body.pp-pfm .pfm-aa-gtx b { font-size: 17px; }
+  body.pp-pfm .pfm-aa-view { padding: 10px 10px 10px; margin-top: 4px; }
+  body.pp-pfm .pfm-aa-vh { padding: 0 4px 6px; }
+  body.pp-pfm .pfm-aa-nw { padding: 9px 12px 9px; }
+  body.pp-pfm .pfm-aa-sum { font-size: 26px; }
+  body.pp-pfm .pfm-aa-bar { margin: 7px 2px 7px; }
+  body.pp-pfm .pfm-aa-list li { padding: 5px 8px 5px 7px; }
+  body.pp-pfm .pfm-aa-txt h3 { font-size: 18px; }
+  body.pp-pfm .pfm-aa-txt p { font-size: 13px; line-height: 1.4; }
+}
+/* short phone screens (browser bars showing): the little motion strip inside each account card steps aside */
+@media (max-width: 900px) and (max-height: 760px) {
+  body.pp-pfm .pfm-aa-viz { display: none; }
+  body.pp-pfm .pfm-aa-me { display: none; }
 }
 
 /* =====================================================================

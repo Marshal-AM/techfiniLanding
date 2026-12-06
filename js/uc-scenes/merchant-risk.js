@@ -96,8 +96,8 @@
       ${K.label({ x: (cells[10].ax + cells[24].ax) / 2, y: 248 - 0, t: "Not a pass", id: "u3-nap", cls: "u3-rl" })}
     </g>
     <g id="u3-stats">
-      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 630 : 616}" style="font-size:46px">0</text>${K.label({ x: 1040, y: m ? 626 : 612, t: "Hard stops", anchor: "start" })}</g>
-      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 684 : 672}" style="font-size:46px">1</text>${K.label({ x: 1040, y: m ? 680 : 668, t: "For review", anchor: "start" })}</g>
+      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 620 : 616}" style="font-size:46px">0</text>${K.label({ x: 1040, y: m ? 616 : 612, t: "Hard stops", anchor: "start" })}</g>
+      <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 674 : 672}" style="font-size:46px">1</text>${K.label({ x: 1040, y: m ? 670 : 668, t: "For review", anchor: "start" })}</g>
     </g>
 
     <g id="u3-clock"><path class="uk-ln" d="M${SHX + SHW + 50} ${Y}V${Y - 84}"/><circle class="uk-p1" cx="${SHX + SHW + 50}" cy="${Y - 114}" r="30"/><g id="u3-hand"><path class="u3-hd" d="M${SHX + SHW + 50} ${Y - 114}V${Y - 136}"/></g><circle class="uk-gf" cx="${SHX + SHW + 50}" cy="${Y - 114}" r="4"/>${K.label({ x: SHX + SHW + 50, y: Y + 36, t: "Re-KYC by risk", cls: "uk-hm" })}</g>
@@ -110,7 +110,7 @@
   const world = q("#u3-world");
   const cam = (cx, cy, s) => ({ x: 600 - cx * s, y: (m ? 480 : 460) - cy * s, scale: s });
   const C0 = m ? cam(570, 520, 1.25) : cam(620, 520, 1.06), C1 = m ? cam(800, 440, 1.6) : cam(760, 450, 1.08), C2 = m ? cam(560, 440, 1.12) : cam(560, 440, 1.02),
-    C3 = m ? cam(850, 440, 1.2) : cam(640, 450, 1.04), C4 = m ? cam(840, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(610, 430, .98) : cam(600, 470, .92);
+    C3 = m ? cam(850, 440, 1.2) : cam(640, 450, 1.04), C4 = m ? cam(840, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(660, 430, .98) : cam(600, 470, .92); // phones: the last frame leans left so "Hard stops" keeps clear of the edge
   gsap.set(world, { ...C0, svgOrigin: "0 0" });
   const cellEls = qa(".u3-c");
 
@@ -154,7 +154,7 @@
 
   // 2 · reasons in plain words: a rose leader from the needle to the shop, two reasons, the sign they point at
   F(world, C1, { ...C2, duration: .26, ease: "power2.inOut" }, 2.0);
-  F(q("#u3-wl"), { opacity: 0 }, { opacity: 1, duration: .06 }, 2.1);
+  F(q("#u3-wl"), { opacity: 0 }, { opacity: 1, duration: .06 }, m ? 2.24 : 2.1); // phones: once the camera has brought the shop in
   K.draw(tl, q("#u3-lead"), 2.08, .16, "power2.inOut");
   F(q("#u3-r1"), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2)" }, 2.24);
   F(q("#u3-r2"), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2)" }, 2.34);
@@ -177,7 +177,13 @@
   F(qa(".u3-ll"), { opacity: 0 }, { opacity: 1, duration: .06, stagger: .03 }, 4.18);
   if (m) { // the phone frame is narrow: the reasons step aside from the missing-data beat on, and come back for the last frame
     F(q("#u3-why"), { opacity: 1 }, { opacity: 0, duration: .06 }, 3.0);
-    F(q("#u3-why"), { opacity: 0 }, { opacity: 1, duration: .08 }, 5.1);
+    F(q("#u3-why"), { opacity: 0 }, { opacity: 1, duration: .08 }, 5.28);
+    // the close-ups leave the shop at the frame's edge: its sign's word steps out while the camera crosses it, so the
+    // edge never cuts it, and comes back once the shop is in frame again
+    F(q("#u3-shop-sign text"), { opacity: 1 }, { opacity: 0, duration: .05 }, 1.0);
+    F(q("#u3-shop-sign text"), { opacity: 0 }, { opacity: 1, duration: .06 }, 2.22);
+    F(q("#u3-shop-sign text"), { opacity: 1 }, { opacity: 0, duration: .06 }, 3.0);
+    F(q("#u3-shop-sign text"), { opacity: 0 }, { opacity: 1, duration: .08 }, 5.26);
   }
   const tok = q("#u3-tok"), lane = q("#u3-lanegl"), tLane = K.track(lane, 120);
   F(tok, { opacity: 0 }, { opacity: 1, duration: .02 }, 4.3);
@@ -192,7 +198,7 @@
   F(q("#u3-lanes"), { opacity: 1 }, { opacity: .35, duration: .1 }, 5.0);
   F(q("#u3-mon0"), { opacity: 0 }, { opacity: 1, duration: .08 }, 5.1);
   K.draw(tl, q("#u3-mon1"), 5.14, .5, "none");
-  F(q("#u3-l-8"), { opacity: 0 }, { opacity: 1, duration: .06 }, 5.12);
+  F(q("#u3-l-8"), { opacity: 0 }, { opacity: 1, duration: .06 }, m ? 5.28 : 5.12); // phones: once the pull-back has settled
   const nodes = NODES.map((_, k) => q("#u3-rule" + k));
   F(nodes, { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: .08, stagger: .02, ease: "back.out(2.4)" }, 5.1);
   nodes.forEach((n, k) => F(n.querySelector(".uk-node-on"), { opacity: 0 }, { opacity: 1, duration: .03 }, 5.14 + ((NODES[k] - 40) / 1140) * .5));

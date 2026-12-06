@@ -293,10 +293,27 @@ a:hover > .roll > span, button:hover > .roll > span { transform: translateY(-1.2
   .hdr-nav, .mega { display: none; }
   .burger { display: block; }
   .ft-cols { grid-template-columns: 1fr 1fr; }
+  /* phones: a thumb-sized logo hit area (same look), a menu sheet that scrolls on its own and never squeezes its call button */
+  .hdr > .hdr-logo, .sheet-top .hdr-logo { padding: 10px 0; margin: -10px 0; }
+  /* scrolled header on phones: a solid bar in the page's ground (a hairline under it), so text scrolling up under the logo
+     never shows through the old see-through fade */
+  .hdr::before { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+  .sheet { overscroll-behavior: contain; padding-bottom: max(32px, calc(env(safe-area-inset-bottom) + 20px)); }
+  .sheet > * { flex-shrink: 0; }
+  .sheet-nav [data-sheet-products] a { padding: 10px 0; line-height: 1.3; }
+  .sheet-nav [data-sheet-products] p { margin: 18px 0 2px; }
+  /* footer links: 40px+ tap rows, the hover line kept under the word */
+  .ft-cols ul { gap: 0; }
+  .ft-cols ul a { display: inline-block; padding: 10px 0; line-height: 1.35; }
+  .ft-cols ul a::after { bottom: 8px; }
+  .ft h4 { margin-bottom: 6px; }
+  .ft h4:not(:first-child) { margin-top: 26px; }
+  .ft-bottom nav { flex-wrap: wrap; column-gap: 22px; }
+  .ft-bottom nav a { padding: 12px 0; }
 }
 @media (max-width: 640px) {
-  .ft-cols { grid-template-columns: 1fr; }
-  .ft-bottom { flex-direction: column; }
+  .ft-cols { grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 38px; padding-top: 56px; padding-bottom: 36px; }
+  .ft-bottom { flex-direction: column; gap: 6px; padding-bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -390,6 +407,17 @@ html.no-js .pg-intro, .pg-intro.is-done { display: none; }
   .po-next { grid-template-columns: 1fr 1fr; }
   .po-next .pn-all { display: none; }
   .po-faq p { padding-right: 0; }
+  /* closing band: the line keeps a gutter, never touches the screen edge */
+  .po-cta { padding-left: var(--gut); padding-right: var(--gut); }
+  /* the built pages' closing band is its own dark section: no outside margin, so no strip of the previous ground mid-scroll */
+  .po-cta.pg-close { margin-top: 0; }
+  .po-cta h2 { text-wrap: balance; }
+  .po-cta .btn { max-width: 100%; }
+  /* prev / next: the next product leads on its own row, the previous one sits under it */
+  .po-next { grid-template-columns: 1fr; gap: 26px; padding-top: 30px; padding-bottom: 30px; }
+  .po-next .pn-next { order: -1; justify-self: stretch; text-align: left; }
+  .pn-next b { font-size: clamp(32px, 9vw, 44px); text-wrap: balance; }
+  .po-next .pn-prev { padding-top: 22px; border-top: 1px solid var(--line); }
 }
 
 /* =====================================================================

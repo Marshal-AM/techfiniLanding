@@ -416,6 +416,12 @@ body.pp-umm .umm-badge b { position: absolute; left: 14%; right: 14%; top: 73%; 
   body.pp-umm .umm-scale .umm-illus { position: absolute; right: var(--gut); top: 18px; }
   body.pp-umm .umm-onb-pin { margin-top: 44px; }
   body.pp-umm .umm-onb-left { grid-template-columns: 1fr; }
+  /* phones read it in order: the core-banking record, the form it fills, then the risk checks the chosen product sets off */
+  body.pp-umm .umm-onb-left { display: contents; }
+  body.pp-umm .umm-cb { order: 1; } body.pp-umm .umm-form { order: 2; } body.pp-umm .umm-risk { order: 3; }
+  body.pp-umm .umm-docs { gap: 6px; }
+  body.pp-umm .umm-doc { gap: 4px; padding: 0 6px; }
+  body.pp-umm .umm-doc svg { width: 24px; height: 20px; }
   body.pp-umm .umm-cx { display: none; }
   body.pp-umm .umm-cb-row { grid-template-columns: 70px minmax(0, 1fr) 18px; }
   body.pp-umm .umm-form-h { padding: 15px 16px 12px; }

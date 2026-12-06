@@ -92,7 +92,7 @@
       };
       const S = { p: 0 };
       const tw = gsap.to(S, { p: 4.9, ease: "none", onUpdate: () => { P = Math.min(4, S.p); if (P < 3.98) orbit = 0; render(); },
-        scrollTrigger: { trigger: walk, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.2), pin: true, anticipatePin: 1, scrub: 1, refreshPriority: 10, invalidateOnRefresh: true, onRefresh: geo } });
+        scrollTrigger: { trigger: walk, start: "top top", end: () => "+=" + Math.round(innerHeight * (isPhone() ? 2.6 : 3.2)), pin: true, anticipatePin: 1, scrub: 1, refreshPriority: 10, invalidateOnRefresh: true, onRefresh: geo } });
       PINS.push(tw.scrollTrigger);
       // after go-live the point keeps circling the loop
       let on = false; const io = vis(walk, (v) => (on = v), "0px");
@@ -196,7 +196,7 @@
       let SW = stageEl.offsetWidth, lastU = -2;
       const ro = new ResizeObserver(() => { SW = stageEl.offsetWidth; lastU = -2; render(); }); ro.observe(stageEl);
       gsap.to(S, { pre: P0, ease: "none", onUpdate: render, scrollTrigger: { trigger: box, start: "top 85%", end: "top top", scrub: .8, refreshPriority: 9.5 } });
-      const tw = gsap.to(S, { p: PM, ease: "none", onUpdate: render, scrollTrigger: { trigger: box, start: "top top", end: () => "+=" + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1, scrub: 1, refreshPriority: 9.5, invalidateOnRefresh: true } });
+      const tw = gsap.to(S, { p: PM, ease: "none", onUpdate: render, scrollTrigger: { trigger: box, start: "top top", end: () => "+=" + Math.round(innerHeight * (isPhone() ? 3 : 3.6)), pin: true, anticipatePin: 1, scrub: 1, refreshPriority: 9.5, invalidateOnRefresh: true } });
       PINS.push(tw.scrollTrigger);
       const go = (e) => { const i = +e.currentTarget.dataset.go, st = tw.scrollTrigger; TF.scrollTo(Math.round(st.start + ((i + .14 - P0) / (PM - P0)) * (st.end - st.start))); };
       btns.forEach((b) => b.addEventListener("click", go));

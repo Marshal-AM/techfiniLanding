@@ -133,7 +133,7 @@
   const fromTo = K.ft(tl); // first touch renders immediately, later touches do not (see the kit)
   for (let i = 0; i < 7; i++) tl.addLabel("cap" + i, i);
   // camera: a close-up on the bank and the shop, wider as the customer arrives, the whole network at scale 1
-  const CAM0 = { x: 600 - 400 * 1.24, y: 560 - 560 * 1.24 + MY0, scale: 1.24 }, CAM2 = { x: 600 - 640 * 1.06, y: 520 - 520 * 1.06 + MY0, scale: 1.06 }, CAM3 = { x: 0, y: (m ? 0 : 10) + MY0, scale: 1 };
+  const CAM0 = { x: 600 - 400 * 1.24, y: 560 - 560 * 1.24 + MY0, scale: 1.24 }, CAM2 = { x: 600 - (m ? 612 : 640) * 1.06, y: 520 - 520 * 1.06 + MY0, scale: 1.06 }, CAM3 = { x: 0, y: (m ? 0 : 10) + MY0, scale: 1 };
   gsap.set(world, { ...CAM0, svgOrigin: "0 0" });
 
   // 0 · a shop that banks with you

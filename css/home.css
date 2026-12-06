@@ -817,6 +817,23 @@ body.t-dark .mf-text .mw { color: rgba(243, 239, 230, .13); }
   .pa-who li { border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0 !important; }
   .pa-rail { display: none; }
   .ft-cols { grid-template-columns: 1fr 1fr; }
+  /* phones: a thumb-sized logo hit area (same look), a menu sheet that scrolls on its own and never squeezes its call button */
+  .hdr > .hdr-logo, .sheet-top .hdr-logo { padding: 10px 0; margin: -10px 0; }
+  /* scrolled header on phones: a solid bar in the page's ground (a hairline under it), so text scrolling up under the logo
+     never shows through the old see-through fade */
+  .hdr::before { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+  .sheet { overscroll-behavior: contain; padding-bottom: max(32px, calc(env(safe-area-inset-bottom) + 20px)); }
+  .sheet > * { flex-shrink: 0; }
+  .sheet-nav [data-sheet-products] a { padding: 10px 0; line-height: 1.3; }
+  .sheet-nav [data-sheet-products] p { margin: 18px 0 2px; }
+  /* footer links: 40px+ tap rows, the hover line kept under the word */
+  .ft-cols ul { gap: 0; }
+  .ft-cols ul a { display: inline-block; padding: 10px 0; line-height: 1.35; }
+  .ft-cols ul a::after { bottom: 8px; }
+  .ft h4 { margin-bottom: 6px; }
+  .ft h4:not(:first-child) { margin-top: 26px; }
+  .ft-bottom nav { flex-wrap: wrap; column-gap: 22px; }
+  .ft-bottom nav a { padding: 12px 0; }
 }
 @media (max-width: 640px) {
   .metrics { grid-template-columns: 1fr 1fr; }
@@ -837,8 +854,8 @@ body.t-dark .mf-text .mw { color: rgba(243, 239, 230, .13); }
   .rec-out { width: 100%; }
   .rec-disp { display: none; }
   .sdk-swatches { left: 14px; }
-  .ft-cols { grid-template-columns: 1fr; }
-  .ft-bottom { flex-direction: column; }
+  .ft-cols { grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 38px; padding-top: 56px; padding-bottom: 36px; }
+  .ft-bottom { flex-direction: column; gap: 6px; padding-bottom: 14px; }
   .acts .btn { flex: 1; }
 }
 
@@ -1283,6 +1300,15 @@ body.t-dark .mf-text .mw { color: rgba(243, 239, 230, .13); }
   .xp-glow { left: 50%; width: 120vw; height: 120vw; margin: -60vw 0 0 -60vw; top: 60%; }
   .xp-swatch { top: auto; bottom: 90px; transform: none; right: 18px; }
   .xp-steps { gap: 16px; font-size: 8.5px; bottom: 28px; left: 24px; right: 24px; }
+}
+/* narrow phones: the exploded checkout a touch smaller, so the leaning Pay layer stays inside the frame */
+@media (max-width: 380px) {
+  .xp-scene { scale: .7; left: 10px; }
+}
+/* phones: the plug and socket drawn twice as large; the cables simply run off both edges (the footer clips them) */
+@media (max-width: 640px) {
+  .ft-cta .plug-stage { padding: 0; }
+  .ft-cta .plug { width: 200%; max-width: none; margin-left: -50%; }
 }
 
 /* short phones: the builder stack scaled to fit the height */

@@ -775,6 +775,11 @@
     const k = isPhone() ? .4 : 1, ys = [150, 50, 210, 100, 80, 190, 30, 140];
     gsap.fromTo(cardEls, { y: (i) => ys[i % ys.length] * k }, { y: 0, ease: "none", scrollTrigger: { trigger: gal, start: "top 98%", end: "top 35%", scrub: 1 } });
   }
+  // touch screens have no hover: a portrait takes its colour while it crosses the middle of the screen (a tap also colours it, via :hover)
+  if (!fine) {
+    const colIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-col", e.isIntersecting)), { rootMargin: "-30% 0px -30% 0px" });
+    cardEls.forEach((c) => colIO.observe(c));
+  }
 
   /* ================= join: the photo that follows the pointer ================= */
   const stkRoles = $(".ab-stk-roles");

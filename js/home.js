@@ -150,6 +150,8 @@
   mega.addEventListener("click", (e) => { if (e.target.closest("a")) setMega(false); });
 
   const sheet = $("[data-sheet]"), burger = $("[data-burger]");
+  // Lenis is stopped while the sheet is open and would cancel every touch/wheel move: let the sheet scroll natively
+  sheet.setAttribute("data-lenis-prevent", "");
   $("[data-sheet-products]").innerHTML = CATS.map((c) => `<p>${c.name}</p>${c.ids.map((id) => `<a href="${href(id)}">${full(P[id])}</a>`).join("")}`).join("");
   $$(".sheet-nav > *").forEach((el, i) => el.style.setProperty("--i", i));
   const setSheet = (open) => { sheet.classList.toggle("open", open); burger.setAttribute("aria-expanded", open); open ? lenis?.stop() : lenis?.start(); body.style.overflow = open ? "hidden" : ""; if (open) $("[data-close]", sheet).focus(); };
@@ -160,10 +162,18 @@
 
   // hide on the way down, back on the way up
   let lastY = 0;
+  const phoneHdr = matchMedia("(max-width: 900px)");
   const onScrollHdr = (y) => {
     hdr.classList.toggle("is-scrolled", y > 30);
-    if (!mega.classList.contains("open")) hdr.classList.toggle("is-hidden", y > lastY + 2 && y > 240);
-    if (y < lastY - 2) hdr.classList.remove("is-hidden");
+    if (phoneHdr.matches) {
+      // phones: away on the way down and it stays away until the thumb scrolls back up, instead of
+      // floating back over the text whenever the momentum slows to a crawl
+      if (y > lastY + 2 && y > 240) hdr.classList.add("is-hidden");
+      else if (y < lastY - 2 || y <= 240) hdr.classList.remove("is-hidden");
+    } else {
+      if (!mega.classList.contains("open")) hdr.classList.toggle("is-hidden", y > lastY + 2 && y > 240);
+      if (y < lastY - 2) hdr.classList.remove("is-hidden");
+    }
     lastY = y;
   };
   if (lenis) lenis.on("scroll", ({ scroll }) => onScrollHdr(scroll)); else addEventListener("scroll", () => onScrollHdr(scrollY), { passive: true });

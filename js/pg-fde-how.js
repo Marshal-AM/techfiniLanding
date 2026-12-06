@@ -447,7 +447,7 @@
     .to(S, { tk: 1, duration: 1.1 }, 15.3)
     .to({}, { duration: 0.6 }, 16.4);
   const GO = [1.75, 5.75, 7.85, 10.0, 12.6, 15.25];
-  const LEN = 0.46; // viewports of scroll per beat
+  const LEN = () => (innerWidth < 761 ? 0.36 : 0.46); // viewports of scroll per beat (phones: a little brisker, so the pin is not a chore to thumb through)
   let st = null;
 
   const M = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, s: 0, ts: 0, px: 0, py: 0, tpx: 0, tpy: 0 };
@@ -615,7 +615,7 @@
 
   // the pin
   st = ST.create({
-    trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * LEN * tl.duration()),
+    trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * LEN() * tl.duration()),
     pin: true, anticipatePin: 1, scrub: 1, animation: tl, refreshPriority: 8,
   });
   btns.forEach((b, i) => b.addEventListener("click", () => {

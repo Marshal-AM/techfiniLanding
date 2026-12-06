@@ -176,3 +176,9 @@ body.pg-blog-post {
   .pg-blog-post .bp-dial-w { position: relative; right: auto; top: auto; z-index: 0; width: 100%; max-width: 420px; aspect-ratio: 2 / 1; justify-self: center; overflow: hidden; opacity: 1; margin: 24px auto -34px; }
   .pg-blog-post .bp-dial { height: auto; aspect-ratio: 1; }
 }
+@media (max-width: 760px) {
+  /* thumb-sized hit area on the "Blog" crumb, without moving it */
+  .pg-blog-post .bp-crumb a { display: inline-block; padding: 13px 8px; margin: -13px -8px; }
+  /* the big opening quote mark hangs top right: the quote's first line stays clear of it */
+  .pg-blog-post .bp-pq blockquote { padding-right: 40px; }
+}

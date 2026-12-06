@@ -362,3 +362,20 @@ body.pg-contact.ct-anim .ct-chan { opacity: 0; }
 
 /* the route overlay repaints alone; the map image stays rasterised */
 .pg-contact .ct-map-fx { will-change: transform; }
+
+/* =====================================================================
+   phones and tablets: the form is pleasant to fill with a thumb
+   ===================================================================== */
+@media (max-width: 899px) {
+  /* 16px stops iOS from zooming the page when a field takes focus */
+  .pg-contact .ct-f input, .pg-contact .ct-f select, .pg-contact .ct-f textarea { font-size: 16px; }
+  /* when the keyboard opens and the browser brings a field into view, it clears the fixed header */
+  .pg-contact .ct-f, .pg-contact .ct-topic { scroll-margin: 96px 0 24px; }
+  .pg-contact .ct-jump { min-height: 44px; }
+  .pg-contact .ct-osm a, .pg-contact .ct-priv a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+}
+@media (max-width: 640px) {
+  /* the route narrows so the longest team name ("Partnerships team") stays inside the column */
+  .pg-contact .ct-route { width: min(100%, calc((100% - 144px) * 1.6)); }
+  .pg-contact .ct-topic button { font-size: 13px; }
+}

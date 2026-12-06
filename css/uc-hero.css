@@ -91,7 +91,7 @@ body:not(.uc-live).pg-use-cases .uc-hero { position: relative; }
   .pg-use-cases .uc-hix-g > p { flex: none; width: 92px; margin: 0; white-space: nowrap; }
   .pg-use-cases .uc-hix-g > p span { display: none; }
   .pg-use-cases .uc-hix ol { display: flex; flex: 1; justify-content: space-between; }
-  .pg-use-cases .uc-hix li a { padding: 12px 6px; }
+  .pg-use-cases .uc-hix li a { justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0 6px; }
   .pg-use-cases .uc-hix li a > b { width: auto; font-size: 12px; }
   .pg-use-cases .uc-hix-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pg-use-cases .uc-hero-hint { bottom: calc(100vh - 100svh + 3vh); }

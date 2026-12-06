@@ -637,8 +637,9 @@ body.pp-tpap .tpap-con-track i { position: absolute; inset: 0; border-radius: in
   body.pp-tpap .tpap-reel-head { flex-direction: column; align-items: flex-start; gap: 14px; }
   body.pp-tpap .tpap-reel .h2 { font-size: 40px; }
   body.pp-tpap .tpap-reel-n { padding-bottom: 0; }
-  body.pp-tpap .tpap-reel-track { gap: 18px; padding-top: 34px; }
-  body.pp-tpap .tpap-rc { --vh: 270px; width: 80vw; }
+  /* one card centred at a time: equal side padding so every snap point lands a card in the middle, its neighbours peeking */
+  body.pp-tpap .tpap-reel-track { gap: 14px; padding: 34px 9vw 26px; }
+  body.pp-tpap .tpap-rc { --vh: 270px; width: 82vw; }
 
   body.pp-tpap .tpap-onb-pin { min-height: 0; }
   body.pp-tpap .tpap-onb-grid { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 10px; padding-top: 84px; }
@@ -656,6 +657,8 @@ body.pp-tpap .tpap-con-track i { position: absolute; inset: 0; border-radius: in
   body.pp-tpap .tpap-psp { padding-top: 110px; }
   body.pp-tpap .tpap-psp-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 36px; }
   body.pp-tpap .tpap-pc-vis { height: 330px; }
+  body.pp-tpap .tpap-mint { width: min(360px, 90%); padding: 16px; }
+  body.pp-tpap .tpap-mint-id { font-size: 22px; }
   body.pp-tpap .tpap-split { width: 94%; }
   body.pp-tpap .tpap-jar { width: 54px; height: 80px; }
 
@@ -666,6 +669,7 @@ body.pp-tpap .tpap-con-track i { position: absolute; inset: 0; border-radius: in
 }
 @media (max-width: 380px) {
   body.pp-tpap .tpap-result dl { gap: 12px; }
+  body.pp-tpap .tpap-vrows li { gap: 6px; padding: 7px 8px; font-size: 12.5px; }
 }
 
 /* reduced motion: final states, no pins */

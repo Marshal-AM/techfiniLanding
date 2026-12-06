@@ -630,7 +630,8 @@ void main(){
         const x = Math.min(f.k * bw - s - 10, w - fw[t] - 10);
         if (x < -320) { f.on = false; el.style.opacity = "0"; continue; }
         const top = t === 0 ? base - USUAL * 6 * ys : base - 0.1 * ys;
-        const y = top - 34 - 46;
+        // phones: the trace is short, so keep the flag below the "Live payments" / "Now" labels (it still clears the spike)
+        const y = isMob() ? Math.max(38, top - 80) : top - 34 - 46;
         el.style.opacity = Math.min(1, f.pop).toFixed(3);
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(0.6 + 0.4 * f.pop).toFixed(3)})`;
       }

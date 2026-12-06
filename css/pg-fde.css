@@ -527,18 +527,21 @@ body.pg-fde .fd-qa summary:hover b { color: var(--fd-gd); }
   body.pg-fde .fd-ctas .btn { height: 50px; }
   body.pg-fde .fd-frame { inset: 80px 10px 10px; }
 
-  body.pg-fde .fd-walk { min-height: 600px; }
-  body.pg-fde .fd-ph { top: 30%; }
-  body.pg-fde .fd-ph-d { left: 0; right: auto; width: 100%; top: calc(var(--fs) * .62 + 30px); transform: none; gap: 14px; }
+  /* the walk fits the small viewport (browser bar showing); the phase notes sit under the next word's ghost, never on it */
+  body.pg-fde .fd-walk { height: 100svh; min-height: 600px; }
+  body.pg-fde .fd-ph { top: 29%; }
+  body.pg-fde .fd-ph-d { left: 0; right: auto; width: 100%; top: calc(var(--fs) * 1.62 + 12px); transform: none; gap: 14px; }
   body.pg-fde .fd-ph-d > div { padding-top: 12px; }
   body.pg-fde .fd-ph-d dd { font-size: 14.5px; }
   body.pg-fde .fd-ph-n { display: none; }
-  body.pg-fde .fd-track { top: 74%; }
+  body.pg-fde .fd-track { top: 66%; }
   body.pg-fde .fd-stn b { display: none; }
-  body.pg-fde .fd-stn.is-loop b { display: block; font-size: 9.5px; }
+  body.pg-fde .fd-stn.is-loop b { display: block; font-size: 10.5px; }
   body.pg-fde .fd-does.is-flat .fd-ph { grid-template-columns: 1fr; }
   body.pg-fde .fd-legend li { grid-template-columns: 1fr; gap: 10px; }
 
+  /* pinned stages fit the small viewport, browser bar included */
+  body.pg-fde .fd-hs, body.pg-fde .fd-ut { height: 100svh; }
   body.pg-fde .fd-ut-bar { grid-template-columns: 1fr auto; }
   body.pg-fde .fd-ut-r { grid-column: 1 / -1; text-align: left; }
   body.pg-fde .fd-ut-sw { grid-row: 1; grid-column: 2; width: 84px; }
@@ -564,10 +567,19 @@ body.pg-fde .fd-qa summary:hover b { color: var(--fd-gd); }
   body.pg-fde .fd-qa summary i { width: 38px; height: 38px; }
   body.pg-fde .fd-qa summary i::before, body.pg-fde .fd-qa summary i::after { top: 18px; left: 12px; right: 12px; }
   body.pg-fde .fd-qa-a p { padding: 0 0 22px 40px; font-size: 15.5px; }
+
+  /* the closing line ("Your business challenge.") is long: keep it inside the gutters */
+  body.pg-fde .pg-close h2 { padding: 0 var(--gut); font-size: clamp(30px, 9.2vw, 40px); }
 }
 @media (max-width: 1100px) and (min-width: 761px) {
   body.pg-fde .fd-foot { grid-template-columns: minmax(0, 1fr) auto; }
   body.pg-fde .fd-cue { display: none; }
+}
+/* portrait tablets: the statement gets a full line measure, the buttons sit under it */
+@media (max-width: 899px) and (min-width: 761px) {
+  body.pg-fde .fd-foot { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  body.pg-fde .fd-one { max-width: 520px; }
+  body.pg-fde .fd-ctas { justify-self: start; }
 }
 
 /* Where it helps, left column: the progress line on top, then the situation's heading and a short brief.

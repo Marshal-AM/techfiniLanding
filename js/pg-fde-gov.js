@@ -304,7 +304,7 @@
     .to(S, { seal: 1, duration: 2.0 }, 9.4)
     .to({}, { duration: 0.55 }, 11.4);
   const BT = [0.35, 1.65, 3.85, 5.3, 6.65, 8.1, 9.4];   // when each caption takes over
-  const LEN = 0.42;                                    // viewports of scroll per unit of the story
+  const LEN = () => (innerWidth < 761 ? 0.34 : 0.42);  // viewports of scroll per unit of the story (phones: a little brisker)
 
   // where the change is, for a journey position q in 0..4 (travel, test, to the gate, release)
   const J = { x: 0, y: 0 };
@@ -572,7 +572,7 @@
 
   // the pin
   st = ST.create({
-    trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * LEN * tl.duration()),
+    trigger: stage, start: "top top", end: () => "+=" + Math.round(innerHeight * LEN() * tl.duration()),
     pin: true, anticipatePin: 1, scrub: 1, animation: tl, refreshPriority: 5,
   });
 

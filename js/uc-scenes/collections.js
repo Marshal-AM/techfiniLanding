@@ -30,7 +30,7 @@
   const LAP = [188, 530], BOOK = [99, 572];
 
   const ticks = [0, 2, 5, 12, 30].map((d) => `<path class="uk-ln" d="M${r1(DX(d))} ${RY}V${RY + 9}"/>${d ? `<text class="u9-dn" x="${r1(DX(d))}" y="${RY + (m ? 46 : 30)}" text-anchor="middle">${d}</text>` : ""}`).join("");
-  const names = B.map((b, k) => K.label({ x: BXs[k], y: m ? (k % 2 ? 826 : 790) : 768, t: b[0], cls: "u9-nm" })).join("");
+  const names = B.map((b, k) => K.label({ x: BXs[k], y: m ? (k % 2 ? 836 : 790) : 768, t: b[0], cls: "u9-nm" })).join("");
   const people = B.map((b, k) => `<g class="u9-pm" id="u9-p${k}">${K.person({ x: BXs[k], y: Y, s: PS_, face: -1, tone: b[4], arm: ["down", "phone"], hair: b[5], id: "u9-b" + k })}</g>`).join("");
   const dues = B.map((b, k) => `<g class="u9-due uk-hm" id="u9-d${k}">${K.tag({ x: BXs[k], y: 488, t: b[2], tone: "ink", fs: tfs })}</g>`).join("");
   const stats = B.map((b, k) => `<g class="u9-stt" id="u9-s${k}">${K.tag({ x: SX(k), y: b[6], t: b[3], tone: b[7], fs: tfs })}</g>`).join("");
@@ -64,7 +64,7 @@
     ${K.ground({ y: Y, id: "u9-ground" })}
     <g id="u9-ruler"><path id="u9-rl" class="uk-ln" d="M${DX(0)} ${RY}H${r1(DX(30) + 40)}" pathLength="1"/><g id="u9-tk">${ticks}</g>
       ${K.label({ x: DX(0) - 14, y: RY + 30, t: "Due", anchor: "end", id: "u9-due0", cls: "uk-hm" })}
-      ${K.label({ x: r1(DX(30) + 40), y: m ? 870 : 800, t: "Days past due", anchor: "end", id: "u9-dpd" })}</g>
+      ${K.label({ x: r1(DX(30) + 40), y: m ? 882 : 800, t: "Days past due", anchor: "end", id: "u9-dpd" })}</g>
     <g clip-path="url(#u9-above)">
       <g id="u9-mates">${K.person({ x: 22, y: Y, s: .9, tone: "gold", arm: "down", hair: "bun", id: "u9-m1" })}${K.person({ x: 274, y: Y, s: .9, face: -1, tone: "sand", arm: "down", hair: "short", id: "u9-m2" })}</g>
       <g id="u9-teamm">${K.person({ x: 120, y: Y, tone: "navy", arm: "counter", hair: "long", id: "u9-team" })}</g>
@@ -74,7 +74,7 @@
       </g>
       ${people}
     </g>
-    ${K.label({ x: m ? 12 : 144, y: m ? 790 : 726, t: "Collections team", anchor: m ? "start" : "middle", id: "u9-tml" })}
+    ${K.label({ x: m ? 12 : 144, y: m ? 836 : 726, t: "Collections team", anchor: m ? "start" : "middle", id: "u9-tml" })}
     ${names}
     ${strings}
     <g id="u9-q">${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 300 : 352, t: "Follow-up queue", anchor: "start", cls: "u9-ql" })}${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 342 : 378, t: "Scope to confirm", anchor: "start", cls: "u9-scope" })}</g>

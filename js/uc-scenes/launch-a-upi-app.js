@@ -279,6 +279,7 @@
   F(world, C4b, { ...C5, duration: .32, ease: "power2.inOut" }, 5.0);
   F([q("#u1-instr"), trace, q("#u1-rail"), q("#u1-hubm"), q("#u1-l-upi"), q("#u1-pbtk"), q("#u1-pbm"), q("#u1-l-pb"), q("#u1-payee")], { opacity: 1 }, { opacity: 0, duration: .08 }, 5.02);
   F(paym, { opacity: 1 }, { opacity: 0, duration: .05 }, 5.04);
+  if (m) F(q("#u1-l-yb"), { opacity: 1 }, { opacity: 0, duration: .05 }, 5.0); // phones: the close-up would carry it off the edge mid-move
   const spend = q("#u1-spend");
   F(spend, { opacity: 0 }, { opacity: 1, duration: .04 }, 5.1);
   F(q("#u1-sent"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .08 }, 5.12);

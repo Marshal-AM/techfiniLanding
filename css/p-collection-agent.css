@@ -555,3 +555,15 @@ body.pp-ca .ca-h1-l { padding-bottom: .4em; margin-bottom: -.4em; }
 body.pp-ca .ca-h1 em { padding-top: .08em; padding-bottom: .3em; margin-top: -.08em; margin-bottom: -.3em; }
 /* the g's tail of the italic Agent now paints in full, so the rule under the title sits clear of it */
 @media (min-width: 761px) { body.pp-ca .ca-spec { margin-top: clamp(34px, 6vh, 60px); } }
+
+/* ---------- phone polish (mobile pass): phone-only ---------- */
+@media (max-width: 640px) {
+  /* how it works: the heading stays up top, the run sits in the middle of the room that is left (no empty lower half) */
+  body.pp-ca .ca-how-pin { gap: 0; }
+  body.pp-ca .ca-run { margin: auto 0; padding-bottom: 3vh; }
+  body.pp-ca .ca-clock b { font-size: 72px; }
+  /* the follow-up route: station names a touch larger; the first one sits above its dot, clear of the reminder below */
+  body.pp-ca .ca-ws em { font-size: 9px; letter-spacing: .04em; }
+  body.pp-ca .ca-ws-start em { top: -26px; transform: translateX(-9px); }
+  body.pp-ca .ca-wtk-tag { font-size: 8.5px; }
+}
