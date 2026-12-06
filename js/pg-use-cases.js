@@ -78,7 +78,8 @@
     const h = $(".uc-t", c), lines = $$(".uc-tl", h);
     h.style.setProperty("--fs", "100px");
     const w = Math.max(...lines.map((l) => l.offsetWidth)) || 1;
-    const max = STATIC ? (isMob() ? 44 : 72) : isMob() ? Math.min(40, innerWidth * .105) : Math.min(lines.length > 2 ? 62 : 74, innerHeight * (lines.length > 2 ? .066 : .084));
+    // phones dock the title as one compact block (the card it rises from is scaled up from it)
+    const max = STATIC ? (isMob() ? 44 : 72) : isMob() ? Math.min(lines.length > 2 ? 27 : 31, innerWidth * .08) : Math.min(lines.length > 2 ? 62 : 74, innerHeight * (lines.length > 2 ? .066 : .084));
     h.style.setProperty("--fs", clamp(Math.floor((100 * h.clientWidth / w) * .98), 26, max) + "px");
   });
 
@@ -88,7 +89,20 @@
   const MV = ["--ucm-st", "--ucm-sb", "--ucm-capb", "--ucm-caph", "--ucm-dtmax"];
   const seatMob = () => caseEls.forEach((c) => {
     const st = c.style;
-    if (STATIC || !isMob()) { MV.forEach((k) => st.removeProperty(k)); return; }
+    // phones: the products move into the Details sheet (its first lines); the action row is just the two buttons
+    const dtp = $(".uc-dt-prods", c);
+    if (STATIC || !isMob()) { MV.forEach((k) => st.removeProperty(k)); dtp?.remove(); return; }
+    if (!dtp) {
+      const pr = $(".uc-act .uc-prods", c), into = $(".uc-dt-in", c);
+      if (pr && into) {
+        const w = document.createElement("div");
+        w.className = "uc-dt-prods";
+        const k = document.createElement("h3"); k.className = "mono"; k.textContent = pr.querySelectorAll("li").length > 1 ? "Products" : "Product";
+        w.append(k, pr.cloneNode(true));
+        const at = $(".uc-dt-k", into);
+        into.insertBefore(w, at ? at.nextSibling : into.firstChild);
+      }
+    }
     const hd = $(".uc-hd", c), cap = $(".uc-cap", c), act = $(".uc-act", c), H = c.clientHeight || innerHeight;
     if (!hd || !cap || !act) return;
     st.setProperty("--ucm-caph", Math.ceil(Math.max(0, ...$$(".uc-caps > li", c).map((li) => li.offsetHeight))) + "px");
@@ -128,12 +142,18 @@
      .work/tools-uc/uclens.js). The lens eases to each beat's frame as the beat starts, scrubbed with the timeline, so it
      runs exactly backwards too. Desktop never builds it. */
   const LENS = {
-    "merchant-upi-acceptance": [[140, 412, 1045, 975], [136, 410, 1045, 975]],
-    "merchant-onboarding": [[70, 334, 1080, 712]],
-    "customer-finances": [[177, 333, 1265, 752], [114, 156, 1170, 736], [194, 353, 1170, 736], [194, 297, 1258, 782], [194, 424, 1167, 782], [194, 149, 1110, 736]],
-    "new-to-credit": [[198, 180, 965, 852]],
+    "merchant-upi-acceptance": [[146, 451, 1039, 979], [143, 418, 1039, 979], [-13, 278, 1223, 951], [11, 294, 1213, 972], [34, 294, 1213, 972], [34, 294, 1213, 972], [89, 61, 1142, 1172]],
+    "launch-a-upi-app": [[46, 148, 1124, 965], [-54, 81, 1121, 968], [9, 170, 1196, 876], [-26, 51, 1081, 937], [-54, -10, 1254, 868], [-54, -19, 954, 954]],
+    "merchant-onboarding": [[77, 340, 1073, 713], [-45, 10, 1003, 1047], [11, 381, 1170, 844], [18, 200, 1092, 832], [127, 231, 1304, 841], [20, 218, 1149, 878]],
+    "merchant-risk": [[15, -1, 1238, 803], [-54, -11, 1150, 880], [-54, 92, 1203, 796], [-54, 242, 1003, 780], [112, -19, 1128, 913], [-54, -33, 1214, 1013]],
+    "customer-finances": [[183, 339, 1258, 755], [120, 162, 1164, 730], [200, 359, 1164, 730], [200, 303, 1164, 784], [200, 430, 1161, 784], [200, 155, 1104, 730], [-1, 317, 1182, 1109]],
+    "new-to-credit": [[205, 186, 959, 855], [6, 178, 1254, 805], [386, 30, 1135, 720], [-250, -114, 1162, 791], [13, 238, 1162, 774], [99, 300, 1162, 1041]],
+    "business-cash-flow": [[-39, 416, 1118, 760], [1, 160, 1099, 774], [18, 443, 1098, 866], [-2, 336, 1177, 779], [-2, 89, 1177, 778], [-2, 215, 1136, 774], [-2, 336, 1103, 774]],
+    "statement-review": [[-50, 288, 1254, 799], [136, 278, 1254, 739], [40, 12, 1168, 718], [-14, -53, 1254, 738], [-10, 156, 839, 834], [-10, 187, 1234, 834]],
+    "recurring-repayments": [[-11, 345, 1218, 898], [12, 65, 1194, 890], [57, 65, 1194, 854], [57, 65, 1194, 854], [57, 65, 1194, 854], [40, 106, 1134, 874]],
+    "collections": [[-43, 373, 714, 884], [-11, 303, 1187, 940], [30, 303, 1187, 940], [30, 303, 1187, 940], [30, 303, 1187, 940], [-2, 123, 1187, 960]],
   };
-  const LMAX = 1.4, LD = .32, LP = .08; // the lens moves from just before a beat's caption (LP) for LD of a beat
+  const LMAX = 1.4, LD = .32, LP = .08, LY = .74; // the lens moves from just before a beat's caption (LP) for LD of a beat
   const lensFit = (s) => {
     const L = s.lens, svg = s.svg, vb = svg.viewBox.baseVal, w = s.svgW, h = s.svgH, k = Math.min(w / vb.width, h / vb.height) || 1;
     const ox = (w - vb.width * k) / 2, oy = (h - vb.height * k) / 2, cw = s.el.clientWidth || innerWidth;
@@ -142,10 +162,15 @@
     // stage (a tablet) the scene already reads at a good size
     const ax0 = (-sl + 10 - ox) / k, ax1 = (cw - sl - 10 - ox) / k, ay0 = (6 - oy) / k, ay1 = (h - 6 - oy) / k, wide = w > 560;
     L.f = L.boxes.map((b) => {
-      if (!b || wide) return [0, 0, 1];
-      const sc = Math.min(LMAX, (ax1 - ax0) / (b[2] - b[0]), (ay1 - ay0) / (b[3] - b[1]));
-      if (sc < 1.06) return [0, 0, 1];
-      return [(ax0 + ax1) / 2 - sc * (b[0] + b[2]) / 2, (ay0 + ay1) / 2 - sc * (b[1] + b[3]) / 2, sc];
+      if (!b) return [0, 0, 1];
+      const bw = b[2] - b[0], bh = b[3] - b[1];
+      const sc = Math.min(LMAX, (ax1 - ax0) / bw, (ay1 - ay0) / bh), z = sc >= 1.06 && !wide ? sc : 1;
+      // across: a close-up centres its box; otherwise the scene keeps its place. Down: the beat sits a little below the
+      // middle of the stage (LY of the spare room above it), so the ground under it never reads as an empty band
+      const tx = z > 1 ? (ax0 + ax1) / 2 - z * (b[0] + b[2]) / 2 : 0;
+      const room = ay1 - ay0 - z * bh;
+      const ty = room > 0 ? ay0 + room * LY - z * b[1] : (ay0 + ay1) / 2 - z * (b[1] + b[3]) / 2;
+      return [tx, ty, z];
     });
   };
   const lensAt = (L, t) => {
@@ -340,10 +365,20 @@
       el.style.setProperty("--uc-capb", Math.round(capB) + "px");
       el.style.setProperty("--uc-actt", Math.round(actT) + "px");
     };
+    const hdx = [$(".uc-meta", el), $(".uc-sub", el)].filter(Boolean); // phones: kicker and sub-line belong to the card only
     const measure = () => {
       const W = box.clientWidth, H = box.clientHeight, w = hd.offsetWidth, h = hd.offsetHeight;
-      const k = isMob() ? Math.min(1.32, (W * .9) / w) : Math.min(1.75, (W * .74) / w, (H * .5) / h);
-      geo = { k, dx: W / 2 - (k * w) / 2 - hd.offsetLeft, dy: H * .47 - (k * h) / 2 - hd.offsetTop };
+      if (isMob()) {
+        // the docked title is small; the card is that block scaled up, its kicker above and its sub-line below
+        const k = Math.min(1.55, (W * .86) / w);
+        hd.style.setProperty("--uc-k", k.toFixed(4));
+        hd.style.setProperty("--uc-sw", Math.max(120, (W - (W - k * w) / 2 - 20) / k).toFixed(1) + "px");
+        const mH = hdx[0] ? hdx[0].offsetHeight + 10 : 0, sH = hdx[1] ? hdx[1].offsetHeight + 10 : 0;
+        geo = { k, dx: W / 2 - (k * w) / 2 - hd.offsetLeft, dy: H * .46 - k * (h + sH - mH) / 2 - hd.offsetTop };
+      } else {
+        const k = Math.min(1.75, (W * .74) / w, (H * .5) / h);
+        geo = { k, dx: W / 2 - (k * w) / 2 - hd.offsetLeft, dy: H * .47 - (k * h) / 2 - hd.offsetTop };
+      }
     };
     s.render = (u) => {
       if (!geo) measure();
@@ -354,6 +389,8 @@
         const k = lerp(geo.k, 1, d);
         hd.style.transform = d >= 1 ? "" : `translate3d(${(geo.dx * (1 - d)).toFixed(1)}px,${(geo.dy * (1 - d) + (1 - a) * 26).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
         hd.style.opacity = a >= 1 ? "" : a.toFixed(3);
+        if (isMob()) { const o = 1 - clamp(d / .35); hdx.forEach((x) => (x.style.opacity = o >= 1 ? "" : o.toFixed(3))); }
+        else if (hdx[0] && hdx[0].style.opacity) hdx.forEach((x) => (x.style.opacity = ""));
         const f = out3(clamp((p - .55) / .45));
         stage.style.transform = f >= 1 ? "" : `translate3d(0,${((1 - f) * 34).toFixed(1)}px,0)`;
         fade.forEach((x, j) => (x.style.opacity = j === 0 ? (f >= 1 ? "" : f.toFixed(3)) : clamp((p - .72) / .28).toFixed(3)));

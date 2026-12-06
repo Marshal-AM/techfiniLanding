@@ -108,7 +108,7 @@
     <g id="u4-pd">
       <g id="u4-day">${K.label({ x: 780, y: 300, t: "Payday · 30 Sep" })}</g>
       <g id="u4-salm"><g id="u4-sal">${K.coin({ r: 46 })}</g></g>
-      <g id="u4-l-sal">${K.label({ x: 780, y: 482, t: "Salary in" })}</g>
+      <g id="u4-l-sal"${m ? ' class="uk-hm"' : ""}>${K.label({ x: 780, y: 482, t: "Salary in" })}</g>
       <g id="u4-keepc">${K.coin({ r: 22 })}</g>
       <g id="u4-outc">${K.coin({ r: 26 })}</g>
       <g clip-path="url(#u4-above)"><g id="u4-jarm">${jar(570, "u4-jar")}</g><g id="u4-rdm">
@@ -116,7 +116,7 @@
         <rect class="uk-in" x="1030" y="${Y - 100}" width="52" height="9" rx="4.5"/><circle class="uk-p1" cx="1056" cy="${Y - 50}" r="20"/><path class="uk-ln" d="M1056 ${Y - 50}L1068 ${Y - 58}"/>
       </g></g>
       <g id="u4-l-keep">${K.label({ x: 570, y: 726, t: "Keep ₹8,000 first" })}</g>
-      <g id="u4-l-out">${K.label({ x: 1056, y: 726, t: "₹25,000 out · RD" })}</g>
+      <g id="u4-l-out"${m ? ' class="uk-hm"' : ""}>${K.label({ x: 1056, y: 726, t: "₹25,000 out · RD" })}</g>
       <path class="uk-dash" id="u4-outd" d="M820 444C 930 410, 1040 470, 1056 ${Y - 132}" opacity="0"/>
       <g id="u4-pace" class="uk-hm">
         <rect class="uk-p1" x="300" y="770" width="760" height="14" rx="7"/>

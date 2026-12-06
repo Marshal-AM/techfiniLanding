@@ -74,7 +74,7 @@
       </g>
       ${people}
     </g>
-    ${K.label({ x: m ? 12 : 144, y: m ? 836 : 726, t: "Collections team", anchor: m ? "start" : "middle", id: "u9-tml" })}
+    ${K.label({ x: m ? 12 : 144, y: m ? 836 : 726, t: "Collections team", anchor: m ? "start" : "middle", id: "u9-tml", cls: m ? "uk-hm" : "" })}
     ${names}
     ${strings}
     <g id="u9-q">${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 300 : 352, t: "Follow-up queue", anchor: "start", cls: "u9-ql" })}${K.label({ x: m ? 30 : LAP[0] - 30, y: m ? 342 : 378, t: "Scope to confirm", anchor: "start", cls: "u9-scope" })}</g>

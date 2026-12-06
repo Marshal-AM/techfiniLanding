@@ -287,19 +287,24 @@ body.uc-live.pg-use-cases .uc-reel-in.is-dark .uc-strip a i::before { background
   .pg-use-cases .uc-br-row .uc-st-t { display: none; }
   .pg-use-cases .uc-br-t { flex-direction: column; gap: 0; font-size: clamp(64px, 25vw, 140px); }
 
-  body.uc-live.pg-use-cases .uc-case .uc-hd { top: calc(var(--uc-hdr) + 10px); right: var(--gut); width: auto; }
-  body.uc-live.pg-use-cases .uc-meta { margin-bottom: 8px; }
-  body.uc-live.pg-use-cases .uc-sub { font-size: 18px; margin-top: 8px; }
+  /* the title docks as one compact block; its kicker (above) and sub-line (below) belong to the title card only and
+     fade as it docks (js/pg-use-cases.js); --uc-sw keeps the sub-line inside the screen on the card */
+  body.uc-live.pg-use-cases .uc-case .uc-hd { top: calc(var(--uc-hdr) + 14px); right: auto; width: max-content; max-width: calc(100vw - 2 * var(--gut)); }
+  body.uc-live.pg-use-cases .uc-meta { position: absolute; left: 0; bottom: 100%; margin: 0 0 10px; white-space: nowrap; }
+  body.uc-live.pg-use-cases .uc-sub { position: absolute; left: 0; top: 100%; width: var(--uc-sw, calc(100vw - 2 * var(--gut))); margin: 10px 0 0; font-size: 18px; }
   body.uc-live.pg-use-cases .uc-case .uc-stage { left: var(--gut); right: var(--gut); top: var(--ucm-st, calc(var(--uc-hdr) + 168px)); bottom: var(--ucm-sb, calc(100vh - 100svh + 238px)); }
   body.uc-live.pg-use-cases .uc-case .uc-cap { left: var(--gut); right: var(--gut); width: auto; bottom: var(--ucm-capb, calc(100vh - 100svh + 158px)); }
-  body.uc-live.pg-use-cases .uc-cap-n { margin-bottom: 6px; }
-  body.uc-live.pg-use-cases .uc-caps { font-size: 23px; height: var(--ucm-caph, 1.2em); }
+  body.uc-live.pg-use-cases .uc-cap-n { display: none; } /* the strip shows where you are */
+  body.uc-live.pg-use-cases .uc-caps { font-size: 25px; height: var(--ucm-caph, 1.2em); }
   body.uc-live.pg-use-cases .uc-caps li::after { display: none; }
   body.uc-live.pg-use-cases .uc-case .uc-act { left: var(--gut); right: var(--gut); width: auto; bottom: calc(100vh - 100svh + 50px); }
-  body.uc-live.pg-use-cases .uc-prods { gap: 2px 14px; }
-  body.uc-live.pg-use-cases .uc-prods a { font-size: 10px; }
-  body.uc-live.pg-use-cases .uc-prods a svg { width: 20px; height: 20px; padding: 4px; }
-  body.uc-live.pg-use-cases .uc-act-b { margin-top: 8px; }
+  /* one action row: the products are listed at the top of the Details sheet instead */
+  body.uc-live.pg-use-cases .uc-act > .uc-prods { display: none; }
+  body.uc-live.pg-use-cases .uc-act-b { margin-top: 0; }
+  body.uc-live.pg-use-cases .uc-dt-prods { margin: 14px 0 18px; }
+  body.uc-live.pg-use-cases .uc-dt-prods h3 { margin: 0 0 4px; }
+  body.uc-live.pg-use-cases .uc-dt-prods .uc-prods { display: grid; gap: 0; }
+  body.uc-live.pg-use-cases .uc-dt-prods .uc-prods a { min-height: 40px; font-size: 11px; }
   body.uc-live.pg-use-cases .uc-dt { position: static; }
   body.uc-live.pg-use-cases .uc-dt-in { left: 0; right: 0; width: auto; bottom: calc(100% + 10px); max-height: var(--ucm-dtmax, calc(100svh - var(--uc-hdr) - 200px)); padding: 22px 20px 18px; }
   body.uc-live.pg-use-cases .uc-strip { bottom: calc(100vh - 100svh); grid-template-columns: auto 1fr; gap: 14px; }

@@ -202,7 +202,7 @@
     fromTo(n.querySelector(".uk-node-on"), { opacity: 0 }, { opacity: 1, duration: .03 }, T0 + nt[k] * TD);
     fromTo(nls[k], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .06 }, T0 + nt[k] * TD - .02);
   });
-  fromTo(q("#u0-l-yb"), { opacity: 0 }, { opacity: 1, duration: .06 }, T0 + nt[3] * TD);
+  if (!m) fromTo(q("#u0-l-yb"), { opacity: 0 }, { opacity: 1, duration: .06 }, T0 + nt[3] * TD); // phones: "Acquirer" alone names it
 
   // 4 · settled: the coin drops into the soundbox, it rings, the shopkeeper sees it
   fromTo(q("#u0-coin-s"), { scale: 1, opacity: 1, transformOrigin: "50% 50%" }, { scale: .2, opacity: 0, duration: .06, ease: "power2.in" }, 4.0);
@@ -245,6 +245,7 @@
 
   // 6 · your teams see every payment: the street becomes one point on the map; the bank's day
   fromTo([q("#u0-why"), q("#u0-x"), fail, trace], { opacity: (k) => (k === 3 ? .22 : 1) }, { opacity: 0, duration: .06 }, 6.0);
+  if (m) fromTo(nls, { opacity: 1 }, { opacity: 0, duration: .06 }, 6.0); // phones: the names go before the reframe carries them off the edge
   fromTo(world, CAM3, { x: CH[0] - 600 * .028, y: CH[1] - 560 * .028, scale: .028, duration: .38, ease: "power3.inOut" }, 6.02);
   fromTo(world, { opacity: 1 }, { opacity: 0, duration: .12, ease: "power1.in" }, 6.22);
   fromTo(map, { scale: 5.5, svgOrigin: `${MX(80.27)} ${MY(13.08)}` }, { scale: 1, duration: .38, ease: "power3.inOut" }, 6.04);

@@ -97,7 +97,7 @@
     </g>
     <g id="u8-fin">
       ${STATS.map(([v, l], k) => `<g class="u8-st"><text class="uk-t" x="${NX[k]}" y="${NYY}" style="font-size:${NFS}px">${K.inr(v)}</text>${K.label({ x: NX[k] + 2, y: NYY + (m ? 44 : 30), t: l, anchor: "start" })}</g>`).join("")}
-      ${K.label({ x: 70 - TW / 2, y: m ? 262 : 214, t: "AutoPay calendar · December", anchor: "start", id: "u8-acl" })}
+      ${K.label({ x: 70 - TW / 2, y: m ? 262 : 214, t: "AutoPay calendar · December", anchor: "start", id: "u8-acl", cls: m ? "uk-hm" : "" })}
       <g id="u8-busy">${K.tag({ x: m ? 560 : DX(10) + 40, y: Y - HT(10) - 52, t: m ? "Tue 10 · 3,120 debits · ₹2.6 Cr" : "Busiest: Tue 10 · 3,120 debits · ₹2.6 Cr", tone: "gold", fs: tfs })}</g>
       <g id="u8-top">${K.coin({ x: DX(10), y: Y - HT(10) - 2, r: 20 })}</g>
       <g id="u8-up" class="uk-hm">${K.label({ x: UPX - 24, y: UPY[0] - 34, t: "Coming up · UMN", anchor: "start" })}

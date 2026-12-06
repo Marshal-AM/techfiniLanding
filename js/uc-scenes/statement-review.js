@@ -146,7 +146,7 @@
         ${GL.map((t, k) => K.label({ x: GX[k], y: m && k % 2 ? 644 : 606, t, cls: "u7-gll" })).join("")}
         <path class="u7-tks" d="${ticks100}"/>
         <g clip-path="url(#u7-tk)"><path class="u7-tks-on" d="${ticks100}"/></g>
-        ${K.label({ x: BAR.x + BAR.w / 2, y: 728, t: "~100 monthly metrics", id: "u7-100" })}
+        ${K.label({ x: BAR.x + BAR.w / 2, y: 728, t: "~100 monthly metrics", id: "u7-100", cls: m ? "uk-hm" : "" })}
       </g>
     </g>
     <g id="u7-a3">
@@ -180,9 +180,9 @@
     <path id="u7-read" class="u7-read" d="M${RX(.02)} ${READ}H${RX(.98)}"/>
     <path class="uk-gf" d="M${RX(.02) - 14} ${READ - 8}L${RX(.02)} ${READ}L${RX(.02) - 14} ${READ + 8}Z"/>
     <g id="u7-cnt"><text id="u7-rown" class="uk-t" x="${LD.cnt[0]}" y="${LD.cnt[1]}" style="font-size:${LD.cnt[2]}px">0</text>${K.label({ x: LD.cntl[0], y: LD.cntl[1], t: "rows read", anchor: "start" })}</g>
-    <g id="u7-tam">${tam}${tamL}</g>
+    <g id="u7-tam"${m ? ' class="uk-hm"' : ""}>${tam}${tamL}</g>
   </g>
-  <g id="u7-hud" opacity="0">
+  <g id="u7-hud"${m ? ' class="uk-hm"' : ""} opacity="0"><!-- phones: one idea per frame; the agent's clock stays in the figcaption -->
     <circle class="u7-blink uk-gf" cx="${m ? 962 : 905}" cy="${m ? 96 : 36}" r="${m ? 9 : 5}"/>
     ${K.label({ x: 1190, y: m ? 41 : 40, t: "Ippo One agent · live", anchor: "end" })}
     <text id="u7-clk" class="uk-t u7-clk" x="1190" y="${m ? 120 : 92}" text-anchor="end" style="font-size:${m ? 72 : 42}px">00:00</text>

@@ -32,6 +32,8 @@
   const MON = 118, NODES = Array.from({ length: 8 }, (_, k) => 120 + k * 136);
   let mon = `M40 ${MON}`; NODES.forEach((x) => { mon += `H${x - 22}l8 -18l10 34l8 -16H${x}`; }); mon += `H1180`;
   const fs = ctx.px(m ? 9.5 : 11.5);
+  // phones: score and grade a size smaller so "Medium risk" stands clear inside the plinth; the 0 / 100 ends of the
+  // scale and "Not a pass" stay on wider screens only (one idea per frame; the caption says it)
 
   svg.innerHTML = `
   <defs><clipPath id="u3-above"><rect x="-3000" y="-3000" width="7000" height="${3000 + Y}"/></clipPath></defs>
@@ -65,11 +67,11 @@
       <path class="uk-ln2" d="M${GC[0] - GR + 34} ${GC[1]}A${GR - 34} ${GR - 34} 0 0 1 ${GC[0] + GR - 34} ${GC[1]}"/>
       <path id="u3-fill" class="uk-gl" d="M${GC[0] - GR + 34} ${GC[1]}A${GR - 34} ${GR - 34} 0 0 1 ${GC[0] + GR - 34} ${GC[1]}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
       <rect class="uk-p2" x="${GC[0] - 190}" y="${GC[1]}" width="380" height="${Y - GC[1]}"/>
-      <text id="u3-score" class="uk-t u3-sc" x="${GC[0] - 34}" y="${GC[1] + 104}" text-anchor="middle" style="font-size:104px">35</text>
-      <g id="u3-grade"><rect class="uk-gd" x="${GC[0] + 50}" y="${GC[1] + 22}" width="86" height="86" rx="16"/><text class="u3-gr" x="${GC[0] + 93}" y="${GC[1] + 88}" text-anchor="middle">B</text></g>
-      ${K.label({ x: GC[0], y: GC[1] + 136, t: "Medium risk", id: "u3-med" })}
-      ${K.label({ x: GC[0] - FR + 16, y: GC[1] + (m ? 42 : 26), t: "0", id: "u3-l0" })}
-      ${K.label({ x: GC[0] + FR - (m ? 2 : 16), y: GC[1] + (m ? 42 : 26), t: "100", id: "u3-l100" })}
+      <text id="u3-score" class="uk-t u3-sc" x="${GC[0] - (m ? 30 : 34)}" y="${GC[1] + (m ? 90 : 104)}" text-anchor="middle" style="font-size:${m ? 86 : 104}px">35</text>
+      <g id="u3-grade">${m ? `<rect class="uk-gd" x="${GC[0] + 46}" y="${GC[1] + 24}" width="72" height="72" rx="14"/><text class="u3-gr" x="${GC[0] + 82}" y="${GC[1] + 79}" text-anchor="middle" style="font-size:52px">B</text>` : `<rect class="uk-gd" x="${GC[0] + 50}" y="${GC[1] + 22}" width="86" height="86" rx="16"/><text class="u3-gr" x="${GC[0] + 93}" y="${GC[1] + 88}" text-anchor="middle">B</text>`}</g>
+      ${K.label({ x: GC[0], y: GC[1] + (m ? 124 : 136), t: "Medium risk", id: "u3-med" })}
+      ${K.label({ x: GC[0] - FR + 16, y: GC[1] + (m ? 42 : 26), t: "0", id: "u3-l0", cls: m ? "uk-hm" : "" })}
+      ${K.label({ x: GC[0] + FR - (m ? 2 : 16), y: GC[1] + (m ? 42 : 26), t: "100", id: "u3-l100", cls: m ? "uk-hm" : "" })}
     </g></g>
     <g id="u3-needle"><path class="u3-ndl" d="M${GC[0]} ${GC[1]}H${GC[0] - 196}"/><circle class="uk-in" cx="${GC[0]}" cy="${GC[1]}" r="16"/><circle class="uk-gf" cx="${GC[0]}" cy="${GC[1]}" r="6"/></g>
 
@@ -93,7 +95,7 @@
 
     <g id="u3-miss">
       ${[...MISS].map((i, k) => `<g class="u3-mx" id="u3-mx${k}"><circle class="u3-mring" cx="${f1(cells[i].ax)}" cy="${f1(cells[i].ay - 70)}" r="26"/><path class="u3-mdash" d="M${f1(cells[i].ax - 9)} ${f1(cells[i].ay - 70)}H${f1(cells[i].ax + 9)}"/></g>`).join("")}
-      ${K.label({ x: (cells[10].ax + cells[24].ax) / 2, y: 248 - 0, t: "Not a pass", id: "u3-nap", cls: "u3-rl" })}
+      ${K.label({ x: (cells[10].ax + cells[24].ax) / 2, y: 248 - 0, t: "Not a pass", id: "u3-nap", cls: m ? "u3-rl uk-hm" : "u3-rl" })}
     </g>
     <g id="u3-stats">
       <g class="u3-st"><text class="uk-t" x="1004" y="${m ? 620 : 616}" style="font-size:46px">0</text>${K.label({ x: 1040, y: m ? 616 : 612, t: "Hard stops", anchor: "start" })}</g>
@@ -110,7 +112,7 @@
   const world = q("#u3-world");
   const cam = (cx, cy, s) => ({ x: 600 - cx * s, y: (m ? 480 : 460) - cy * s, scale: s });
   const C0 = m ? cam(570, 520, 1.25) : cam(620, 520, 1.06), C1 = m ? cam(800, 440, 1.6) : cam(760, 450, 1.08), C2 = m ? cam(560, 440, 1.12) : cam(560, 440, 1.02),
-    C3 = m ? cam(850, 440, 1.2) : cam(640, 450, 1.04), C4 = m ? cam(840, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(660, 430, .98) : cam(600, 470, .92); // phones: the last frame leans left so "Hard stops" keeps clear of the edge
+    C3 = m ? cam(950, 440, 1.2) : cam(640, 450, 1.04), C4 = m ? cam(880, 640, 1.3) : cam(760, 600, .94), C5 = m ? cam(660, 430, .98) : cam(600, 470, .92); // phones: the last frame leans left so "Hard stops" keeps clear of the edge
   gsap.set(world, { ...C0, svgOrigin: "0 0" });
   const cellEls = qa(".u3-c");
 

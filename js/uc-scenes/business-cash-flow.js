@@ -100,9 +100,9 @@
         <text class="u6-bv" x="${BX(k) - 20}" y="${r1(bvY(k))}" text-anchor="end">${K.inr(v)}.00</text>
         <path class="uk-ln2" d="M${BX(k)} ${r1(BY(v) + 12)}V${Y}"/>
         <g class="u6-bt">${K.tick({ x: BX(k) + 26, y: r1(BY(v) - 6), r: 11 })}</g>
-        <g class="u6-row">${K.label({ x: BX(k), y: Y + 34, t: d, cls: "uk-hm" })}${K.label({ x: BX(k), y: Y + (m ? 40 : 56), t })}${K.label({ x: BX(k), y: Y + (m ? 64 : 76), t: t2, cls: "uk-hm" })}${a ? K.label({ x: BX(k), y: Y + (m ? 88 : 96), t: a, cls: "u6-cr" }) : ""}</g></g>`).join("")}
+        <g class="u6-row">${K.label({ x: BX(k), y: Y + 34, t: d, cls: "uk-hm" })}${K.label({ x: BX(k), y: Y + (m ? 40 : 56), t })}${K.label({ x: BX(k), y: Y + (m ? 64 : 76), t: t2, cls: "uk-hm" })}${a ? K.label({ x: BX(k), y: Y + (m ? 88 : 96), t: a, cls: m ? "u6-cr uk-hm" : "u6-cr" }) : ""}</g></g>`).join("")}
       <g id="u6-chk"><circle class="u6-ring" r="22"/></g>
-      <g id="u6-steps">${Array.from({ length: 9 }, (_, k) => `<circle class="${k < 5 ? "uk-gf" : "u6-off"}" cx="${PG[0] + k * 22}" cy="${m ? 150 : 170}" r="6"/>`).join("")}${K.label({ x: PG[0] + 9 * 22 + 8, y: (m ? 150 : 170) + 4, t: "Step 5 of 9", anchor: "start" })}</g>
+      <g id="u6-steps"${m ? ' class="uk-hm"' : ""}>${Array.from({ length: 9 }, (_, k) => `<circle class="${k < 5 ? "uk-gf" : "u6-off"}" cx="${PG[0] + k * 22}" cy="${m ? 150 : 170}" r="6"/>`).join("")}${K.label({ x: PG[0] + 9 * 22 + 8, y: (m ? 150 : 170) + 4, t: "Step 5 of 9", anchor: "start" })}</g>
       <g id="u6-match" class="uk-hm">${K.label({ x: BX(3) + 60, y: m ? 230 : 250, t: "Every balance matches", anchor: "end" })}${K.label({ x: BX(3) + 60, y: m ? 252 : 272, t: "the row before", anchor: "end" })}</g>
     </g>
 

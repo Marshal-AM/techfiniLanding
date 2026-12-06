@@ -130,7 +130,7 @@
 
     <!-- the skyline of tenures -->
     <g clip-path="url(#u5-above)"><g id="u5-sky">${TEN.map(([mo, v], k) => `<g class="u5-col"><rect class="uk-sh" x="${COLX(k) + 10}" y="${r1(Y - COLH(v) + 10)}" width="${COLW}" height="${r1(COLH(v) - 10)}"/><rect class="${k === 2 ? "uk-gd" : "uk-p2"}" x="${COLX(k)}" y="${r1(Y - COLH(v))}" width="${COLW}" height="${r1(COLH(v))}" rx="4"/>${[1, 2, 3, 4, 5, 6].filter((j) => j * 52 < COLH(v) - 20).map((j) => `<path class="uk-ln2" d="M${COLX(k) + 14} ${Y - j * 52}H${COLX(k) + COLW - 14}"/>`).join("")}</g>`).join("")}</g></g>
-    <g id="u5-skyl">${TEN.map(([mo, v], k) => `<g class="u5-cl">${K.label({ x: COLX(k) + COLW / 2, y: 726, t: m ? String(mo) : mo + " mo" })}<text class="u5-amt${k === 2 ? " u5-amt-on" : ""}" x="${COLX(k) + COLW / 2}" y="${r1(Y - COLH(v) - 16)}" text-anchor="middle">${v.toFixed(2)}L</text></g>`).join("")}</g>
+    <g id="u5-skyl">${TEN.map(([mo, v], k) => `<g class="u5-cl">${K.label({ x: COLX(k) + COLW / 2, y: 726, t: m ? String(mo) : mo + " mo" })}<text class="u5-amt${k === 2 ? " u5-amt-on" : m ? " uk-hm" : ""}" x="${COLX(k) + COLW / 2}" y="${r1(Y - COLH(v) - 16)}" text-anchor="middle">${v.toFixed(2)}L</text></g>`).join("")}</g>
     <g id="u5-lend">
       ${K.label({ x: m ? 380 : 600, y: m ? 800 : 104, t: "Monthly (EMI) · up to", anchor: "start" })}
       <text id="u5-978" class="uk-t" x="${m ? 380 : 600}" y="${m ? 890 : 176}" style="font-size:${m ? 84 : 76}px">₹9.78 lakh</text>
@@ -260,6 +260,8 @@
   F(qa(".u5-cl"), { opacity: 0 }, { opacity: 1, duration: .06, stagger: .045 }, 5.26);
   F(q("#u5-lend"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .1 }, 5.44);
   K.count(tl, q("#u5-978"), 9.78, 5.44, .26, (v) => "₹" + v.toFixed(2) + " lakh");
+  // phones: one idea per frame: the verdict steps back as the loan sizes rise (it stays in the figcaption and Details)
+  if (m) F(["#u5-fr-s", "#u5-score", "#u5-ok", "#u5-appr"].map((s) => q(s)), { opacity: 1 }, { opacity: 0, duration: .08 }, 5.0);
   F(q("#u5-emi"), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .1, ease: "back.out(2.2)" }, 5.58);
   const c36 = [COLX(2) + COLW / 2, Y - COLH(9.78) - (m ? 86 : 62)]; // the coin rests clear of the "9.78L" above the column
   // a short drop onto the column: from the sky it would cross the "₹9.78 lakh" figures (and the header)
